@@ -52,7 +52,7 @@ Singleton {
         refreshSoon();
     }
     function toggleIme() {
-        Quickshell.execDetached(["fcitx5-remote", "-t"]);
+        Quickshell.execDetached(["sh", "-c", "pgrep -x fcitx5 >/dev/null && exec fcitx5-remote -t"]);
         imeProc.running = true;
     }
 
@@ -78,11 +78,14 @@ Singleton {
     // Không ghi đè slider độ sáng ngay sau khi người dùng kéo.
     Timer { id: brightnessHold; interval: 3000 }
 
-    // fcitx5-remote -n → tên bộ gõ hiện tại (keyboard-us / unikey / bamboo)
+    // fcitx5-remote -n → tên bộ gõ hiện tại (keyboard-us / unikey / bamboo).
+    // Chỉ hỏi khi fcitx5 ĐANG chạy: gọi fcitx5-remote khi chưa có fcitx5 sẽ làm D-Bus tự
+    // khởi động fcitx5 — trên bus dùng chung với phiên khác (vd. KDE dùng IBus) nó sẽ
+    // chiếm bộ gõ của phiên đó.
     Timer { interval: 1000; running: true; repeat: true; onTriggered: if (!imeProc.running) imeProc.running = true }
     Process {
         id: imeProc
-        command: ["fcitx5-remote", "-n"]
+        command: ["sh", "-c", "pgrep -x fcitx5 >/dev/null && exec fcitx5-remote -n"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const n = text.trim();
