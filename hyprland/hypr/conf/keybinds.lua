@@ -13,7 +13,7 @@ local function notify_shell(ev) hl.dispatch(hl.dsp.event("cupertino:" .. ev)) en
 
 -- ── Ứng dụng ────────────────────────────────────────────────────────────────
 hl.bind(cmd("space"),  hl.dsp.exec_cmd(SCRIPTS .. "/spotlight.sh"),  { desc = "Spotlight" })
-hl.bind(cmd("Return"), hl.dsp.exec_cmd(terminal),                    { desc = "Terminal" })
+hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd(terminal),                 { desc = "Terminal" })
 hl.bind(cmd("SHIFT + V"), hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh"), { desc = "Lịch sử clipboard" })
 
 -- ── Cửa sổ ──────────────────────────────────────────────────────────────────
