@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────
+#  setup.sh — Trình cài đặt Cupertino Plasma có giao diện (cửa sổ, không cần gõ lệnh).
+#
+#  Cài một bản (KDE hoặc Hyprland), cập nhật, đổi bản hoặc gỡ — bằng các hộp thoại.
+#  Bên dưới nó chỉ gọi ./install.sh (xem ./install.sh --help), nên kết quả giống hệt
+#  khi dùng dòng lệnh.
+#
+#  Mở bằng cách: nhấp đúp "Cupertino Plasma Setup" trong thư mục repo (KDE/Dolphin),
+#  hoặc mục "Cupertino Plasma" trong Launchpad / menu ứng dụng sau khi đã cài,
+#  hoặc chạy ./setup.sh.
+#  Cần zenity (GNOME/Hyprland) hoặc kdialog (KDE); không có cả hai thì mở Terminal.
+# ─────────────────────────────────────────────────────────────────────────────
+set -uo pipefail
+ROOT="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
+INSTALL="$ROOT/install.sh"
+APP="Cupertino Plasma"
+ICON="system-software-install"
+
+[[ $EUID -eq 0 ]] && { echo "Đừng chạy bằng root/sudo." >&2; exit 1; }
+
+# ── Ngôn ngữ: tiếng Việt nếu hệ thống dùng tiếng Việt, còn lại tiếng Anh ────
+LNG="${CUPERTINO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}"
+NL=$'\n'
+t() { if [[ "$LNG" == vi* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+# ── Bộ hộp thoại: zenity, hoặc kdialog ──────────────────────────────────────
+if [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then UI=none
+elif command -v zenity >/dev/null; then UI=zenity
+elif command -v kdialog >/dev/null; then UI=kdialog
+else UI=none; fi
+
+# Không có hộp thoại → mở Terminal chạy bộ cài dòng lệnh
+if [[ $UI == none ]]; then
+  if [[ -t 0 ]]; then exec "$INSTALL"; fi
+  for term in kitty ptyxis gnome-terminal konsole xterm; do
+    command -v "$term" >/dev/null || continue
+    case $term in
+      gnome-terminal|ptyxis) exec "$term" -- "$INSTALL" ;;
+      *) exec "$term" -e "$INSTALL" ;;
+    esac
+  done
+  echo "Không tìm thấy zenity, kdialog hay Terminal. Chạy: $INSTALL" >&2; exit 1
+fi
+
+Z=(zenity --title="$APP")
+K=(kdialog --title "$APP" --icon "$ICON")
+
+# ui_menu "câu hỏi" key1 "nhãn 1" key2 "nhãn 2"…   → in key được chọn
+ui_menu() {
+  local text="$1"; shift
+  if [[ $UI == zenity ]]; then
+    "${Z[@]}" --list --text="$text" --hide-header --hide-column=1 --print-column=1 \
+      --column=k --column=v --width=520 --height=340 \
+      --ok-label="$(t "Tiếp tục" "Continue")" --cancel-label="$(t Huỷ Cancel)" "$@"
+  else
+    "${K[@]}" --menu "$text" "$@"
+  fi
+}
+# ui_check "câu hỏi" key "nhãn" on|off …   → in các key được chọn, mỗi dòng một key
+ui_check() {
+  local text="$1"; shift
+  if [[ $UI == zenity ]]; then
+    local a=()
+    while (($#)); do a+=("$([[ $3 == on ]] && echo TRUE || echo FALSE)" "$1" "$2"); shift 3; done
+    "${Z[@]}" --list --checklist --text="$text" --hide-header --hide-column=2 --print-column=2 \
+      --separator=$'\n' --column=x --column=k --column=v --width=560 --height=360 \
+      --ok-label="$(t "Tiếp tục" "Continue")" --cancel-label="$(t Huỷ Cancel)" "${a[@]}"
+  else
+    "${K[@]}" --separate-output --checklist "$text" "$@"
+  fi
+}
+ui_yesno() {
+  if [[ $UI == zenity ]]; then "${Z[@]}" --question --text="$1" --ok-label="${2:-OK}" --cancel-label="$(t Huỷ Cancel)" --width=420
+  else "${K[@]}" --yes-label "${2:-OK}" --no-label "$(t Huỷ Cancel)" --yesno "$1"; fi
+}
+ui_info()  { if [[ $UI == zenity ]]; then "${Z[@]}" --info  --text="$1" --width=420; else "${K[@]}" --msgbox "$1"; fi; }
+ui_error() { if [[ $UI == zenity ]]; then "${Z[@]}" --error --text="$1" --width=420; else "${K[@]}" --error "$1"; fi; }
+ui_password() {
+  if [[ $UI == zenity ]]; then "${Z[@]}" --password --title="$1"
+  else "${K[@]}" --password "$1"; fi
+}
+ui_log() {   # ui_log file — xem nhật ký
+  if [[ $UI == zenity ]]; then "${Z[@]}" --text-info --filename="$1" --width=760 --height=520 --font=monospace
+  else "${K[@]}" --textbox "$1" 760 520; fi
+}
+
+# ui_progress "tiêu đề"  — đọc stdin: dòng "#chữ" đổi dòng trạng thái
+ui_progress() {
+  if [[ $UI == zenity ]]; then
+    "${Z[@]}" --progress --pulsate --no-cancel --auto-close --text="$1" --width=480
+  else
+    local ref svc obj
+    ref=$("${K[@]}" --progressbar "$1" 0) || { cat >/dev/null; return; }
+    read -r svc obj <<<"$ref"
+    kd() { gdbus call --session --dest "$svc" --object-path "$obj" --method "org.kde.kdialog.ProgressDialog.$@" >/dev/null 2>&1; }
+    kd showCancelButton false
+    while IFS= read -r l; do [[ $l == "#"* ]] && kd setLabelText "${l#\#}"; done
+    kd close
+  fi
+}
+
+# ── Mật khẩu sudo: hỏi bằng hộp thoại, chỉ khi cần ──────────────────────────
+# Mật khẩu nằm trong một file 0600 trong thư mục tạm 0700 (XDG_RUNTIME_DIR, bộ nhớ RAM),
+# xoá khi thoát. Bộ cài gọi `sudo …` như thường; một lớp `sudo` giả trong PATH chuyển thành
+# `sudo -A`, và trợ lý askpass đọc file đó — nên chỉ hỏi mật khẩu một lần.
+RUN=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/cupertino-setup.XXXXXX") || exit 1
+chmod 700 "$RUN"
+trap 'rm -rf "$RUN"' EXIT
+mkdir -p "$RUN/bin"
+cat > "$RUN/askpass" <<'EOF'
+#!/bin/sh
+cat "$CUPERTINO_SETUP_RUN/pw" 2>/dev/null
+EOF
+cat > "$RUN/bin/sudo" <<'EOF'
+#!/bin/sh
+exec /usr/bin/sudo -A "$@"
+EOF
+chmod 700 "$RUN/askpass" "$RUN/bin/sudo"
+
+get_sudo() {
+  /usr/bin/sudo -n true 2>/dev/null && { : > "$RUN/pw"; return 0; }
+  local pw tries=0
+  while ((tries++ < 3)); do
+    pw=$(ui_password "$(t "Nhập mật khẩu của bạn để cài gói hệ thống" "Enter your password to install system packages")") || return 1
+    if printf '%s\n' "$pw" | /usr/bin/sudo -S -k -v -p '' 2>/dev/null; then
+      (umask 077; printf '%s\n' "$pw" > "$RUN/pw"); pw=""
+      return 0
+    fi
+    ui_error "$(t "Mật khẩu không đúng." "Wrong password.")"
+  done
+  return 1
+}
+
+# ── Chạy một lệnh của install.sh, hiện tiến trình, lưu nhật ký ───────────────
+LOGDIR="${XDG_STATE_HOME:-$HOME/.local/state}/cupertino-plasma"
+mkdir -p "$LOGDIR"
+run_job() {   # run_job "tiêu đề" args…
+  local title="$1"; shift
+  local log; log="$LOGDIR/setup-$(date +%Y%m%d-%H%M%S).log"
+  LAST_LOG="$log"
+  printf '$ ./install.sh %s\n' "$*" > "$log"
+  # Bộ cài chạy nền, ghi nhật ký; cửa sổ tiến trình chỉ ĐỌC nhật ký — lỡ đóng cửa sổ thì
+  # việc cài vẫn chạy tiếp tới xong.
+  ( export PATH="$RUN/bin:$PATH" SUDO_ASKPASS="$RUN/askpass" CUPERTINO_SETUP_RUN="$RUN"
+    rm -f "$RUN/rc"; "$INSTALL" "$@"; echo $? > "$RUN/rc" ) </dev/null 2>&1 | sed -u 's/\x1b\[[0-9;]*[A-Za-z]//g' >> "$log" &
+  local pid=$!
+  tail -n +1 -f --pid="$pid" "$log" 2>/dev/null | sed -un 's/^ *==> */#/p' | ui_progress "$title"
+  wait "$pid"
+  local rc; rc=$(cat "$RUN/rc" 2>/dev/null || echo 1)
+  rm -f "$RUN/pw"
+  return "$rc"
+}
+done_dialog() {   # done_dialog rc "thành công" "thất bại"
+  if (($1 == 0)); then
+    if [[ $UI == zenity ]]; then
+      "${Z[@]}" --info --text="$2" --width=440 --extra-button="$(t "Xem nhật ký" "Show log")" \
+        | grep -q . && ui_log "$LAST_LOG"
+    else ui_info "$2"; fi
+  else
+    if ui_yesno "$3${NL}${NL}$(t "Nhật ký" "Log"): ${LAST_LOG/#$HOME/\~}" "$(t "Xem nhật ký" "Show log")"; then ui_log "$LAST_LOG"; fi
+  fi
+}
+
+# ── Luồng chính ──────────────────────────────────────────────────────────────
+name() { [[ $1 == kde ]] && echo "KDE Plasma" || echo "Hyprland"; }
+other() { [[ $1 == kde ]] && echo hyprland || echo kde; }
+cur=$("$INSTALL" status --short 2>/dev/null || echo none)
+ver=$(git -C "$ROOT" describe --tags --always 2>/dev/null || true)
+
+pick_edition() {
+  ui_menu "$(t "Chọn MỘT bản để cài (mỗi máy chỉ một bản):" "Choose ONE edition (one per computer):")" \
+    kde      "$(t "KDE Plasma — ổn định, dùng hằng ngày; giữ app và cài đặt KDE" "KDE Plasma — stable, everyday use; keeps KDE apps and settings")" \
+    hyprland "$(t "Hyprland — beta; giống macOS nhất (Menu Bar, Control Center, cử chỉ 1:1)" "Hyprland — beta; closest to macOS (menu bar, Control Center, 1:1 gestures)")"
+}
+
+install_flow() {   # install_flow edition [--switch]
+  local ed="$1" sw="${2:-}" opts args=() needs_sudo=0
+  local items=(packages "$(t "Gói hệ thống (cần mật khẩu, Fedora)" "System packages (needs password, Fedora)")" on
+               themes   "$(t "Theme, icon, con trỏ, font macOS" "macOS themes, icons, cursors, fonts")" on)
+  if [[ $ed == hyprland ]]; then
+    items+=(apps "$(t "Bộ app như macOS: App Store, Mail, ONLYOFFICE…" "macOS-like app set: App Store, Mail, ONLYOFFICE…")" on
+            keeplo "$(t "Giữ LibreOffice (không gỡ khi cài ONLYOFFICE)" "Keep LibreOffice (don't remove it when ONLYOFFICE is installed)")" off)
+  else
+    items+=(login "$(t "Màn hình đăng nhập Plasma Login Manager" "Plasma Login Manager login screen")" off)
+  fi
+  opts=$(ui_check "$(t "Cài thêm những gì? (lần đầu cài: nên chọn hết)" "What else to install? (first install: keep all checked)")" "${items[@]}") || return 1
+  local keeplo=0
+  while IFS= read -r o; do
+    case "$o" in
+      packages) args+=(--packages); needs_sudo=1 ;;
+      themes)   args+=(--themes) ;;
+      apps)     args+=(--apps); needs_sudo=1 ;;
+      login)    args+=(--login-manager); needs_sudo=1 ;;
+      keeplo)   keeplo=1 ;;
+    esac
+  done <<<"$opts"
+  [[ -n $sw ]] && args+=(--switch)
+
+  local msg
+  msg="$(t "Sẽ cài bản" "This will install") $(name "$ed")."
+  [[ -n $sw ]] && msg+="${NL}$(t "Bản" "The") $(name "$(other "$ed")") $(t "đang cài sẽ được gỡ trước." "edition will be removed first.")"
+  ((needs_sudo)) && msg+="${NL}${NL}$(t "Cần mật khẩu của bạn để cài gói (dnf). Có thể mất 10–30 phút." "Your password is needed for packages (dnf). This can take 10–30 minutes.")"
+  ui_yesno "$msg" "$(t "Cài đặt" "Install")" || return 1
+  if ((needs_sudo)); then get_sudo || return 1; fi
+
+  export CUPERTINO_KEEP_LIBREOFFICE=$keeplo
+  run_job "$(t "Đang cài" "Installing") $(name "$ed")…" "$ed" "${args[@]}" -y
+  done_dialog $? \
+    "$(t "Đã cài xong bản" "Installed") $(name "$ed").${NL}${NL}$(t "Đăng xuất rồi chọn phiên" "Log out and pick the") $([[ $ed == hyprland ]] && echo "“Hyprland (macOS)”" || echo "“Plasma”") $(t "ở màn hình đăng nhập." "session on the login screen.")" \
+    "$(t "Cài đặt gặp lỗi." "Installation failed.")"
+}
+
+uninstall_flow() {
+  local args=(uninstall -y)
+  if [[ $cur == hyprland ]]; then
+    local o; o=$(ui_check "$(t "Gỡ bản Hyprland. Gói, theme, app đã cài và ~/Applications được giữ lại." "Remove the Hyprland edition. Packages, themes, apps and ~/Applications are kept.")" \
+      purge "$(t "Xoá cả tuỳ chọn (Cài đặt, hình nền…)" "Also delete preferences (settings, wallpaper…)")" off) || return 1
+    [[ $o == *purge* ]] && args+=(--purge)
+  fi
+  ui_yesno "$(t "Gỡ bản" "Remove the") $(name "$cur") $(t "khỏi máy này?" "edition from this computer?")" "$(t "Gỡ" "Remove")" || return 1
+  run_job "$(t "Đang gỡ" "Removing") $(name "$cur")…" "${args[@]}"
+  done_dialog $? "$(t "Đã gỡ. Đăng xuất để hoàn tất." "Removed. Log out to finish.")" "$(t "Gỡ gặp lỗi." "Removal failed.")"
+}
+
+if [[ $cur == none ]]; then
+  ed=$(pick_edition) || exit 0
+  [[ -n $ed ]] && install_flow "$ed"
+  exit 0
+fi
+
+while :; do
+  oth=$(other "$cur")
+  act=$(ui_menu "$(t "Đang cài" "Installed"): <b>$(name "$cur")</b>   ${ver:+($ver)}${NL}$(t "Bạn muốn làm gì?" "What would you like to do?")" \
+    update    "$(t "Cập nhật lên bản mới nhất" "Update to the latest version")" \
+    reinstall "$(t "Cài lại / cài thêm gói, theme, app" "Reinstall / add packages, themes, apps")" \
+    switch    "$(t "Đổi sang bản" "Switch to") $(name "$oth")" \
+    uninstall "$(t "Gỡ" "Remove") $(name "$cur")") || exit 0
+  case "$act" in
+    update)
+      run_job "$(t "Đang cập nhật…" "Updating…")" update
+      done_dialog $? "$(t "Đã cập nhật. Đăng xuất rồi đăng nhập lại để dùng bản mới." "Updated. Log out and back in to use it.")" \
+        "$(t "Cập nhật gặp lỗi." "Update failed.")" ;;
+    reinstall) install_flow "$cur" ;;
+    switch)    install_flow "$oth" --switch && exit 0 ;;
+    uninstall) uninstall_flow && exit 0 ;;
+    *) exit 0 ;;
+  esac
+  cur=$("$INSTALL" status --short 2>/dev/null || echo none)
+  [[ $cur == none ]] && exit 0
+done

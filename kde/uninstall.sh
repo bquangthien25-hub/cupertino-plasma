@@ -22,7 +22,7 @@ rm -fv \
   "$HOME/.local/bin/cupertino-kde-apply"
 rm -rfv "$HOME/.local/share/kwin/scripts/cupertino-gestures"
 systemctl --user daemon-reload 2>/dev/null || true
-rm -f "$CONFIG/cupertino-plasma/edition"
+rm -f "$CONFIG/cupertino-plasma/edition" "$HOME/.local/share/applications/cupertino-setup.desktop"
 
 echo "==> Khôi phục cài đặt KWin/Plasma"
 kwriteconfig6 --file kwinrc --group Plugins --key cupertino-gesturesEnabled --delete

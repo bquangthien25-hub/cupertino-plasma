@@ -113,7 +113,7 @@ fi
 if [[ -L "$STABLE" && ! -e "$HOME/.local/share/kwin/scripts/cupertino-gestures" ]]; then
   run rm -f "$STABLE" && ok "xoá ${STABLE/#$HOME/\~}"
 fi
-run rm -f "$CONFIG/cupertino-plasma/edition"
+run rm -f "$CONFIG/cupertino-plasma/edition" "$HOME/.local/share/applications/cupertino-setup.desktop"
 ((DRY)) || systemctl --user daemon-reload 2>/dev/null || true
 
 echo

@@ -14,6 +14,10 @@ rule({ -- sửa lỗi kéo-thả XWayland
     no_focus = true,
 })
 rule({ name = "dialogs-float", match = { modal = true }, float = true, center = true })
+-- Hộp thoại zenity/kdialog (trình cài Cupertino Plasma setup.sh…): giữ đúng cỡ app yêu cầu,
+-- không phóng lên 75% màn hình như cửa sổ thường.
+rule({ name = "script-dialogs", match = { class = "^(zenity|org\\.kde\\.kdialog.*)$" },
+    float = true, center = true, size = "window_w window_h" })
 rule({
     name  = "common-dialogs",
     match = { title = "^(Open File|Open Folder|Save As|Save File|File Upload|Choose Files?|Select a File|Properties|Preferences)(.*)$" },

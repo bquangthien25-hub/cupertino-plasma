@@ -61,30 +61,41 @@ See [hyprland/README.md](hyprland/README.md) for the shortcut table.
 | **KDE Plasma** (stable) | a reliable everyday desktop that looks like macOS, with all KDE apps and settings |
 | **Hyprland** (beta) | the closest macOS experience: app menus in the menu bar, Control Center, its own System Settings, macOS-style app install/removal, 1:1 gestures |
 
-**2. Download and run the installer** (as your normal user — never with `sudo`; it asks for your
-password when it needs to install packages):
+**2. Install it — the way you prefer.** Both ways run the same installer and give the same result.
+
+#### Way A — with windows (no terminal)
+
+1. On GitHub click **Code → Download ZIP**, then extract it (double-click the zip).
+2. Open the extracted folder and start the setup:
+   - **KDE (Dolphin):** double-click **Cupertino Plasma Setup** → *Continue* when asked to trust it.
+   - **GNOME Files / others:** right-click `setup.sh` → **Run as a Program**. (No such item? Right-click
+     an empty spot → **Open in Terminal**, type `./setup.sh`, press Enter — the rest is windows.)
+3. Pick the edition, tick what to install (keep everything ticked the first time), click **Install**
+   and type your password when asked. A progress window shows each step; a log is kept in
+   `~/.local/state/cupertino-plasma/`.
+
+Later, open **Cupertino Plasma** from Launchpad / the app menu (Hyprland: also *System Settings →
+About → Update, Switch Edition or Remove…*) to **update**, **reinstall**, **switch edition** or
+**remove** it — all with windows.
+
+#### Way B — command line (developers, IT, sysadmins)
+
+Run as your normal user — never with `sudo`; it asks for your password when it needs packages:
 
 ```bash
 git clone https://github.com/bquangthien25-hub/cupertino-plasma.git
 cd cupertino-plasma
 ./install.sh                      # asks which edition, then installs it
-```
-
-or name the edition directly:
-
-```bash
-./install.sh kde --all            # KDE Plasma: packages (sudo dnf) + themes + configs
+./install.sh kde --all            # or name it: KDE Plasma, packages (sudo dnf) + themes + configs
 ./install.sh hyprland --all       # Hyprland: packages + themes + macOS-like app set
 ```
 
-**3. Log out** and pick the session at the login screen: **Plasma (Wayland)** for KDE, or
-**Hyprland** for Hyprland (not "Hyprland (uwsm)").
-If you ran the KDE installer from another desktop, the KDE look is applied automatically
-on your first Plasma login (log: `~/.cache/cupertino-kde-apply.log`) — log out and in once more afterwards.
-
-**Switching editions later:** `./install.sh hyprland --switch` (or `kde --switch`) removes the
-edition you have and installs the other one. The installer refuses to install a second
-edition on top of the first.
+| Command | What it does |
+|---|---|
+| `./install.sh status` | installed edition, repo path, version (`status --short` prints just `kde` / `hyprland` / `none`) |
+| `./install.sh update` | `git pull --ff-only`, then reinstall the current edition (packages untouched) |
+| `./install.sh <edition> --switch` | remove the edition you have, then install the other one |
+| `./install.sh uninstall [--purge]` | remove whichever edition is installed |
 
 | Option | Meaning |
 |---|---|
@@ -96,20 +107,37 @@ edition on top of the first.
 | `--no-apply` | (kde) install files only, don't change the current look |
 | `--dry-run` | (hyprland) print what would be done |
 | `--switch` | remove the other edition first, then install this one |
+| `-y`, `--yes` | never ask for confirmation (scripts, provisioning) |
+
+Unattended example: `./install.sh hyprland --all -y`. Environment knobs: `CUPERTINO_KEEP_LIBREOFFICE=1`
+(don't replace LibreOffice with ONLYOFFICE), `CUPERTINO_MS_FONTS=0` (skip the Microsoft core fonts).
+
+**3. Log out** and pick the session at the login screen: **Plasma (Wayland)** for KDE, or
+**Hyprland** for Hyprland (not "Hyprland (uwsm)").
+If you ran the KDE installer from another desktop, the KDE look is applied automatically
+on your first Plasma login (log: `~/.cache/cupertino-kde-apply.log`) — log out and in once more afterwards.
+
+**One edition per computer.** Both editions write the same GTK, theme and input-method settings,
+so the installer refuses to put a second edition on top of the first — switch instead
+(Way A: *Switch to…*; Way B: `--switch`).
 
 The installer is safe to re-run and backs up any file it replaces to
 `~/.config_backup_<time>/`. The repo is linked to `~/.local/share/cupertino-plasma`, so you
-can clone it anywhere and update with `git pull` then `./install.sh <edition>`.
+can clone it anywhere.
 
 Re-apply the KDE look at any time (inside Plasma): `cupertino-kde-apply`
 (it rebuilds the top panel, so widgets you added there are removed).
 
 ### Uninstall
 
+- **With windows:** open **Cupertino Plasma** from Launchpad / the app menu → **Remove**.
+- **Command line:**
+
 ```bash
-./kde/uninstall.sh          # KDE: back to Breeze Dark with the default Plasma layout
-./hyprland/uninstall.sh     # Hyprland: removes links/configs, restores your backed-up files
-                            #   (--dry-run to preview, --purge to also delete your shell preferences)
+./install.sh uninstall            # removes whichever edition is installed
+./install.sh uninstall --purge    # Hyprland: also delete your shell preferences
+./hyprland/uninstall.sh --dry-run # preview what the Hyprland uninstaller would do
+./kde/uninstall.sh                # KDE: back to Breeze Dark with the default Plasma layout
 ```
 Packages, themes and installed apps are left in place.
 
@@ -227,35 +255,59 @@ Bản **KDE Plasma** là bản ổn định, nên dùng nếu bạn mới bắt 
 | **KDE Plasma** (ổn định) | desktop dùng hằng ngày, chắc chắn, giao diện giống macOS, giữ đủ app và cài đặt của KDE |
 | **Hyprland** (beta) | giống macOS nhất: menu ứng dụng trên Menu Bar, Control Center, Cài đặt hệ thống riêng, cài/gỡ app kiểu macOS, cử chỉ bám tay 1:1 |
 
-**Bước 2 — Tải và chạy bộ cài** bằng tài khoản thường (**không** dùng `sudo`; bộ cài tự hỏi
-mật khẩu khi cần cài gói):
+**Bước 2 — Cài theo cách bạn thích.** Hai cách chạy cùng một bộ cài, kết quả như nhau.
+
+#### Cách A — bằng giao diện (không cần gõ lệnh)
+
+1. Trên GitHub bấm **Code → Download ZIP**, rồi giải nén (nhấp đúp file zip).
+2. Mở thư mục vừa giải nén và chạy trình cài đặt:
+   - **KDE (Dolphin):** nhấp đúp **Cài đặt Cupertino Plasma** → bấm *Tiếp tục* khi được hỏi có tin cậy không.
+   - **GNOME Files / khác:** chuột phải `setup.sh` → **Chạy như một chương trình** (Run as a Program).
+     (Không thấy mục đó? Chuột phải chỗ trống → **Mở trong Terminal**, gõ `./setup.sh`, Enter — phần
+     còn lại đều là cửa sổ.)
+3. Chọn bản, đánh dấu những thứ cần cài (lần đầu: để nguyên tất cả), bấm **Cài đặt** và nhập mật khẩu
+   khi được hỏi. Cửa sổ tiến trình hiện từng bước; nhật ký lưu ở `~/.local/state/cupertino-plasma/`.
+
+Về sau, mở **Cupertino Plasma** trong Launchpad / menu ứng dụng (bản Hyprland: còn có ở *Cài đặt hệ
+thống → Giới thiệu → Cập nhật, đổi bản hoặc gỡ…*) để **cập nhật**, **cài lại**, **đổi bản** hoặc **gỡ** —
+tất cả bằng cửa sổ.
+
+#### Cách B — bằng dòng lệnh (dev, IT, quản trị hệ thống)
+
+Chạy bằng tài khoản thường (**không** dùng `sudo`; bộ cài tự hỏi mật khẩu khi cần cài gói):
 
 ```bash
 git clone https://github.com/bquangthien25-hub/cupertino-plasma.git
 cd cupertino-plasma
-./install.sh                  # bộ cài hỏi bạn chọn bản nào rồi cài
-```
-
-hoặc ghi thẳng tên bản:
-
-```bash
-./install.sh kde --all        # bản KDE Plasma
+./install.sh                  # hỏi bạn chọn bản nào rồi cài
+./install.sh kde --all        # hoặc ghi thẳng: bản KDE Plasma
 ./install.sh hyprland --all   # bản Hyprland (kèm bộ app như macOS)
 ```
+
+| Lệnh | Làm gì |
+|---|---|
+| `./install.sh status` | bản đang cài, đường dẫn repo, phiên bản (`status --short` chỉ in `kde` / `hyprland` / `none`) |
+| `./install.sh update` | `git pull --ff-only` rồi cài lại bản đang dùng (không đụng gói hệ thống) |
+| `./install.sh <bản> --switch` | gỡ bản đang có rồi cài bản kia |
+| `./install.sh uninstall [--purge]` | gỡ bản đang cài (`--purge`: xoá cả tuỳ chọn, bản Hyprland) |
+
+Tuỳ chọn: `--all`, `--packages`, `--themes`, `--apps`, `--login-manager`, `--no-apply`, `--dry-run`,
+`--switch`, `-y`/`--yes` (không hỏi lại — dùng cho script, cài hàng loạt). Xem đủ: `./install.sh --help`.
+Cài không cần tương tác: `./install.sh hyprland --all -y`. Biến môi trường: `CUPERTINO_KEEP_LIBREOFFICE=1`
+(giữ LibreOffice), `CUPERTINO_MS_FONTS=0` (bỏ qua font Microsoft).
 
 **Bước 3 — Đăng xuất**, ở màn hình đăng nhập chọn phiên **Plasma (Wayland)** (bản KDE) hoặc
 **Hyprland** (bản Hyprland, không chọn "Hyprland (uwsm)"). Nếu chạy bộ cài KDE từ desktop
 khác (vd. GNOME), giao diện tự áp dụng ở lần đăng nhập Plasma đầu tiên; sau đó đăng xuất
 và đăng nhập lại một lần nữa.
 
-**Muốn đổi sang bản kia:** `./install.sh hyprland --switch` (hoặc `kde --switch`): bộ cài gỡ bản
-đang có rồi mới cài bản mới. Bộ cài **không cho** cài chồng bản thứ hai lên bản thứ nhất.
+**Mỗi máy chỉ một bản.** Hai bản cùng ghi cấu hình GTK, theme, bộ gõ… nên bộ cài **không cho** cài chồng
+bản thứ hai lên bản thứ nhất — hãy đổi bản (Cách A: *Đổi sang bản…*; Cách B: `--switch`).
 
-**Gỡ:** `./kde/uninstall.sh` hoặc `./hyprland/uninstall.sh` (`--dry-run` để xem trước,
-`--purge` để xoá cả tuỳ chọn). Gói, theme và app đã cài được giữ lại.
+**Gỡ:** Cách A — mở **Cupertino Plasma** → **Gỡ**. Cách B — `./install.sh uninstall` (`--purge` để xoá
+cả tuỳ chọn; xem trước bằng `./hyprland/uninstall.sh --dry-run`). Gói, theme và app đã cài được giữ lại.
 
 - Chạy lại bao nhiêu lần cũng được; file bị thay đều được sao lưu vào `~/.config_backup_<thời gian>/`.
-- Cập nhật: `git pull` rồi chạy lại `./install.sh <bản>`.
 - Áp dụng lại giao diện KDE: `cupertino-kde-apply`.
 - `--login-manager` (KDE): đổi màn hình đăng nhập sang Plasma Login Manager (an toàn: không tắt màn hình đăng nhập cũ trước).
 

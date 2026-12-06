@@ -12,6 +12,12 @@ Chạy song song với GNOME: GNOME không bị thay đổi.
 
 ## Cài đặt
 
+**Bằng giao diện:** chạy `setup.sh` ở thư mục gốc repo (KDE: nhấp đúp *Cài đặt Cupertino Plasma*) →
+chọn Hyprland → Cài đặt. Sau khi cài: *Cài đặt hệ thống → Giới thiệu → Cập nhật, đổi bản hoặc gỡ…*,
+hoặc mở app **Cupertino Plasma** trong Launchpad.
+
+**Bằng dòng lệnh:**
+
 ```bash
 # từ thư mục gốc của repo:
 ./install.sh hyprland --all       # gói DNF (sudo) + bộ app + font Office + theme + symlink
@@ -19,7 +25,8 @@ Chạy song song với GNOME: GNOME không bị thay đổi.
 ./install.sh hyprland             # chỉ symlink (chạy lại bao nhiêu lần cũng được)
 ./install.sh hyprland --dry-run   # xem trước, không thay đổi gì
 ./install.sh hyprland --switch    # đang dùng bản KDE: gỡ bản KDE rồi cài bản này
-./hyprland/uninstall.sh           # gỡ (--dry-run xem trước, --purge xoá cả tuỳ chọn)
+./install.sh update               # git pull rồi cài lại
+./install.sh uninstall            # gỡ (--purge xoá cả tuỳ chọn; ./hyprland/uninstall.sh --dry-run xem trước)
 ```
 
 > **Mỗi máy chỉ cài một bản** (KDE *hoặc* Hyprland). Bộ cài từ chối cài bản Hyprland khi máy
