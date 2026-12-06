@@ -30,8 +30,9 @@ local function mac_key(key)
     end
 end
 
--- Cmd+H/M/Q/F đã dành cho quản lý cửa sổ (keybinds.lua). Tìm kiếm: dùng Ctrl+F.
-for _, key in ipairs({ "C", "V", "X", "Z", "A", "T", "W", "N", "R", "S", "L", "P", "O", "B", "I", "U", "K", "D", "E", "G", "Y" }) do
+-- Cmd+H/M/Q đã dành cho quản lý cửa sổ (keybinds.lua). Cmd+F = Tìm, Cmd+số = chuyển tab.
+for _, key in ipairs({ "C", "V", "X", "Z", "A", "T", "W", "N", "R", "S", "L", "P", "O", "B", "I", "U", "K", "D", "E", "G", "Y", "F",
+                       "1", "2", "3", "4", "5", "6", "7", "8", "9" }) do
     hl.bind("SUPER + " .. key, mac_key(key))
 end
 
@@ -70,3 +71,81 @@ hl.bind("SUPER + BackSpace", function()
         hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = "BackSpace", window = win }))
     end
 end)
+
+-- ── Menu ứng dụng trên Menu Bar (Tệp / Sửa / Xem / Cửa sổ) và phím tắt dùng chung ─────
+-- Quickshell gọi: hyprctl eval 'cupertino_menu("copy")'. Áp dụng cho cửa sổ đang focus,
+-- cùng quy tắc terminal / app thường như phím Cmd ở trên.
+local function send(mods, key, win)
+    hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key, window = win }))
+end
+-- mọi cửa sổ của một app (bộ lọc { class = … } của hl.get_windows không khớp được → lọc tay)
+local function app_windows(cls)
+    local out = {}
+    for _, w in ipairs(hl.get_windows() or {}) do
+        if w.class == cls then out[#out + 1] = w end
+    end
+    return out
+end
+local function minimize(w) hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:" .. w.address })) end
+
+local KEY_ACTIONS = {
+    copy = "C", paste = "V", cut = "X", undo = "Z", select_all = "A", find = "F",
+    new_window = "N", new_tab = "T", open = "O", close = "W", save = "S", print = "P",
+}
+function cupertino_menu(action)
+    local win = hl.get_active_window()
+    if KEY_ACTIONS[action] then
+        if win then mac_key(KEY_ACTIONS[action])() end
+        return
+    end
+    if win == nil and action ~= "show_all" then return end
+    local term = is_terminal(win)
+    if action == "redo" then
+        if not term then send("CTRL SHIFT", "Z", win) end
+    elseif action == "settings" then
+        if not term then send("CTRL", "comma", win) end
+    elseif action == "zoom_in" then
+        send(term and "CTRL SHIFT" or "CTRL", "equal", win)
+    elseif action == "zoom_out" then
+        send(term and "CTRL SHIFT" or "CTRL", "minus", win)
+    elseif action == "actual_size" then
+        if term then send("CTRL SHIFT", "BackSpace", win) else send("CTRL", "0", win) end
+    elseif action == "help" then
+        send("", "F1", win)
+    elseif action == "minimize" then
+        minimize(win)
+    elseif action == "zoom" then
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = "address:" .. win.address }))
+    elseif action == "fullscreen" then
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle", window = "address:" .. win.address }))
+    elseif action == "center" then
+        hl.dispatch(hl.dsp.window.center({ window = "address:" .. win.address }))
+    elseif action == "hide" then             -- ẩn mọi cửa sổ của ứng dụng
+        for _, w in ipairs(app_windows(win.class)) do minimize(w) end
+    elseif action == "hide_others" then      -- ẩn cửa sổ của app khác trên Space này
+        local ws = win.workspace and win.workspace.id
+        for _, w in ipairs(hl.get_windows() or {}) do
+            if w.class ~= win.class and w.workspace and w.workspace.id == ws and w.mapped then minimize(w) end
+        end
+    elseif action == "show_all" then         -- đưa mọi cửa sổ đã ẩn về Space hiện tại
+        local cur = hl.get_active_workspace()
+        local last
+        for _, w in ipairs(hl.get_workspace_windows("special:minimized") or {}) do
+            hl.dispatch(hl.dsp.window.move({ workspace = cur and cur.id or 1, follow = false, window = "address:" .. w.address }))
+            last = w
+        end
+        -- như macOS: cửa sổ vừa hiện lại được đưa lên trước và nhận focus
+        if last then hl.dispatch(hl.dsp.focus({ window = "address:" .. last.address })) end
+    elseif action == "quit" then             -- thoát ứng dụng: đóng mọi cửa sổ của app (như macOS)
+        for _, w in ipairs(app_windows(win.class)) do
+            hl.dispatch(hl.dsp.window.close({ window = "address:" .. w.address }))
+        end
+    end
+end
+
+-- Phím tắt khớp với menu: ⌘, Cài đặt · ⌘+ / ⌘− / ⌘0 phóng to, thu nhỏ, kích thước thực
+hl.bind("SUPER + comma", function() cupertino_menu("settings") end)
+hl.bind("SUPER + equal", function() cupertino_menu("zoom_in") end)
+hl.bind("SUPER + plus",  function() cupertino_menu("zoom_in") end)
+hl.bind("SUPER + minus", function() cupertino_menu("zoom_out") end)
+hl.bind("SUPER + 0",     function() cupertino_menu("actual_size") end)

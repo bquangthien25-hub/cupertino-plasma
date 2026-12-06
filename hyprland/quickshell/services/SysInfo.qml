@@ -30,6 +30,12 @@ Singleton {
     function refreshSoon() { soon.restart() }
 
     // ── Hành động ──
+    // Bật/tắt Bluetooth. Khi đã bị rfkill chặn mềm (vd. tắt từ phiên khác / chế độ máy bay),
+    // BlueZ không bật được nguồn: phải gỡ chặn trước rồi mới bật.
+    function setBluetooth(adapter, on) {
+        if (!on) { if (adapter) adapter.enabled = false; return; }
+        Quickshell.execDetached(["sh", "-c", "rfkill unblock bluetooth; for i in 1 2 3 4 5; do bluetoothctl power on && exit; sleep 0.4; done"]);
+    }
     function setPowerMode(mode) {
         const profile = mode === "low" ? "powersave" : mode === "performance" ? "throughput-performance" : "balanced";
         tuned = profile;

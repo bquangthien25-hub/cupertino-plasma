@@ -42,9 +42,12 @@ PopupWindow {
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var adapter: Bluetooth.defaultAdapter
     // Mở mục tương ứng trong GNOME Settings (đủ Wi-Fi/Bluetooth… nhờ settings.sh) rồi đóng panel
+    // Mở mục tương ứng trong System Settings (tên mục kiểu GNOME → tên trang của mình)
     function openSettings(panel) {
-        Quickshell.execDetached([SysInfo.scripts + "/settings.sh", panel]);
+        const map = { power: "battery", display: "displays", wifi: "wifi", bluetooth: "bluetooth", sound: "sound" };
         root.open = false;
+        if (map[panel]) ShellState.openSettings(map[panel]);
+        else Quickshell.execDetached([SysInfo.scripts + "/settings.sh", panel]);
     }
     readonly property var player: Mpris.players.values.length > 0 ? Mpris.players.values[0] : null
 
@@ -93,7 +96,7 @@ PopupWindow {
                                 : conn.length > 0 ? conn[0].name : Tr.t("On", "Bật")
                             checked: root.adapter ? root.adapter.enabled : false
                             enabledState: root.adapter !== null
-                            onToggled: { if (root.adapter) root.adapter.enabled = !root.adapter.enabled; else Quickshell.execDetached(["blueman-manager"]) }
+                            onToggled: { if (root.adapter) SysInfo.setBluetooth(root.adapter, !root.adapter.enabled); else Quickshell.execDetached(["blueman-manager"]) }
                             onLabelClicked: { root.openSettings("bluetooth") }
                         }
                         CCToggle {
@@ -130,9 +133,9 @@ PopupWindow {
                             spacing: 4
                             Repeater {
                                 model: [
-                                    { mode: "low", icon: 0xF06C, label: "Low" },
-                                    { mode: "balanced", icon: 0xF24E, label: "Balanced" },
-                                    { mode: "performance", icon: 0xF0E7, label: "Perf" }
+                                    { mode: "low", icon: 0xF06C, label: Tr.t("Low Power", "Tiết kiệm") },
+                                    { mode: "balanced", icon: 0xF24E, label: Tr.t("Automatic", "Tự động") },
+                                    { mode: "performance", icon: 0xF0E7, label: Tr.t("High Power", "Hiệu năng") }
                                 ]
                                 delegate: Rectangle {
                                     required property var modelData
@@ -140,7 +143,7 @@ PopupWindow {
                                     width: (parent.width - 8) / 3
                                     height: 40
                                     radius: 9
-                                    color: sel ? Theme.accent : (pm.containsMouse ? Theme.tileHover : Qt.rgba(1, 1, 1, 0.06))
+                                    color: sel ? Theme.accent : (pm.containsMouse ? Theme.tileHover : Theme.fg(0.06))
                                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
                                     Column {
                                         anchors.centerIn: parent
@@ -201,7 +204,7 @@ PopupWindow {
                 Layout.preferredHeight: 62
                 Text {
                     anchors.left: parent.left; anchors.right: parent.right
-                    text: Tr.t("Sound", "Âm thanh") + (root.sink && root.sink.description ? "  ·  " + root.sink.description : "")
+                    text: Tr.t("Sound", "Âm thanh")
                     elide: Text.ElideRight
                     color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
                 }
@@ -229,7 +232,7 @@ PopupWindow {
                     Rectangle {
                         width: 38; height: 38; radius: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Qt.rgba(1, 1, 1, 0.1)
+                        color: Theme.fg(0.1)
                         clip: true
                         Image { anchors.fill: parent; source: root.player ? (root.player.trackArtUrl || "") : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
                     }

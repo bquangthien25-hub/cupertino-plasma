@@ -12,8 +12,25 @@ Singleton {
     property string spotlightTop: ""       // tên kết quả đang chọn (để kiểm thử qua IPC)
     signal spotlightAcceptRequested()
     property bool launchpadOpen: false
+    property bool launchpadEdit: false       // Launchpad: icon rung, ✕ để gỡ app
     property bool missionControlOpen: false
     property bool notificationCenterOpen: false
+
+    // System Settings: mở một mục (wifi, bluetooth, battery, sound, displays…)
+    property bool settingsOpen: false
+    property string settingsPane: "wifi"
+    property string settingsWifiTarget: ""   // SSID cần nhập mật khẩu (từ menu Wi-Fi)
+    // Bảng phụ (sheet) phủ lên cửa sổ Settings, vd. "wifi-details" với arg = tên mạng
+    property string settingsSheet: ""
+    property string settingsSheetArg: ""
+    function openSheet(name, arg) { settingsSheetArg = arg || ""; settingsSheet = name }
+    function closeSheet() { settingsSheet = ""; settingsSheetArg = "" }
+    signal settingsSheetTabRequested(string tab)   // chuyển tab trong sheet (IPC, kiểm thử)
+    function openSettings(pane) {
+        closeOverlays();
+        if (pane) settingsPane = pane;
+        settingsOpen = true;
+    }
 
     // Màn hình đang focus (overlay chỉ hiện ở đây)
     readonly property var focusedScreen: {
@@ -26,6 +43,7 @@ Singleton {
     // Menu Bar trên màn hình đang focus lắng nghe các tín hiệu này
     signal toggleControlCenter()
     signal toggleAppleMenu()
+    signal toggleStatusMenu(string name)   // "wifi" | "bluetooth" | "battery" (IPC menubar)
 
     function closeOverlays() { spotlightOpen = false; launchpadOpen = false; missionControlOpen = false; notificationCenterOpen = false }
     function toggleNotificationCenter() { const v = !notificationCenterOpen; closeOverlays(); notificationCenterOpen = v }

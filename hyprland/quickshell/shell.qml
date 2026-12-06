@@ -9,6 +9,7 @@ import Quickshell.Io
 import qs
 import qs.components
 import qs.services
+import qs.settings
 
 ShellRoot {
     // Menu Bar + Dock trên mọi màn hình
@@ -33,6 +34,12 @@ ShellRoot {
     NotificationCenter {}
     OSD { id: osd }
     AppSwitcher {}
+    InstallDialog {}
+    // System Settings: chỉ tạo cửa sổ khi mở (đóng = huỷ, không tốn bộ nhớ)
+    LazyLoader {
+        active: ShellState.settingsOpen
+        SettingsWindow { visible: true }
+    }
 
     IpcHandler {
         target: "spotlight"
@@ -49,6 +56,18 @@ ShellRoot {
     IpcHandler {
         target: "launchpad"
         function toggle(): void { ShellState.toggleLaunchpad() }
+        // chế độ sửa (icon rung, ✕ để gỡ) — dùng cho kiểm thử
+        function edit(): void { ShellState.closeOverlays(); ShellState.launchpadOpen = true; ShellState.launchpadEdit = true }
+    }
+    IpcHandler {
+        target: "installer"
+        // scripts/appimage.sh open <file> gọi khi mở file .AppImage chưa cài
+        function appimage(path: string): void { ShellState.closeOverlays(); Installer.askAppImage(path) }
+        // như bấm "Chuyển" / "Huỷ" trong hộp thoại (kiểm thử)
+        function install(): void { Installer.installAppImage() }
+        function cancel(): void { Installer.cancelAppImage() }
+        // loại của app (flatpak | appimage | rpm | protected) — kiểm thử
+        function kind(id: string): string { return Installer.kinds[id.replace(/\.desktop$/, "")] || (id.startsWith("appimage-") ? "appimage" : "") }
     }
     IpcHandler {
         target: "missioncontrol"
@@ -63,6 +82,15 @@ ShellRoot {
         function toggle(): void { ShellState.toggleAppleMenu() }
     }
     IpcHandler {
+        target: "settings"
+        // settings open [wifi|bluetooth|battery|general|about|desktop|displays|wallpaper|notifications|sound|focus|lock|keyboard]
+        function open(pane: string): void { ShellState.openSettings(pane) }
+        function close(): void { ShellState.settingsOpen = false }
+        // settings sheet wifi-details "<tên mạng>"  ·  settings sheet "" "" (đóng)
+        function sheet(name: string, arg: string): void { if (name === "") ShellState.closeSheet(); else ShellState.openSheet(name, arg) }
+        function sheetTab(tab: string): void { ShellState.settingsSheetTabRequested(tab) }
+    }
+    IpcHandler {
         target: "notificationcenter"
         function toggle(): void { ShellState.toggleNotificationCenter() }
     }
@@ -70,6 +98,11 @@ ShellRoot {
         target: "osd"
         // osd show volume|mic|brightness|kbd (để thử; phím cứng dùng sự kiện Hyprland)
         function show(kind: string): void { osd.show(kind) }
+    }
+    IpcHandler {
+        target: "menubar"
+        // menubar toggle wifi|bluetooth|battery|app|file|edit|view|go|window|help
+        function toggle(name: string): void { ShellState.toggleStatusMenu(name) }
     }
     IpcHandler {
         target: "status"

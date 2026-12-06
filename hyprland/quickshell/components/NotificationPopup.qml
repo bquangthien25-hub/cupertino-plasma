@@ -92,7 +92,7 @@ Scope {
                             wrapMode: Text.Wrap
                             maximumLineCount: 4
                             elide: Text.ElideRight
-                            color: Qt.rgba(1, 1, 1, 0.8)
+                            color: Theme.fg(0.8)
                             font.family: Theme.font; font.pixelSize: 12
                         }
                         Row {

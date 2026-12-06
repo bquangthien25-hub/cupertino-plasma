@@ -151,7 +151,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 14
                     Rectangle {
-                        width: 36; height: 36; radius: 9; color: "#2c2c2e"
+                        width: 36; height: 36; radius: 9; color: Theme.controlBg
                         anchors.verticalCenter: parent.verticalCenter
                         Glyph { anchors.centerIn: parent; code: 0xF489; size: 18; color: Theme.green }
                     }

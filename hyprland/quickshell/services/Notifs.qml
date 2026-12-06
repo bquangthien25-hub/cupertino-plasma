@@ -73,7 +73,7 @@ Singleton {
         onNotification: n => {
             n.tracked = true;
             const r = Object.assign({}, root.receivedAt); r[n.id] = new Date(); root.receivedAt = r;
-            if (!root.dnd || n.urgency === NotificationUrgency.Critical)
+            if ((!root.dnd && Prefs.banners) || n.urgency === NotificationUrgency.Critical)
                 root.bannerIds = root.bannerIds.concat([n.id]);
         }
     }

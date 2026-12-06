@@ -111,7 +111,7 @@ Scope {
                 y: 34
                 code: root.glyph
                 size: 88
-                color: Qt.rgba(1, 1, 1, 0.92)
+                color: Theme.fg(0.92)
             }
             // 16 nấc như macOS
             Row {
@@ -124,7 +124,7 @@ Scope {
                     Rectangle {
                         required property int index
                         width: 8.5; height: 8
-                        color: !root.muted && index < Math.round(root.value * 16) ? "white" : Qt.rgba(1, 1, 1, 0.18)
+                        color: !root.muted && index < Math.round(root.value * 16) ? "white" : Theme.fg(0.18)
                         radius: index === 0 || index === 15 ? 2 : 0
                     }
                 }

@@ -130,7 +130,7 @@ Scope {
                             x: 2; y: -4
                             width: parent.width - 4; height: win.iconSize + 12
                             radius: 18
-                            color: Qt.rgba(1, 1, 1, 0.16)
+                            color: Theme.fg(0.16)
                         }
                         IconImage {
                             x: 12; y: 2

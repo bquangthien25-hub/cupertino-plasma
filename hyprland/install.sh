@@ -7,7 +7,9 @@
 #    ./install.sh --dry-run     chỉ in ra những gì sẽ làm
 #    ./install.sh --packages    + cài gói hệ thống (sudo, scripts/install-system-packages.sh)
 #    ./install.sh --themes      + cài theme/icon/cursor/font cấp user (scripts/install-themes.sh)
-#    ./install.sh --all         = --packages --themes
+#    ./install.sh --apps        + bộ app như macOS: App Store, Mail, Maps, ONLYOFFICE…
+#                                 và font Office (scripts/install-apps.sh, install-fonts.sh)
+#    ./install.sh --all         = --packages --themes --apps
 #
 #  Không đụng tới GNOME: environment.d/envvars.conf KHÔNG được link vào
 #  ~/.config/environment.d (Hyprland tự đọc file này trong hypr/conf/env.lua).
@@ -18,14 +20,15 @@ DOTFILES="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUP="$HOME/.config_backup_$(date +%Y%m%d-%H%M%S)"
 
-DRY=0 PKGS=0 THEMES=0
+DRY=0 PKGS=0 THEMES=0 APPS=0
 for a in "$@"; do
   case "$a" in
     -n|--dry-run) DRY=1 ;;
     --packages)   PKGS=1 ;;
     --themes)     THEMES=1 ;;
-    --all)        PKGS=1 THEMES=1 ;;
-    -h|--help)    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --apps)       APPS=1 ;;
+    --all)        PKGS=1 THEMES=1 APPS=1 ;;
+    -h|--help)    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Tuỳ chọn không hợp lệ: $a (xem --help)" >&2; exit 2 ;;
   esac
 done
@@ -49,8 +52,6 @@ LINKS=(
   # VS Code: thêm cờ IME Wayland (gõ tiếng Việt bằng fcitx5 trong Hyprland)
   "applications/com.microsoft.VSCode.desktop $HOME/.local/share/applications/com.microsoft.VSCode.desktop"
   # Giao diện macOS độc lập với GNOME (GTK tĩnh, portal riêng của Hyprland, Qt)
-  "gtk-3.0/settings.ini               $CONFIG/gtk-3.0/settings.ini"
-  "gtk-4.0/settings.ini               $CONFIG/gtk-4.0/settings.ini"
   "xdg-desktop-portal                 $CONFIG/xdg-desktop-portal"
   "systemd/xdg-desktop-portal-gtk.service.d/hyprland-keyfile.conf $CONFIG/systemd/user/xdg-desktop-portal-gtk.service.d/hyprland-keyfile.conf"
   # qt6ct/qt5ct: chỉ link thư mục màu; file .conf được sinh riêng (chứa đường dẫn $HOME)
@@ -89,6 +90,11 @@ link() {
 if ((PKGS)); then
   log "Cài gói hệ thống (cần sudo)"
   run bash "$DOTFILES/scripts/install-system-packages.sh"
+fi
+if ((APPS)); then
+  log "Cài bộ ứng dụng mặc định + font Office (cần sudo)"
+  run bash "$DOTFILES/scripts/install-apps.sh"
+  run bash "$DOTFILES/scripts/install-fonts.sh" ${CUPERTINO_FONTS_DIR:+"$CUPERTINO_FONTS_DIR"}
 fi
 if ((THEMES)); then
   log "Cài theme/icon/cursor/font cấp user"
@@ -133,11 +139,38 @@ gen() { # gen <nguồn trong hyprland/> <đích>
   sed "s|@HOME@|$HOME|g" "$src" > "$dst"
   ok "${dst/#$HOME/\~} (sinh từ $1)"
 }
+log "Hình nền"
+if ((DRY)); then
+  printf '    [dry-run] scripts/ensure-wallpaper.sh (tạo ~/.config/cupertino-plasma/wallpaper.conf nếu thiếu)\n'
+else
+  bash "$DOTFILES/scripts/ensure-wallpaper.sh" >/dev/null
+  ok "~/.config/cupertino-plasma/wallpaper.conf ($(sed -n 's/^\$wallpaper *= *//p' "$HOME/.config/cupertino-plasma/wallpaper.conf" | tail -1))"
+fi
+
 log "Sinh cấu hình theo \$HOME"
 gen qt6ct/qt6ct.conf "$CONFIG/qt6ct/qt6ct.conf"
 gen qt5ct/qt5ct.conf "$CONFIG/qt5ct/qt5ct.conf"
 # GNOME Settings đủ mục Wi-Fi/Bluetooth/Power khi mở từ Spotlight/Launchpad trong Hyprland
 gen applications/org.gnome.Settings.desktop "$HOME/.local/share/applications/org.gnome.Settings.desktop"
+# GTK: bản sao (không symlink) vì Cài đặt → Giao diện (Sáng/Tối) ghi vào đây
+gen gtk-3.0/settings.ini "$CONFIG/gtk-3.0/settings.ini"
+gen gtk-4.0/settings.ini "$CONFIG/gtk-4.0/settings.ini"
+# Nhấp đúp file .AppImage → hỏi "Chuyển vào Ứng dụng" như macOS; .rpm/.flatpakref → App Store
+gen applications/cupertino-appimage.desktop "$HOME/.local/share/applications/cupertino-appimage.desktop"
+if ((!DRY)); then
+  xdg-mime default cupertino-appimage.desktop application/vnd.appimage application/x-iso9660-appimage 2>/dev/null || true
+  if [[ -f /usr/share/applications/gnome-software-local-file-packagekit.desktop ]]; then
+    xdg-mime default gnome-software-local-file-packagekit.desktop application/x-rpm application/x-redhat-package-manager 2>/dev/null || true
+  fi
+  if [[ -f /usr/share/applications/gnome-software-local-file-flatpak.desktop ]]; then
+    xdg-mime default gnome-software-local-file-flatpak.desktop application/vnd.flatpak application/vnd.flatpak.ref application/vnd.flatpak.repo 2>/dev/null || true
+  fi
+  update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+  # Thư mục Ứng dụng (AppImage) trên thanh bên của Finder, như macOS
+  mkdir -p "$HOME/Applications"
+  BM="$CONFIG/gtk-3.0/bookmarks"
+  grep -qs "file://$HOME/Applications" "$BM" || echo "file://$HOME/Applications Ứng dụng" >> "$BM"
+fi
 
 # ── 2. Quyền thực thi cho script ─────────────────────────────────────────────
 log "chmod +x scripts/*.sh"
@@ -145,16 +178,23 @@ run chmod +x "$DOTFILES"/scripts/*.sh "$DOTFILES/install.sh"
 ok "$(ls "$DOTFILES"/scripts/*.sh | wc -l) script"
 
 # ── 2b. hyprbars khớp phiên bản Hyprland (không cần sudo) ────────────────────
-log "hyprbars (3 nút Đỏ–Vàng–Xanh)"
+log "hyprbars + cupertino-minimize (3 nút Đỏ–Vàng–Xanh)"
 HB_SO="$HOME/.local/lib/hyprland/libhyprbars.so"
 HL_RPM_TIME=$(rpm -q --qf '%{INSTALLTIME}' hyprland 2>/dev/null || echo 0)
-if [[ -f "$HB_SO" && $(stat -c %Y "$HB_SO") -ge $HL_RPM_TIME ]]; then
+MIN_SO="$HOME/.local/lib/hyprland/libcupertino-minimize.so"
+if [[ -f "$HB_SO" && -f "$MIN_SO" && $(stat -c %Y "$HB_SO") -ge $HL_RPM_TIME \
+      && $(stat -c %Y "$MIN_SO") -ge $(stat -c %Y "$DOTFILES/plugins/cupertino-minimize/main.cpp") ]]; then
   ok "đã có bản build mới hơn Hyprland đang cài"
 elif command -v g++ >/dev/null && command -v Hyprland >/dev/null; then
   run bash "$DOTFILES/scripts/build-hyprbars.sh" && ok "đã build $HB_SO"
 else
   warn "chưa build được (cần gcc-c++ và Hyprland) — chạy scripts/build-hyprbars.sh sau"
 fi
+
+# ── 2c. VS Code / Cursor: thanh tiêu đề native → Hyprland vẽ 🔴🟡🟢 ─────────────
+log "VS Code: thanh tiêu đề kiểu macOS"
+if ((DRY)); then python3 "$DOTFILES/scripts/vscode-native-titlebar.py" --dry-run
+else python3 "$DOTFILES/scripts/vscode-native-titlebar.py"; fi
 
 # ── 3. Avatar cho màn hình khoá (~/.face) ────────────────────────────────────
 log "Avatar màn hình khoá"

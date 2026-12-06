@@ -21,18 +21,18 @@ hl.bind(cmd("SHIFT + V"), hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh"), {
 -- Đang mở bộ chuyển ⌘Tab: thoát ứng dụng đang được chọn trong dải (như macOS).
 local switching = false
 hl.bind(cmd("Q"), function()
-    if switching then notify_shell("switcher:quit") else hl.dispatch(hl.dsp.window.close()) end
+    if switching then notify_shell("switcher:quit") else cupertino_menu("quit") end
 end, { desc = "Thoát ứng dụng" })
 -- Cmd+Option+Esc: Force Quit (SIGKILL)
 hl.bind(cmd("ALT + Escape"), hl.dsp.window.kill(), { desc = "Force Quit" })
 -- Cmd+W (đóng tab) nằm trong conf/mackeys.lua vì phụ thuộc loại ứng dụng.
 
--- Cmd+H: ẩn cửa sổ xuống Dock (special:minimized, không đi theo)
-hl.bind(cmd("H"), hl.dsp.window.move({ workspace = "special:minimized", follow = false }), { desc = "Ẩn cửa sổ" })
--- Cmd+M: phóng to / trả lại (maximize, vẫn giữ thanh menu & dock)
-hl.bind(cmd("M"), hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { desc = "Phóng to" })
--- Cmd+F: phóng to tối đa (= "fullscreen, 1"), vẫn giữ Top Bar & Dock — như nút xanh hyprbars
-hl.bind(cmd("F"), hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { desc = "Phóng to tối đa" })
+-- Như macOS: Cmd+H ẩn ứng dụng (mọi cửa sổ của app) · Cmd+Option+H ẩn app khác · Cmd+M thu
+-- nhỏ cửa sổ xuống Dock · Cmd+F là Tìm (conf/mackeys.lua). Phóng to: nút xanh, nhấp đúp thanh
+-- tiêu đề, hoặc menu Cửa sổ › Thu phóng. (Hàm cupertino_menu ở conf/mackeys.lua.)
+hl.bind(cmd("H"), function() cupertino_menu("hide") end, { desc = "Ẩn ứng dụng" })
+hl.bind(cmd("ALT + H"), function() cupertino_menu("hide_others") end, { desc = "Ẩn ứng dụng khác" })
+hl.bind(cmd("M"), function() cupertino_menu("minimize") end, { desc = "Thu nhỏ" })
 -- Cmd+Ctrl+F: toàn màn hình thật như macOS
 hl.bind(cmd("CTRL + F"), hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { desc = "Toàn màn hình" })
 -- Cmd+Shift+F: thả nổi / xếp lát
@@ -72,8 +72,8 @@ hl.bind("CTRL + right", hl.dsp.focus({ workspace = "r+1" }), { desc = "Space ph�
 hl.bind("CTRL + up",   hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh"), { desc = "Mission Control" })
 hl.bind("CTRL + down", hl.dsp.workspace.toggle_special("minimized"),       { desc = "Cửa sổ đã ẩn" })
 
+-- Ctrl+số: chuyển Space (như macOS). Cmd+số để cho app (chuyển tab trình duyệt…, mackeys.lua)
 for i = 1, 9 do
-    hl.bind(cmd(tostring(i)),           hl.dsp.focus({ workspace = i }))
     hl.bind(cmd("SHIFT + " .. i),       hl.dsp.window.move({ workspace = i }))
     hl.bind("CTRL + " .. i,             hl.dsp.focus({ workspace = i })) -- Ctrl+số như macOS
 end

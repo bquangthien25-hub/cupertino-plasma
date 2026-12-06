@@ -14,7 +14,7 @@ Item {
         id: track
         anchors.fill: parent
         radius: height / 2
-        color: Qt.rgba(1, 1, 1, 0.14)
+        color: Theme.fg(0.14)
         clip: true
         Rectangle {
             width: Math.max(track.height, track.width * Math.min(1, Math.max(0, root.value)))

@@ -17,7 +17,7 @@ Item {
         radius: 3.5
         color: "transparent"
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.5)
+        border.color: Theme.fg(0.5)
         Rectangle {
             x: 2; y: 2
             height: parent.height - 4
@@ -32,7 +32,7 @@ Item {
         anchors.verticalCenter: body.verticalCenter
         width: 1.5; height: 4
         radius: 1
-        color: Qt.rgba(1, 1, 1, 0.5)
+        color: Theme.fg(0.5)
     }
     Glyph {
         visible: root.charging

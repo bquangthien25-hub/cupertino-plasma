@@ -133,9 +133,28 @@ Used daily on one machine (Fedora 45, Hyprland 0.57.2), not yet tested on a clea
   network request at all. `CUPERTINO_DESKTOP_WIDGETS=0` hides the desktop widgets.
 - **Language:** the shell follows `LANG` (Vietnamese for `vi_*`, otherwise English). To
   force one, put `CUPERTINO_LANG=vi` (or `en`) in `~/.config/cupertino-plasma/hyprland.env`.
-- **Known limitations:** the yellow (minimize) button does nothing in GTK apps
-  (Hyprland 0.57 doesn't advertise minimize — use `⌘H` or the dock); no per-app global
-  menu; hyprbars must be rebuilt after every Hyprland upgrade
+- **System Settings:** a macOS-style Settings app written in Quickshell (Wi-Fi, Bluetooth,
+  Battery, Sound, Appearance (Light / Dark / Auto), Displays, Wallpaper, Desktop & Dock,
+  Notifications, Focus, Lock Screen, Keyboard, General, About). Wi-Fi networks have an ⓘ
+  details sheet (TCP/IP, DNS, proxy, hardware) like macOS. Wired network, Users, Trackpad and Printers still open GNOME
+  Settings. The Wi-Fi, Bluetooth and battery icons in the menu bar open their own menus.
+- **Apps:** `./install.sh hyprland --apps` installs a macOS-like app set (App Store via GNOME
+  Software + Flathub, Mail, Maps, Photos, Calendar, Contacts, ONLYOFFICE…) and Office fonts
+  (metric-compatible free fonts + Microsoft Core Fonts; other commercial fonts are not
+  shipped, but `hyprland/scripts/install-fonts.sh <folder>` copies fonts you own).
+- **Installing and removing apps the macOS way:** `.rpm`/`.flatpakref` files open in App Store;
+  opening an `.AppImage` offers *Move to Applications* (`~/Applications`, shown in Launchpad and
+  Spotlight); in Launchpad, press and hold an icon until icons jiggle, then click ✕ to delete
+  a Flatpak, AppImage or RPM app (asks for your password; never removes packages other
+  software needs; core apps cannot be deleted).
+- **Menu bar app menus:** [App] · File · Edit · View · Window · Help on the left of the menu bar,
+  sending the matching shortcut to the active window (Linux apps on Wayland do not export a
+  global menu, so these are the standard macOS menus).
+- **Traffic lights everywhere:** hyprbars for apps without their own buttons, and a small
+  plugin (`hyprland/plugins/cupertino-minimize`) that makes the yellow button work in
+  GTK4/libadwaita apps.
+- **Known limitations:** menus are the standard set, not each app's own menu; GTK3/Qt apps that
+  are already open switch Light/Dark the next time they open; hyprbars must be rebuilt after every Hyprland upgrade
   (`hyprland/scripts/build-hyprbars.sh`); packages come from COPR `sdegler/hyprland`.
 
 Reports from Hyprland users are very welcome — please open an issue with your Fedora and
@@ -167,8 +186,10 @@ hai phiên bản độc lập, cài song song và chọn ở màn hình đăng n
   Fcitx5 Unikey. Đã chạy thử bản cài mới từ repo (menu bar, dock phóng to icon, Launchpad,
   Control Center, Spotlight, thông báo); còn hộp thoại quyền (polkit) chưa kiểm chứng.
   Giao diện theo `LANG`; muốn ép tiếng Việt: ghi `CUPERTINO_LANG=vi` vào
-  `~/.config/cupertino-plasma/hyprland.env`. Nút vàng thu nhỏ không có tác dụng với app
-  GTK (dùng ⌘H hoặc Dock). Xem mục *Hyprland beta status* ở trên.
+  `~/.config/cupertino-plasma/hyprland.env`. Có System Settings kiểu macOS riêng, bộ app
+  như macOS (App Store, Mail, Maps, ONLYOFFICE… qua `--apps`), chế độ Sáng/Tối/Tự động,
+  menu ứng dụng trên Menu Bar, cài AppImage kiểu "Chuyển vào Ứng dụng" và gỡ app bằng cách
+  giữ icon trong Launchpad rồi bấm ✕, và nút 🟡 thu nhỏ chạy được cả với app GTK4. Xem mục *Hyprland beta status* ở trên.
 
 Bản **KDE Plasma** là bản ổn định, nên dùng nếu bạn mới bắt đầu.
 

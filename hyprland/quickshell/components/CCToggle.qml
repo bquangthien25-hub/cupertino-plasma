@@ -18,10 +18,10 @@ Item {
         id: circle
         width: 30; height: 30; radius: 15
         anchors.verticalCenter: parent.verticalCenter
-        color: root.checked ? Theme.accent : Qt.rgba(1, 1, 1, cma.containsMouse ? 0.22 : 0.14)
+        color: root.checked ? Theme.accent : Theme.fg(cma.containsMouse ? 0.22 : 0.14)
         opacity: root.enabledState ? 1 : 0.4
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
-        Glyph { anchors.centerIn: parent; code: root.iconCode; size: 15; color: "white" }
+        Glyph { anchors.centerIn: parent; code: root.iconCode; size: 15; color: root.checked ? "white" : Theme.text }
         MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; onClicked: root.toggled() }
     }
     Column {

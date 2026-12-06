@@ -20,8 +20,10 @@ hl.on("hyprland.start", function()
 
     -- Giao diện macOS (Quickshell, Giai đoạn 3) — chỉ chạy khi đã có cấu hình.
     hl.exec_cmd("sh -c '[ -f \"$HOME/.config/quickshell/shell.qml\" ] && exec quickshell'")
-    -- Hình nền (hyprpaper, ảnh ở hypr/wallpaper.conf) + idle/khoá màn hình (Giai đoạn 4).
-    hl.exec_cmd("hyprpaper")
+    -- Hình nền (hyprpaper, ảnh ở ~/.config/cupertino-plasma/wallpaper.conf) + idle/khoá màn hình (Giai đoạn 4).
+    -- ensure-wallpaper.sh: tạo/sửa ~/.config/cupertino-plasma/wallpaper.conf nếu thiếu hoặc
+    -- ảnh không còn, vì hyprpaper/hyprlock dừng hẳn khi file nguồn lỗi.
+    hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/ensure-wallpaper.sh; exec hyprpaper'")
     hl.exec_cmd("hypridle")
 end)
 

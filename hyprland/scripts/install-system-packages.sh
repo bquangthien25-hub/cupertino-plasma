@@ -12,6 +12,12 @@ sudo dnf copr enable -y sdegler/hyprland
 mapfile -t PKGS < <(grep -Ev '^\s*(#|$)' "$DIR/packages.txt")
 sudo dnf install -y --skip-unavailable "${PKGS[@]}"
 
+# Fedora chỉ cho mỗi người dùng 128 inotify instance: desktop nhiều app (trình duyệt, VS Code,
+# app GTK theo dõi file cấu hình…) dễ cạn, khi đó app GNOME báo "Unable to find default local
+# file monitor type" rồi không mở được hoặc crash. Nâng lên 1024 (như VS Code khuyến nghị).
+echo 'fs.inotify.max_user_instances = 1024' | sudo tee /etc/sysctl.d/90-cupertino-inotify.conf >/dev/null
+sudo sysctl -q --system || true
+
 # input-remapper chạy dưới dạng daemon hệ thống
 sudo systemctl enable --now input-remapper.service || true
 

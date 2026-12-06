@@ -58,7 +58,7 @@ PanelWindow {
                 spacing: 5
                 Rectangle {
                     width: 168; height: 94; radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.08)
+                    color: Theme.fg(0.08)
                     border.width: modelData.id === win.wsId ? 2 : 1
                     border.color: modelData.id === win.wsId ? Theme.accent : Theme.border
                     // icon các app trong Space
@@ -91,7 +91,7 @@ PanelWindow {
         // + Space mới
         Rectangle {
             width: 60; height: 94; radius: 10
-            color: Qt.rgba(1, 1, 1, 0.06)
+            color: Theme.fg(0.06)
             border.width: 1; border.color: Theme.border
             Glyph { anchors.centerIn: parent; code: 0xF067; size: 20; color: Theme.textDim }
             MouseArea {
@@ -151,7 +151,7 @@ PanelWindow {
                 ClippingRectangle {
                     anchors.fill: parent
                     radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.08)
+                    color: Theme.fg(0.08)
                     border.width: 1
                     border.color: Theme.border
                     ScreencopyView {

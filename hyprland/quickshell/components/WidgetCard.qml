@@ -14,7 +14,7 @@ Rectangle {
     radius: 22
     color: Theme.glass
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.10)
+    border.color: Theme.fg(0.10)
     clip: true
     Item {
         id: inner

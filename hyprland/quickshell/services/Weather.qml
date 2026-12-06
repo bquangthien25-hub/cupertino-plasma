@@ -10,8 +10,10 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string location: Quickshell.env("CUPERTINO_WEATHER") || ""
-    readonly property bool enabled: location.toLowerCase() !== "off"
+    // Prefs.weather: "" = theo IP · tên thành phố · "off" (System Settings → Desktop & Dock)
+    readonly property bool enabled: Prefs.weather.toLowerCase() !== "off"
+    readonly property string location: enabled ? Prefs.weather : ""
+    onLocationChanged: { ready = false; city = ""; Qt.callLater(refresh) }
 
     property bool ready: false
     property string city: ""

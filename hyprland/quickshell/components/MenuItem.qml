@@ -7,6 +7,10 @@ Item {
     property string text: ""
     property string shortcut: ""
     property bool separator: false
+    property bool checked: false        // dấu ✓ bên trái (lựa chọn đang bật)
+    property bool header: false         // dòng chỉ để đọc (tiêu đề / thông tin), không highlight
+    property bool bold: false
+    property bool dim: false            // chữ mờ (thông tin phụ)
     signal triggered()
     width: parent ? parent.width : 220
     height: separator ? 11 : 24
@@ -24,15 +28,26 @@ Item {
         anchors.leftMargin: 5
         anchors.rightMargin: 5
         radius: 5
-        color: ma.containsMouse ? Theme.accent : "transparent"
+        color: ma.containsMouse && !root.header ? Theme.accent : "transparent"
         Text {
+            visible: root.checked
             anchors.left: parent.left
-            anchors.leftMargin: 10
+            anchors.leftMargin: 6
             anchors.verticalCenter: parent.verticalCenter
-            text: root.text
+            text: "✓"
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+        }
+        Text {
+            anchors.left: parent.left
+            anchors.leftMargin: root.checked || root.parent && root.parent.hasChecks ? 22 : 10
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.text
+            color: root.dim ? Theme.textDim : Theme.text
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+            font.weight: root.bold ? Font.DemiBold : Font.Normal
         }
         Text {
             anchors.right: parent.right
@@ -47,7 +62,7 @@ Item {
     MouseArea {
         id: ma
         anchors.fill: parent
-        enabled: !root.separator
+        enabled: !root.separator && !root.header
         hoverEnabled: true
         onClicked: root.triggered()
     }

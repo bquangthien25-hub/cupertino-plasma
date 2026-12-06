@@ -9,7 +9,7 @@ Rectangle {
     radius: Theme.radiusTile
     color: Theme.tile
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.07)
+    border.color: Theme.fg(0.07)
     Item {
         id: inner
         anchors.fill: parent

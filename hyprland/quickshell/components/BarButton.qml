@@ -16,7 +16,7 @@ Item {
         anchors.topMargin: 3
         anchors.bottomMargin: 3
         radius: 5
-        color: root.active ? Qt.rgba(1, 1, 1, 0.2) : (ma.containsMouse ? Theme.hover : "transparent")
+        color: root.active ? Theme.fg(0.2) : (ma.containsMouse ? Theme.hover : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
     }
     Row {

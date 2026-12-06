@@ -1,0 +1,80 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs
+import qs.components
+import qs.services
+
+// System Settings → Hình nền: ảnh hiện tại + lưới ảnh từ /usr/share/backgrounds,
+// ~/Pictures/Wallpapers và ~/Pictures. Bấm ảnh = đặt làm hình nền (Desktop + màn hình khoá).
+Column {
+    id: root
+    spacing: 22
+    property string current: ""
+    property var images: []
+    readonly property string conf: Quickshell.env("HOME") + "/.config/cupertino-plasma/wallpaper.conf"
+
+    FileView {
+        path: root.conf
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const m = text().match(/^\$wallpaper\s*=\s*(.+)$/m);
+            root.current = m ? m[1].trim() : "";
+        }
+    }
+    Process {
+        running: true
+        command: ["sh", "-c", "find /usr/share/backgrounds \"$HOME/Pictures/Wallpapers\" \"$HOME/Pictures\" -maxdepth 3 -type f "
+                  + "\\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' \\) "
+                  + "-not -path '*/Screenshots/*' 2>/dev/null | sort -u | head -120"]
+        stdout: StdioCollector { onStreamFinished: root.images = text.trim().split("\n").filter(s => s !== "") }
+    }
+    function apply(path) {
+        root.current = path;
+        Quickshell.execDetached([SysInfo.scripts + "/set-wallpaper.sh", path]);
+    }
+
+    Row {
+        width: parent.width
+        spacing: 16
+        Rectangle {
+            width: 220; height: 138; radius: 10
+            color: Theme.controlBg; clip: true
+            Image { anchors.fill: parent; source: root.current ? "file://" + root.current : ""; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(440, 276); asynchronous: true }
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+            Text { text: Tr.t("Current Wallpaper", "Hình nền hiện tại"); color: Theme.text; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold }
+            Text { width: 300; elide: Text.ElideMiddle; text: root.current.split("/").pop(); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
+            Text { text: Tr.t("Used on the desktop and the lock screen.", "Dùng cho màn hình nền và màn hình khoá."); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
+        }
+    }
+
+    Text { text: Tr.t("Pictures", "Ảnh"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold }
+    Flow {
+        width: parent.width
+        spacing: 12
+        Repeater {
+            model: root.images
+            Rectangle {
+                required property var modelData
+                readonly property bool sel: modelData === root.current
+                width: (root.width - 36) / 4; height: width * 0.62
+                radius: 8
+                color: Theme.controlBg
+                border.width: sel ? 3 : 0
+                border.color: Theme.accent
+                Image {
+                    anchors.fill: parent; anchors.margins: parent.sel ? 3 : 0
+                    source: "file://" + modelData
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize: Qt.size(320, 200)
+                    asynchronous: true
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.apply(modelData) }
+            }
+        }
+    }
+}

@@ -21,11 +21,18 @@ PanelWindow {
         { key: "launchpad", name: "Launchpad",   action: "launchpad", icon: "view-app-grid" },
         { key: "browser",   name: "",            ids: ["org.mozilla.firefox", "firefox", "brave-browser", "com.brave.Browser", "google-chrome", "chromium-browser"], match: "firefox|brave|chrom" },
         { key: "messages",  name: "",            ids: ["org.telegram.desktop", "vesktop", "discord", "com.discordapp.Discord", "signal-desktop", "org.signal.Signal"], match: "telegram|discord|vesktop|signal" },
+        { key: "mail",      name: "Mail",        ids: ["org.mozilla.Thunderbird", "thunderbird", "net.thunderbird.Thunderbird", "org.gnome.Geary", "geary"], match: "thunderbird|geary" },
+        { key: "maps",      name: "Maps",        ids: ["org.gnome.Maps"], match: "org\\.gnome\\.Maps" },
+        { key: "photos",    name: "Photos",      ids: ["org.gnome.Loupe", "org.gnome.Shotwell", "shotwell"], match: "loupe|shotwell" },
+        { key: "calendar",  name: "Calendar",    ids: ["org.gnome.Calendar"], match: "org\\.gnome\\.Calendar" },
+        { key: "contacts",  name: "Contacts",    ids: ["org.gnome.Contacts"], match: "org\\.gnome\\.Contacts" },
         { key: "music",     name: "",            ids: ["spotify", "com.spotify.Client", "spotify-launcher", "org.gnome.Music", "io.bassi.Amberol", "org.gnome.Rhythmbox3", "rhythmbox", "org.gnome.Lollypop", "org.kde.elisa", "org.gnome.Decibels"], match: "spotify|music|amberol|rhythmbox|lollypop|elisa|decibels" },
         { key: "notes",     name: "Notes",       ids: ["org.gnome.TextEditor", "obsidian", "md.obsidian.Obsidian", "org.gnome.gedit"], match: "texteditor|obsidian|gedit" },
+        { key: "office",    name: "",            ids: ["org.onlyoffice.desktopeditors", "onlyoffice-desktopeditors"], match: "onlyoffice|DesktopEditors" },
+        { key: "appstore",  name: "App Store",   ids: ["org.gnome.Software"], match: "org\\.gnome\\.Software" },
         { key: "terminal",  name: "Terminal",    ids: ["kitty"], match: "^kitty$" },
-        { key: "settings",  name: "System Settings", ids: ["org.gnome.Settings"], match: "control-center|org\\.gnome\\.Settings", icon: "preferences-system",
-          cmd: [SysInfo.scripts + "/settings.sh"] }
+        { key: "settings",  name: "System Settings", ids: ["org.gnome.Settings"], match: "^org\\.quickshell$|control-center|org\\.gnome\\.Settings", icon: "preferences-system",
+          action: "settings" }
     ]
 
     anchors { bottom: true; left: true; right: true }
@@ -108,7 +115,7 @@ PanelWindow {
     // lại mỗi lần chuột nhích sẽ trễ & giật). Chỉ hệ số vào/ra (magnify) được animate.
     property real lastMouseX: -10000
     readonly property real mouseBaseX: lastMouseX - (width - baseWidth) / 2
-    property real magnify: hover.hovered ? 1 : 0
+    property real magnify: hover.hovered && Prefs.dockMagnification ? 1 : 0
     Behavior on magnify { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
     function sizeAt(index) {
@@ -247,6 +254,7 @@ PanelWindow {
                                 return;
                             }
                             if (m.action === "launchpad") { ShellState.toggleLaunchpad(); return; }
+                            if (m.action === "settings") { ShellState.openSettings(""); return; }
                             const forceNew = mouse.button === Qt.MiddleButton;
                             if (!forceNew && Apps.activate(wins)) return;
                             if (m.cmd) Quickshell.execDetached(m.cmd);

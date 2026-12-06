@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=AppImage Installer
+Name[vi]=Trình cài AppImage
+Comment=Move AppImages to Applications, like macOS
+Comment[vi]=Chuyển AppImage vào thư mục Ứng dụng, như macOS
+Exec=@HOME@/.local/share/cupertino-plasma/hyprland/scripts/appimage.sh open %f
+Icon=system-software-install
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;
+NoDisplay=true
+Terminal=false

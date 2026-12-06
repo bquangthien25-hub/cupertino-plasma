@@ -26,15 +26,36 @@ PanelWindow {
     readonly property int pages: Math.max(1, Math.ceil(apps.length / perPage))
     property int page: 0
 
-    onVisibleChanged: if (visible) { search.text = ""; page = 0; search.forceActiveFocus(); }
-    onAppsChanged: page = 0
+    onVisibleChanged: {
+        if (visible) { search.text = ""; page = 0; search.forceActiveFocus(); Installer.refresh(); }
+        else { ShellState.launchpadEdit = false; confirm = null; }
+    }
+    onAppsChanged: page = Math.min(page, pages - 1)
+
+    // Chế độ sửa (giữ chuột trên icon): icon rung, app gỡ được có ✕ — như macOS
+    readonly property bool editing: ShellState.launchpadEdit
+    property var confirm: null          // app đang hỏi "Xoá?"
+    property string failed: ""
+    property int failCode: 0
 
     function close() { ShellState.launchpadOpen = false }
     function launch(e) { e.execute(); close() }
+    function back() {   // Esc / bấm nền: thoát hộp thoại → thoát chế độ sửa → đóng
+        if (confirm) { if (Installer.removing === "") confirm = null }
+        else if (editing) ShellState.launchpadEdit = false
+        else close()
+    }
+    Connections {
+        target: Installer
+        function onRemoved(id, ok, code) {
+            if (ok) { win.confirm = null; win.failed = ""; win.failCode = 0; }
+            else { win.failed = id; win.failCode = code; }
+        }
+    }
 
     MouseArea {
         anchors.fill: parent
-        onClicked: win.close()
+        onClicked: win.back()
         onWheel: wheel => {
             if (wheel.angleDelta.y < 0 || wheel.angleDelta.x < 0) win.page = Math.min(win.page + 1, win.pages - 1);
             else win.page = Math.max(win.page - 1, 0);
@@ -46,7 +67,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 48
         width: 260; height: 30; radius: 8
-        color: Qt.rgba(1, 1, 1, 0.12)
+        color: Theme.fg(0.12)
         border.width: 1
         border.color: Theme.border
         Glyph { id: sg; x: 9; anchors.verticalCenter: parent.verticalCenter; code: 0xF002; size: 12; color: Theme.textDim }
@@ -59,7 +80,7 @@ PanelWindow {
             font.family: Theme.font; font.pixelSize: 13
             clip: true
             Text { visible: search.text === ""; text: "Search"; color: Theme.textFaint; font: search.font }
-            Keys.onEscapePressed: win.close()
+            Keys.onEscapePressed: win.back()
             Keys.onReturnPressed: if (win.apps.length > 0) win.launch(win.apps[0])
             Keys.onRightPressed: win.page = Math.min(win.page + 1, win.pages - 1)
             Keys.onLeftPressed: win.page = Math.max(win.page - 1, 0)
@@ -90,9 +111,29 @@ PanelWindow {
                     Repeater {
                         model: win.apps.slice(pageIndex * win.perPage, (pageIndex + 1) * win.perPage)
                         delegate: Item {
+                            id: cell
                             required property var modelData
+                            required property int index
+                            readonly property bool canRemove: Installer.removable(modelData)
                             width: viewport.width / win.cols
                             height: viewport.height / win.rows
+                            // rung lắc: mỗi icon lệch pha một chút như macOS
+                            transform: Rotation {
+                                id: wob
+                                origin.x: cell.width / 2; origin.y: appIcon.y + appIcon.height / 2
+                                angle: 0
+                            }
+                            SequentialAnimation {
+                                running: win.editing && win.visible
+                                loops: Animation.Infinite
+                                PauseAnimation { duration: (cell.index * 37) % 120 }
+                                SequentialAnimation {
+                                    loops: Animation.Infinite
+                                    NumberAnimation { target: wob; property: "angle"; to: -2.2; duration: 115; easing.type: Easing.InOutSine }
+                                    NumberAnimation { target: wob; property: "angle"; to: 2.2; duration: 115; easing.type: Easing.InOutSine }
+                                }
+                                onRunningChanged: if (!running) wob.angle = 0
+                            }
                             IconImage {
                                 id: appIcon
                                 // chừa ~26 px cho tên app bên dưới
@@ -113,11 +154,29 @@ PanelWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: modelData.name
                                 elide: Text.ElideRight
-                                color: Theme.text
+                                color: "white"
                                 font.family: Theme.font; font.pixelSize: 12
                                 style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.4)
                             }
-                            MouseArea { id: am; anchors.fill: parent; onClicked: win.launch(modelData) }
+                            MouseArea {
+                                id: am
+                                anchors.fill: parent
+                                pressAndHoldInterval: 650
+                                onPressAndHold: ShellState.launchpadEdit = true
+                                onClicked: if (!win.editing) win.launch(modelData)
+                            }
+                            // nút ✕ góc trên trái icon
+                            Rectangle {
+                                visible: win.editing && cell.canRemove
+                                x: appIcon.x - 6; y: appIcon.y - 6
+                                width: 22; height: 22; radius: 11
+                                color: xm.pressed ? "#5a5a5e" : "#8e8e93"
+                                border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
+                                scale: visible ? 1 : 0.3
+                                Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+                                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "×"; color: "white"; font.pixelSize: 17; font.weight: Font.Bold }
+                                MouseArea { id: xm; anchors.fill: parent; anchors.margins: -4; onClicked: { win.failed = ""; win.failCode = 0; win.confirm = cell.modelData } }
+                            }
                         }
                     }
                 }
@@ -139,6 +198,67 @@ PanelWindow {
                 width: 7; height: 7; radius: 3.5
                 color: index === win.page ? Theme.text : Theme.textFaint
                 MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: win.page = index }
+            }
+        }
+    }
+
+    // Hộp thoại xác nhận gỡ, kiểu macOS: "Xoá “Tên”?"
+    Item {
+        anchors.fill: parent
+        visible: win.confirm !== null
+        MouseArea { anchors.fill: parent; onClicked: win.back() }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 290; height: cc.implicitHeight + 36; radius: 14
+            color: Theme.alertBg
+            border.width: 1; border.color: Theme.border
+            MouseArea { anchors.fill: parent }
+            Column {
+                id: cc
+                x: 18; y: 20; width: parent.width - 36; spacing: 12
+                IconImage {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 64; height: 64
+                    source: win.confirm ? Quickshell.iconPath(win.confirm.icon, "application-x-executable") : ""
+                }
+                Text {
+                    width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
+                    text: win.confirm ? Tr.t(`Delete “${win.confirm.name}”?`, `Xoá “${win.confirm.name}”?`) : ""
+                    color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold
+                }
+                Text {
+                    width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
+                    text: win.failed !== "" && win.failCode === 3
+                            ? Tr.t(`Can't delete: other software needs it (${Installer.blockers}).`,
+                                   `Không xoá được: phần mềm khác cần app này (${Installer.blockers}).`)
+                        : win.failed !== "" ? Tr.t("Couldn't delete the app. Authentication may have been cancelled.",
+                                                   "Không xoá được ứng dụng. Có thể bạn đã huỷ nhập mật khẩu.")
+                        : Installer.removing !== "" ? Tr.t("Deleting…", "Đang xoá…")
+                        : win.confirm && Installer.kind(win.confirm) === "appimage"
+                            ? Tr.t("The app will be moved out of the Applications folder and deleted.",
+                                   "Ứng dụng sẽ bị xoá khỏi thư mục Ứng dụng.")
+                        : Tr.t("The app will be removed from this computer. Your documents and settings are kept. You may be asked for your password.",
+                               "Ứng dụng sẽ bị gỡ khỏi máy. Tài liệu và cài đặt của bạn được giữ lại. Có thể cần nhập mật khẩu.")
+                    color: win.failed !== "" ? Theme.red : Theme.textDim
+                    font.family: Theme.font; font.pixelSize: 11
+                }
+                Row {
+                    width: parent.width; spacing: 8
+                    opacity: Installer.removing === "" ? 1 : 0.5
+                    Rectangle {
+                        width: win.failed !== "" ? parent.width : (parent.width - 8) / 2; height: 28; radius: 7
+                        color: cm.pressed ? Theme.fg(0.22) : Theme.fg(0.14)
+                        Text { anchors.centerIn: parent; text: win.failed !== "" ? "OK" : Tr.t("Cancel", "Huỷ"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13 }
+                        MouseArea { id: cm; anchors.fill: parent; enabled: Installer.removing === ""; onClicked: win.confirm = null }
+                    }
+                    Rectangle {
+                        visible: win.failed === ""
+                        width: (parent.width - 8) / 2; height: 28; radius: 7
+                        color: dm.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent
+                        Text { anchors.centerIn: parent; text: Tr.t("Delete", "Xoá"); color: "white"; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        MouseArea { id: dm; anchors.fill: parent; enabled: Installer.removing === ""; onClicked: Installer.uninstall(win.confirm) }
+                    }
+                }
             }
         }
     }

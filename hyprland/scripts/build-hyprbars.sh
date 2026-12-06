@@ -78,9 +78,22 @@ g++ -shared -fPIC -O2 -std=c++23 -Wno-narrowing $(pkg-config --cflags $DEPS) -I"
     ./*.cpp -o "$WORK/libhyprbars.so"
 install -Dm755 "$WORK/libhyprbars.so" "$OUT"
 
+# Plugin riêng của Cupertino: bật nút 🟡 thu nhỏ cho app GTK4/libadwaita (cùng cây header)
+MIN_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/plugins/cupertino-minimize/main.cpp"
+MIN_OUT="$(dirname "$OUT")/libcupertino-minimize.so"
+if [[ -f "$MIN_SRC" ]]; then
+  log "Biên dịch cupertino-minimize"
+  # shellcheck disable=SC2046
+  g++ -shared -fPIC -O2 -std=c++23 -Wno-narrowing $(pkg-config --cflags $DEPS) -I"$ROOT/usr/include" \
+      "$MIN_SRC" -o "$WORK/libcupertino-minimize.so" \
+    && install -Dm755 "$WORK/libcupertino-minimize.so" "$MIN_OUT" \
+    || echo "  ! Không build được cupertino-minimize (nút 🟡 của app GTK4 sẽ bị mờ) — bỏ qua"
+fi
+
 H=$(grep -oP 'GIT_COMMIT_HASH\s+"\K[0-9a-f]+' "$ROOT/usr/include/hyprland/src/version.h")
 log "Xong: $OUT (header commit ${H:0:12})"
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
   [[ "$HYPRLAND_INSTANCE_SIGNATURE" == "$H"* ]] || echo "  ! Hyprland đang chạy là commit khác — đăng xuất/đăng nhập lại sau khi nâng cấp."
   hyprctl plugin load "$OUT" >/dev/null 2>&1 && hyprctl reload >/dev/null && log "Đã nạp vào session hiện tại"
+  [[ -f "${MIN_OUT:-}" ]] && hyprctl plugin load "$MIN_OUT" >/dev/null 2>&1 || true
 fi

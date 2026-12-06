@@ -14,10 +14,39 @@ Chạy song song với GNOME: GNOME không bị thay đổi.
 
 ```bash
 # từ thư mục gốc của repo:
-./install.sh hyprland --all       # gói DNF (sudo) + theme user-level + symlink
+./install.sh hyprland --all       # gói DNF (sudo) + bộ app + font Office + theme + symlink
+./install.sh hyprland --apps      # chỉ bộ app như macOS (App Store, Mail, Maps, ONLYOFFICE…) + font
 ./install.sh hyprland             # chỉ symlink (chạy lại bao nhiêu lần cũng được)
 ./install.sh hyprland --dry-run   # xem trước, không thay đổi gì
 ```
+
+### Bộ ứng dụng (`--apps`)
+
+`scripts/install-apps.sh` cài sẵn các app tương đương app có sẵn của macOS và ghim lên Dock:
+App Store (GNOME Software + Flathub), Firefox, Mail (Thunderbird), Maps, Photos (Loupe),
+Calendar, Contacts, Notes (Text Editor), Preview (Papers), QuickTime (Showtime), Music
+(Decibels), Photo Booth (Snapshot), Calculator, Clock, Weather, Activity Monitor, Disk
+Utility và **ONLYOFFICE** thay Pages/Numbers/Keynote. ONLYOFFICE được đặt làm app mặc định
+cho `.docx/.xlsx/.pptx`; LibreOffice có sẵn của Fedora được đề nghị gỡ (chỉ giữ một bộ Office).
+
+`scripts/install-fonts.sh [thư mục]` cài font để văn bản Office hiển thị đúng: Carlito/Caladea/
+Liberation (cùng kích thước Calibri/Cambria/Arial/Times) và Microsoft Core Fonts (tải theo
+giấy phép của Microsoft). Font thương mại khác (bộ font của Office, `C:\Windows\Fonts`…) repo
+**không kèm** vì không được phép phát hành lại: nếu bạn có, chỉ cần
+`scripts/install-fonts.sh /đường/dẫn/thư-mục-font` (hoặc đặt `CUPERTINO_FONTS_DIR` trước khi chạy
+`--apps`).
+
+### Cài & gỡ ứng dụng như macOS
+
+| Việc | Cách làm |
+|---|---|
+| Cài app từ kho | **App Store** trên Dock (Fedora + Flathub). File `.rpm`, `.flatpakref` tải về cũng mở bằng App Store |
+| Cài AppImage | Nhấp đúp file `.AppImage` → **Chuyển vào Ứng dụng** (như kéo app vào Applications): file được chuyển vào `~/Applications`, có icon trong Launchpad/Spotlight. Chọn **Mở** để chạy thử không cài |
+| Gỡ app | Launchpad → **giữ chuột** trên một icon → các icon rung → bấm **✕** → **Xoá**. App Flatpak, AppImage và app RPM đều gỡ được; app RPM hỏi mật khẩu quản trị, và không gỡ nếu phần mềm khác cần nó. App lõi (Finder, App Store, Cài đặt, Terminal…) không có ✕. Tài liệu và cài đặt của người dùng được giữ lại |
+| Gỡ AppImage trong Finder | Kéo file trong thư mục **Ứng dụng** (thanh bên Finder) vào Thùng rác: mục Launchpad tự biến mất |
+
+Script: `scripts/appimage.sh`, `scripts/uninstall-app.sh`; giao diện: `quickshell/components/InstallDialog.qml`,
+`quickshell/components/Launchpad.qml`, `quickshell/services/Installer.qml`.
 
 Cấu hình cũ bị thay được chuyển vào `~/.config_backup_<thời gian>/`.
 Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng nhập
@@ -77,13 +106,15 @@ Phím **Alt trái** (sát Space) đóng vai trò **⌘ Command**, phím **Win** 
 | `⌘ Return` | Terminal (kitty) |
 | `⌘ Tab` / `⌘ ⇧ Tab` | Chuyển ứng dụng (giữ ⌘ để chọn trong dải icon, nhả ⌘ để chuyển; `⌘ Q` thoát app đang chọn, `⌘ Esc` huỷ) |
 | `⌥ Tab` | Xoay vòng từng cửa sổ |
-| `⌘ Q` | Thoát ứng dụng |
+| `⌘ Q` | Thoát ứng dụng (đóng mọi cửa sổ của app, như macOS) |
 | Bấm **đồng hồ** trên Menu Bar | Notification Center (thông báo + widget, nút Tập trung) |
 | Phím âm lượng / độ sáng | Đổi mức kèm HUD giữa màn hình như macOS |
 | `⌘ ⌥ Esc` | Force Quit |
-| `⌘ H` | Ẩn cửa sổ xuống Dock |
-| `⌘ M` | Phóng to / trả lại |
+| `⌘ H` · `⌥ ⌘ H` | Ẩn ứng dụng · Ẩn ứng dụng khác |
+| `⌘ M` | Thu nhỏ cửa sổ xuống Dock |
 | `⌘ Ctrl F` | Toàn màn hình |
+| `⌘ ,` | Cài đặt của app đang dùng |
+| `⌘ +` · `⌘ −` · `⌘ 0` | Phóng to · thu nhỏ · kích thước thực (nội dung app) |
 | `⌘ Shift F` | Thả nổi / xếp lát |
 | `⌘ + kéo chuột trái / phải` | Di chuyển / đổi kích thước cửa sổ |
 | `⌘ Shift V` | Lịch sử clipboard |
@@ -99,7 +130,7 @@ Phím **Alt trái** (sát Space) đóng vai trò **⌘ Command**, phím **Win** 
 | Vuốt **3 hoặc 4 ngón lên** · `Ctrl ↑` | Mission Control |
 | Vuốt **3 hoặc 4 ngón xuống** · `Ctrl ↓` | Cửa sổ đã ẩn (App Exposé) |
 | **Chụm 4 ngón** (ngón cái + 3 ngón) | Launchpad |
-| `⌘ 1..9` · `Ctrl 1..9` | Tới Space 1..9 |
+| `Ctrl 1..9` | Tới Space 1..9 (`⌘ 1..9` để lại cho app, ví dụ chuyển tab trình duyệt) |
 | `⌘ Shift 1..9` | Chuyển cửa sổ sang Space 1..9 |
 
 ### Chụp màn hình (`~/Pictures/Screenshots` + clipboard)
@@ -116,7 +147,8 @@ Phím **Alt trái** (sát Space) đóng vai trò **⌘ Command**, phím **Win** 
 |---|---|---|
 | `⌘ C / V` | Ctrl C / V | Ctrl Shift C / V (copy/paste) |
 | `⌘ X Z A S R P O B I U K D E G L Y` | Ctrl + phím đó | bỏ qua |
-| `⌘ T / W / N / F` | Ctrl T / W / N / F | tab mới / đóng tab / cửa sổ mới / tìm scrollback |
+| `⌘ T / W / N / F` | Ctrl T / W / N / F (`⌘ F` = Tìm) | tab mới / đóng tab / cửa sổ mới / tìm scrollback |
+| `⌘ 1..9` | Ctrl 1..9 (tab 1..9) | như GUI |
 | `⌘ Shift Z` · `⌘ Shift T` | Redo · mở lại tab | bỏ qua |
 | `⌘ ← / →` · `⌘ ↑ / ↓` | Đầu/cuối dòng · đầu/cuối tài liệu | như GUI |
 | `⌘ Backspace` | Xoá về đầu dòng | Ctrl U |
@@ -124,6 +156,14 @@ Phím **Alt trái** (sát Space) đóng vai trò **⌘ Command**, phím **Win** 
 | `Ctrl Space` | Bật/tắt tiếng Việt (fcitx5) | như GUI |
 
 Phím cứng của laptop: âm lượng, mic, độ sáng, media hoạt động cả khi đang khoá màn hình.
+
+### Menu Bar
+
+Bên trái Menu Bar có menu của app đang dùng như macOS: **[Tên app] · Tệp · Sửa · Xem · (Đi) ·
+Cửa sổ · Trợ giúp**. App Linux trên Wayland không xuất menu toàn cục, nên đây là bộ menu chuẩn
+của macOS: mỗi mục gửi phím tắt tương ứng tới cửa sổ đang dùng (`cupertino_menu()` trong
+`hypr/conf/mackeys.lua`). Menu **Cửa sổ** liệt kê các cửa sổ của app; menu **Đi** (khi ở
+màn hình nền/Finder) mở nhanh Tài liệu, Tải về, Ứng dụng, Thùng rác…
 
 ### Idle (hypridle)
 
@@ -134,7 +174,9 @@ dùng pin). Video đang phát sẽ chặn idle.
 
 | Muốn đổi | Sửa ở đâu |
 |---|---|
-| Hình nền (Desktop + màn hình khoá) | `scripts/set-wallpaper.sh <ảnh>` |
+| Hầu hết tuỳ chọn (Wi-Fi, Bluetooth, Pin, Âm thanh, **Giao diện Sáng/Tối/Tự động**, Hình nền, Dock, Widget, Ngôn ngữ…) | **System Settings** (menu  › System Settings…, hoặc `quickshell ipc call settings open <mục>`) |
+| Hình nền (Desktop + màn hình khoá) | System Settings › Hình nền, hoặc `scripts/set-wallpaper.sh <ảnh>` → lưu ở `~/.config/cupertino-plasma/wallpaper.conf` |
+| Tuỳ chọn shell (ngôn ngữ, thời tiết, widget, phóng to Dock, banner, giao diện, hiện app KDE) | `~/.config/cupertino-plasma/shell.json` (System Settings ghi file này) |
 | Avatar màn hình khoá | thay file `~/.face` |
 | App ghim trên Dock | `pinnedSpec` đầu `quickshell/components/FloatingDock.qml` |
 | Màu / bo góc / font của shell | `quickshell/Theme.qml` |
@@ -186,13 +228,15 @@ bên GNOME không ảnh hưởng Hyprland (và ngược lại).
 
 | Lớp | Nguồn cấu hình (trong hyprland/) |
 |---|---|
-| GSettings của mọi app trong Hyprland | `GSETTINGS_BACKEND=keyfile` → `~/.config/glib-2.0/settings/keyfile`, ghi mỗi lần khởi động bởi `scripts/hypr-appearance.sh` (theme, icon, cursor, font, dark, nút trái) |
-| GTK3 / GTK4 | `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini` + `GTK_THEME` (MacTahoe-Dark, dự phòng WhiteSur-Dark) trong `hypr/conf/env.lua` |
+| GSettings của mọi app trong Hyprland | `GSETTINGS_BACKEND=keyfile` → `~/.config/glib-2.0/settings/keyfile`, ghi mỗi lần khởi động bởi `scripts/hypr-appearance.sh` (cursor, font, nút trái) |
+| Sáng / Tối | System Settings › Giao diện → `scripts/cupertino-appearance.sh light\|dark`: theme GTK MacTahoe-Light/Dark (dự phòng WhiteSur), icon WhiteSur-light/dark, `color-scheme`, `gtk-4.0/gtk.css` cho libadwaita, bảng màu qt6ct/qt5ct, thanh tiêu đề hyprbars; kitty tự đổi qua `kitty/*-theme.auto.conf` |
+| GTK3 / GTK4 | `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini` (sinh bản sao, không symlink, vì chế độ Sáng/Tối ghi vào) + `GTK_THEME` trong `hypr/conf/env.lua` |
 | Portal | `xdg-desktop-portal/hyprland-portals.conf` (hyprland: chia sẻ/chụp màn hình; gtk: hộp thoại file, Settings; không dùng backend gnome). `systemd/xdg-desktop-portal-gtk.service.d/` cho portal-gtk đọc keyfile **chỉ khi** phiên là Hyprland |
-| Qt | `qt6ct/`, `qt5ct/` (tối, icon WhiteSur, font Inter, nút hộp thoại kiểu Mac). Dùng khi đã cài `qt6ct qt5ct`; chưa cài thì tự dùng cầu nối `gtk3` |
+| Qt | `qt6ct/`, `qt5ct/` (bảng màu `macOS-Light`/`macOS-Dark`, icon WhiteSur, font Inter, nút hộp thoại kiểu Mac). Dùng khi đã cài `qt6ct qt5ct`; chưa cài thì tự dùng cầu nối `gtk3` |
 | Phiên | `XDG_CURRENT_DESKTOP=Hyprland` (không giả GNOME). Riêng `scripts/settings.sh` đặt `GNOME` cho **một tiến trình** gnome-control-center để hiện đủ mục Wi-Fi/Bluetooth |
 
-Đổi giao diện Hyprland: sửa biến đầu `scripts/hypr-appearance.sh` (+ hai `settings.ini`),
+Đổi Sáng/Tối: System Settings › Giao diện (shell đổi ngay; app GTK 4, Firefox, kitty đổi ngay;
+app GTK 3 / Qt đang mở đổi ở lần mở sau). Đổi font, cursor: sửa biến đầu `scripts/hypr-appearance.sh`,
 rồi đăng nhập lại hoặc chạy `scripts/hypr-appearance.sh && systemctl --user restart xdg-desktop-portal-gtk`.
 
 ## Ghi chú
@@ -201,6 +245,35 @@ rồi đăng nhập lại hoặc chạy `scripts/hypr-appearance.sh && systemctl
   bản Hyprland cũ hơn và báo *Version mismatch*. `scripts/build-hyprbars.sh` tự build
   bản khớp phiên bản (không cần sudo) vào `~/.local/lib/hyprland/`. `install.sh` tự
   chạy script này khi cần; **sau mỗi lần nâng cấp Hyprland hãy chạy lại `./install.sh`**.
+* **Mọi cửa sổ đều có 🔴🟡🟢**:
+  * App tự vẽ thanh tiêu đề (GTK3/4, libadwaita, Chrome, Electron…) dùng nút của theme
+    MacTahoe. App xin compositor vẽ viền (kitty, app Qt, VS Code…) nhận thanh hyprbars.
+    Plugin nhỏ `plugins/cupertino-minimize` (build cùng `scripts/build-hyprbars.sh`) tự
+    phân biệt hai loại theo giao thức xdg-decoration, nên không bao giờ có 2 bộ nút
+    và không cần danh sách app.
+  * Plugin này cũng bật nút 🟡 cho app GTK4 (Hyprland không báo khả năng "thu nhỏ", nên
+    GTK4 vẽ nút vàng mờ): bấm 🟡 thu nhỏ cửa sổ xuống Dock như macOS.
+  * Firefox: `scripts/firefox-macos.sh` (chạy mỗi lần đăng nhập) thay nút − ▢ × bằng
+    🔴🟡🟢 qua `userChrome.css` của từng profile.
+  * VS Code/Cursor: `install.sh` đặt `"window.titleBarStyle": "native"`.
+  * ONLYOFFICE: `scripts/onlyoffice-macos.sh` (chạy mỗi lần đăng nhập) bật khung cửa sổ hệ
+    thống, thay khung − ▢ × tự vẽ (bị viền xám khi chạy qua XWayland).
+  * Telegram, Vesktop/Discord tự vẽ nút kiểu riêng: bật *Use system window frame* /
+    *native title bar* trong cài đặt của app để có thanh 🔴🟡🟢.
+* **System Settings** là app riêng viết bằng Quickshell (`quickshell/settings/`), tự vẽ
+  đèn giao thông nên hyprbars bỏ qua lớp `org.quickshell`. Mạng có dây, Người dùng,
+  Bàn di chuột, Máy in vẫn mở trang tương ứng của GNOME Settings.
+* **App KDE**: máy cài cả phiên KDE Plasma sẽ có nhiều app KDE. Thành phần hệ thống của
+  Plasma (System Settings, Discover, Kvantum…) luôn ẩn khỏi Launchpad/Spotlight; app KDE trùng
+  chức năng với bộ app kiểu macOS cũng ẩn. Bật lại: System Settings › Màn hình nền & Dock ›
+  *Hiện app của KDE Plasma*.
+* **Hình nền**: `scripts/ensure-wallpaper.sh` (chạy trước hyprpaper) tự chọn hình nền mặc định
+  của Fedora khi chưa có `wallpaper.conf`, để hyprpaper và màn hình khoá không bị lỗi.
+* **Giới hạn inotify**: `scripts/install-system-packages.sh` nâng `fs.inotify.max_user_instances`
+  lên 1024 (`/etc/sysctl.d/90-cupertino-inotify.conf`); mặc định 128 không đủ khi mở nhiều app
+  GTK (lỗi *Unable to find default local file monitor type*).
+* **Cảnh báo "started without start-hyprland"**: chỉ xuất hiện khi chạy `Hyprland` trực tiếp.
+  Phiên "Hyprland" ở màn hình đăng nhập đã dùng `start-hyprland`.
 * **input-remapper**: không dùng preset `Super→Ctrl` vì Hyprland đã xử lý
   theo từng cửa sổ (xem `input-remapper-2/README.md`).
 * **Hyprland 0.57** dùng cấu hình Lua. Tài liệu `hyprland.conf` cũ trên mạng

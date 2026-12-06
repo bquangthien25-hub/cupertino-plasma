@@ -211,7 +211,7 @@ PanelWindow {
                                             wrapMode: Text.Wrap
                                             maximumLineCount: group.expanded || group.modelData.items.length === 1 ? 4 : 2
                                             elide: Text.ElideRight
-                                            color: Qt.rgba(1, 1, 1, 0.8)
+                                            color: Theme.fg(0.8)
                                             font.family: Theme.font; font.pixelSize: 12
                                         }
                                     }

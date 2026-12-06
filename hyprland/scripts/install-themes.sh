@@ -10,6 +10,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$THEMES" "$ICONS" "$FONTS"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m  !\033[0m %s\n' "$*"; }
 
 # 1. WhiteSur GTK theme (bản prebuilt trong thư mục release/ của repo)
 if [[ ! -d "$THEMES/WhiteSur-Dark" ]]; then
@@ -20,12 +21,15 @@ if [[ ! -d "$THEMES/WhiteSur-Dark" ]]; then
   done
 else log "WhiteSur GTK theme: đã có, bỏ qua"; fi
 
-# 1b. MacTahoe GTK theme (Dark) — theme GTK chính (gtk-*/settings.ini). Cờ -l: ghi thêm
-#     gtk.css cho app libadwaita/GTK4 vào ~/.config/gtk-4.0 (installer của repo chỉ copy file).
-if [[ ! -d "$THEMES/MacTahoe-Dark" ]]; then
-  log "MacTahoe GTK theme"
+# 1b. MacTahoe GTK theme (Sáng + Tối) — theme GTK chính, đổi theo Cài đặt → Giao diện
+#     (scripts/cupertino-appearance.sh). Cờ -l: cài gtk-Light.css/gtk-Dark.css cho app
+#     libadwaita vào ~/.config/gtk-4.0. Installer của MacTahoe XOÁ bản cũ trước rồi mới cài,
+#     và gọi setterm (chết khi không có TERM) → luôn đặt TERM để không mất theme giữa chừng.
+if [[ ! -d "$THEMES/MacTahoe-Dark" || ! -d "$THEMES/MacTahoe-Light" ]]; then
+  log "MacTahoe GTK theme (Light + Dark)"
   git clone --depth 1 https://github.com/vinceliuice/MacTahoe-gtk-theme.git "$WORK/mactahoe"
-  (cd "$WORK/mactahoe" && bash ./install.sh -c dark -l)
+  (cd "$WORK/mactahoe" && TERM="${TERM:-xterm-256color}" bash ./install.sh -c light -c dark -l) \
+    || warn "Cài MacTahoe lỗi — dùng WhiteSur thay thế"
 else log "MacTahoe GTK theme: đã có, bỏ qua"; fi
 
 # 2. WhiteSur icon theme (install.sh của repo chỉ copy file vào thư mục đích)

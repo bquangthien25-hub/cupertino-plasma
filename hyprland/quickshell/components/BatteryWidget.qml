@@ -35,7 +35,7 @@ WidgetCard {
         case UPowerDeviceType.Phone: return 0xF011C;
         case UPowerDeviceType.Tablet: return 0xF04F7;
         case UPowerDeviceType.GamingInput: return 0xF0EB5;
-        default: return 0xF0083;
+        default: return 0xF0079;
         }
     }
 
@@ -59,7 +59,7 @@ WidgetCard {
                         anchors.fill: parent
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
-                            strokeColor: Qt.rgba(1, 1, 1, 0.14); strokeWidth: 5; fillColor: "transparent"
+                            strokeColor: Theme.fg(0.14); strokeWidth: 5; fillColor: "transparent"
                             PathAngleArc { centerX: 26; centerY: 26; radiusX: 23; radiusY: 23; startAngle: 0; sweepAngle: 360 }
                         }
                         ShapePath {

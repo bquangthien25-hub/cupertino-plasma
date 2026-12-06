@@ -72,7 +72,7 @@ Item {
     Rectangle {
         visible: root.running
         width: 4; height: 4; radius: 2
-        color: Qt.rgba(1, 1, 1, 0.85)
+        color: Theme.fg(0.85)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.bottom
         anchors.topMargin: 3

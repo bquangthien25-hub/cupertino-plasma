@@ -25,6 +25,7 @@ PanelWindow {
     readonly property string appName: {
         const t = activeTop;
         if (!t || !t.appId) return "Finder";
+        if (t.appId === "org.quickshell") return t.title || "Finder";   // cửa sổ của shell (System Settings)
         return Apps.nameFor(t.appId);
     }
 
@@ -32,6 +33,12 @@ PanelWindow {
         target: ShellState
         function onToggleControlCenter() { if (bar.screen === ShellState.focusedScreen) cc.open = !cc.open }
         function onToggleAppleMenu() { if (bar.screen === ShellState.focusedScreen) appleMenu.open = !appleMenu.open }
+        function onToggleStatusMenu(name) {
+            if (bar.screen !== ShellState.focusedScreen) return;
+            const m = name === "wifi" ? wifiMenu : name === "bluetooth" ? btMenu : name === "battery" ? batteryMenu : null;
+            if (m) m.open = !m.open;
+            else appMenus.openMenu = appMenus.openMenu === name ? "" : name;   // app|file|edit|view|go|window|help
+        }
     }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -56,36 +63,13 @@ PanelWindow {
             onClicked: appleMenu.open = !appleMenu.open
             Glyph { code: 0xF179; size: 16; anchors.verticalCenter: parent.verticalCenter }
         }
-        BarButton {
-            padding: 9
-            onClicked: ShellState.toggleMissionControl()
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: bar.appName
-                color: Theme.text
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSize
-                font.weight: Font.Bold
-            }
-        }
-        // Spaces (workspace) — chấm nhỏ, giống chỉ báo Stage/Spaces
-        Row {
+        // Menu ứng dụng: [Tên app] Tệp Sửa Xem (Đi) Cửa sổ Trợ giúp
+        AppMenus {
+            id: appMenus
             anchors.verticalCenter: parent.verticalCenter
-            leftPadding: 8
-            spacing: 5
-            Repeater {
-                model: Hyprland.workspaces.values.filter(w => w.id > 0 && (!w.monitor || w.monitor.name === bar.screen.name))
-                delegate: Rectangle {
-                    required property var modelData
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: modelData.active ? 16 : 6
-                    height: 6
-                    radius: 3
-                    color: modelData.active ? Theme.text : Theme.textFaint
-                    Behavior on width { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
-                    MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: Apps.dispatch(`hl.dsp.focus({ workspace = ${parent.modelData.id} })`) }
-                }
-            }
+            barWindow: bar
+            appName: bar.appName
+            appClass: bar.activeTop && bar.activeTop.appId ? bar.activeTop.appId : ""
         }
     }
 
@@ -137,16 +121,18 @@ PanelWindow {
                 Text {
                     anchors.centerIn: parent
                     text: SysInfo.ime
-                    color: SysInfo.ime === "V" ? "#1c1c1e" : Theme.text
+                    color: SysInfo.ime === "V" ? (Theme.dark ? "#1c1c1e" : "white") : Theme.text
                     font.family: Theme.font
                     font.pixelSize: 11
                     font.weight: Font.Bold
                 }
             }
         }
-        // Wi-Fi
+        // Wi-Fi: bấm → menu Wi-Fi (như macOS)
         BarButton {
-            onClicked: cc.open = !cc.open
+            id: wifiBtn
+            active: wifiMenu.open
+            onClicked: wifiMenu.open = !wifiMenu.open
             Glyph {
                 anchors.verticalCenter: parent.verticalCenter
                 size: 16
@@ -162,7 +148,8 @@ PanelWindow {
             id: btBtn
             readonly property var adapter: Bluetooth.defaultAdapter
             visible: adapter !== null
-            onClicked: cc.open = !cc.open
+            active: btMenu.open
+            onClicked: btMenu.open = !btMenu.open
             Glyph {
                 anchors.verticalCenter: parent.verticalCenter
                 size: 15
@@ -178,7 +165,8 @@ PanelWindow {
             readonly property real pct: bat ? (bat.percentage > 1 ? bat.percentage / 100 : bat.percentage) : 0
             readonly property bool charging: bat && (bat.state === UPowerDeviceState.Charging || bat.state === UPowerDeviceState.FullyCharged || bat.state === UPowerDeviceState.PendingCharge)
             visible: bat !== null && bat.isLaptopBattery
-            onClicked: cc.open = !cc.open
+            active: batteryMenu.open
+            onClicked: batteryMenu.open = !batteryMenu.open
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Math.round(batBtn.pct * 100) + "%"
@@ -279,19 +267,232 @@ PanelWindow {
                 id: menuCol
                 y: 5
                 width: parent.width
-                MenuItem { text: "About This Computer"; onTriggered: appleMenu.run(["kitty", "--class", "about-this-mac", "--hold", "fastfetch"]) }
+                MenuItem { text: Tr.t("About This Computer", "Giới thiệu về máy này"); onTriggered: { appleMenu.open = false; ShellState.openSettings("about") } }
                 MenuItem { separator: true }
-                MenuItem { text: "System Settings…"; onTriggered: appleMenu.run([SysInfo.scripts + "/settings.sh"]) }
+                MenuItem { text: Tr.t("System Settings…", "Cài đặt hệ thống…"); onTriggered: { appleMenu.open = false; ShellState.openSettings("") } }
                 MenuItem { text: "App Store…"; onTriggered: appleMenu.run(["gnome-software"]) }
                 MenuItem { separator: true }
-                MenuItem { text: "Force Quit…"; shortcut: "⌥⌘⎋"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.window.kill()") } }
+                MenuItem { text: Tr.t("Force Quit…", "Buộc thoát…"); shortcut: "⌥⌘⎋"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.window.kill()") } }
                 MenuItem { separator: true }
-                MenuItem { text: "Sleep"; onTriggered: appleMenu.run(["systemctl", "suspend"]) }
-                MenuItem { text: "Restart…"; onTriggered: appleMenu.run(["systemctl", "reboot"]) }
-                MenuItem { text: "Shut Down…"; onTriggered: appleMenu.run(["systemctl", "poweroff"]) }
+                MenuItem { text: Tr.t("Sleep", "Ngủ"); onTriggered: appleMenu.run(["systemctl", "suspend"]) }
+                MenuItem { text: Tr.t("Restart…", "Khởi động lại…"); onTriggered: appleMenu.run(["systemctl", "reboot"]) }
+                MenuItem { text: Tr.t("Shut Down…", "Tắt máy…"); onTriggered: appleMenu.run(["systemctl", "poweroff"]) }
                 MenuItem { separator: true }
-                MenuItem { text: "Lock Screen"; shortcut: "⌃⌘Q"; onTriggered: appleMenu.run(["sh", "-c", "pidof hyprlock || hyprlock"]) }
-                MenuItem { text: "Log Out " + (Quickshell.env("USER") || "") + "…"; shortcut: "⇧⌘Q"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.exit()") } }
+                MenuItem { text: Tr.t("Lock Screen", "Khoá màn hình"); shortcut: "⌃⌘Q"; onTriggered: appleMenu.run(["sh", "-c", "pidof hyprlock || hyprlock"]) }
+                MenuItem { text: Tr.t("Log Out ", "Đăng xuất ") + (About.fullName || Quickshell.env("USER") || "") + "…"; shortcut: "⇧⌘Q"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.exit()") } }
+            }
+        }
+    }
+
+    // ── Menu Wi-Fi ──
+    PopupWindow {
+        id: wifiMenu
+        property bool open: false
+        visible: open
+        color: "transparent"
+        anchor.window: bar
+        anchor.item: wifiBtn
+        anchor.edges: Edges.Bottom | Edges.Right
+        anchor.gravity: Edges.Bottom | Edges.Left
+        anchor.margins.top: 3
+        implicitWidth: 290
+        implicitHeight: wifiCol.implicitHeight + 10
+        onOpenChanged: Wifi.users += open ? 1 : -1
+        readonly property var others: Wifi.networks.filter(n => !n.active).slice(0, 10)
+
+        HyprlandFocusGrab { active: wifiMenu.open; windows: [wifiMenu, bar]; onCleared: wifiMenu.open = false }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radiusMenu
+            color: Theme.glassStrong
+            border.width: 1
+            border.color: Theme.border
+            Column {
+                id: wifiCol
+                y: 5
+                width: parent.width
+                Item {
+                    width: parent.width; height: 30
+                    Text {
+                        x: 15; anchors.verticalCenter: parent.verticalCenter
+                        text: "Wi-Fi"; color: Theme.text
+                        font.family: Theme.font; font.pixelSize: Theme.fontSize; font.weight: Font.DemiBold
+                    }
+                    MacSwitch {
+                        anchors.right: parent.right; anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: Wifi.enabled
+                        onToggled: v => Wifi.setEnabled(v)
+                    }
+                }
+                NetMenuRow {
+                    visible: Wifi.current !== null
+                    active: true
+                    code: Wifi.current ? Wifi.glyph(Wifi.current) : 0
+                    text: Wifi.current ? Wifi.current.ssid : ""
+                    onClicked: { wifiMenu.open = false; ShellState.openSettings("wifi") }
+                }
+                MenuItem { separator: true; visible: Wifi.enabled }
+                MenuItem { header: true; dim: true; visible: Wifi.enabled; text: wifiMenu.others.length > 0 ? Tr.t("Other Networks", "Mạng khác") : Tr.t("Searching…", "Đang tìm…") }
+                Repeater {
+                    model: Wifi.enabled ? wifiMenu.others : []
+                    NetMenuRow {
+                        required property var modelData
+                        code: Wifi.glyph(modelData)
+                        text: modelData.ssid
+                        busy: Wifi.connecting === modelData.ssid
+                        detail: modelData.known ? Tr.t("Saved", "Đã lưu") : ""
+                        onClicked: {
+                            // Mạng mới có mật khẩu: nhập trong System Settings → Wi-Fi
+                            if (modelData.secure && !modelData.known) {
+                                wifiMenu.open = false;
+                                ShellState.settingsWifiTarget = modelData.ssid;
+                                ShellState.openSettings("wifi");
+                            } else Wifi.connect(modelData.ssid, "");
+                        }
+                    }
+                }
+                MenuItem { separator: true }
+                MenuItem { text: Tr.t("Wi-Fi Settings…", "Cài đặt Wi-Fi…"); onTriggered: { wifiMenu.open = false; ShellState.openSettings("wifi") } }
+            }
+        }
+    }
+
+    // ── Menu Bluetooth ──
+    PopupWindow {
+        id: btMenu
+        property bool open: false
+        visible: open
+        color: "transparent"
+        anchor.window: bar
+        anchor.item: btBtn
+        anchor.edges: Edges.Bottom | Edges.Right
+        anchor.gravity: Edges.Bottom | Edges.Left
+        anchor.margins.top: 3
+        implicitWidth: 290
+        implicitHeight: btCol.implicitHeight + 10
+        readonly property var adapter: Bluetooth.defaultAdapter
+        readonly property var paired: adapter ? adapter.devices.values.filter(d => d.paired || d.connected) : []
+        function devGlyph(d) {
+            const i = d.icon || "";
+            if (i.includes("audio") || i.includes("headset") || i.includes("headphone")) return 0xF02CB;
+            if (i.includes("mouse")) return 0xF037D;
+            if (i.includes("keyboard")) return 0xF030C;
+            if (i.includes("phone")) return 0xF011C;
+            if (i.includes("gaming") || i.includes("joystick")) return 0xF0EB5;
+            return 0xF00AF;
+        }
+
+        HyprlandFocusGrab { active: btMenu.open; windows: [btMenu, bar]; onCleared: btMenu.open = false }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radiusMenu
+            color: Theme.glassStrong
+            border.width: 1
+            border.color: Theme.border
+            Column {
+                id: btCol
+                y: 5
+                width: parent.width
+                Item {
+                    width: parent.width; height: 30
+                    Text {
+                        x: 15; anchors.verticalCenter: parent.verticalCenter
+                        text: "Bluetooth"; color: Theme.text
+                        font.family: Theme.font; font.pixelSize: Theme.fontSize; font.weight: Font.DemiBold
+                    }
+                    MacSwitch {
+                        anchors.right: parent.right; anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: btMenu.adapter ? btMenu.adapter.enabled : false
+                        onToggled: v => SysInfo.setBluetooth(btMenu.adapter, v)
+                    }
+                }
+                MenuItem { separator: true; visible: btMenu.paired.length > 0 && btMenu.adapter && btMenu.adapter.enabled }
+                MenuItem { header: true; dim: true; visible: btMenu.paired.length > 0 && btMenu.adapter && btMenu.adapter.enabled; text: Tr.t("Devices", "Thiết bị") }
+                Repeater {
+                    model: btMenu.adapter && btMenu.adapter.enabled ? btMenu.paired : []
+                    NetMenuRow {
+                        required property var modelData
+                        code: btMenu.devGlyph(modelData)
+                        text: modelData.name || modelData.address
+                        active: modelData.connected
+                        busy: modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting
+                        detail: modelData.batteryAvailable ? Math.round(modelData.battery * 100) + "%" : ""
+                        onClicked: modelData.connected ? modelData.disconnect() : modelData.connect()
+                    }
+                }
+                MenuItem { separator: true }
+                MenuItem { text: Tr.t("Bluetooth Settings…", "Cài đặt Bluetooth…"); onTriggered: { btMenu.open = false; ShellState.openSettings("bluetooth") } }
+            }
+        }
+    }
+
+    // ── Menu Pin (bấm vào % pin), như macOS ──
+    PopupWindow {
+        id: batteryMenu
+        property bool open: false
+        visible: open
+        color: "transparent"
+        anchor.window: bar
+        anchor.item: batBtn
+        anchor.edges: Edges.Bottom | Edges.Right
+        anchor.gravity: Edges.Bottom | Edges.Left
+        anchor.margins.top: 3
+        implicitWidth: 270
+        implicitHeight: batCol.implicitHeight + 10
+
+        readonly property var bat: UPower.displayDevice
+        readonly property bool onAC: batBtn.charging || (bat && bat.state === UPowerDeviceState.FullyCharged)
+        function hm(sec) { const m = Math.round(sec / 60); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") }
+        readonly property string timeText: {
+            if (!bat) return "";
+            if (bat.state === UPowerDeviceState.FullyCharged) return Tr.t("Fully Charged", "Đã sạc đầy");
+            if (batBtn.charging && bat.timeToFull > 0) return Tr.t("Fully charged in ", "Sạc đầy sau ") + hm(bat.timeToFull);
+            if (!batBtn.charging && bat.timeToEmpty > 0) return hm(bat.timeToEmpty) + Tr.t(" remaining", " còn lại");
+            return Tr.t("Calculating…", "Đang ước tính…");
+        }
+        onOpenChanged: if (open) SysInfo.refresh()
+
+        HyprlandFocusGrab {
+            active: batteryMenu.open
+            windows: [batteryMenu, bar]
+            onCleared: batteryMenu.open = false
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radiusMenu
+            color: Theme.glassStrong
+            border.width: 1
+            border.color: Theme.border
+            Column {
+                id: batCol
+                property bool hasChecks: true
+                y: 5
+                width: parent.width
+                MenuItem { header: true; bold: true; text: Tr.t("Battery", "Pin"); shortcut: Math.round(batBtn.pct * 100) + "%" }
+                MenuItem { header: true; dim: true; text: Tr.t("Power Source: ", "Nguồn điện: ") + (batteryMenu.onAC ? Tr.t("Power Adapter", "Bộ sạc") : Tr.t("Battery", "Pin")) }
+                MenuItem { header: true; dim: true; text: batteryMenu.timeText; visible: text !== "" }
+                MenuItem { separator: true }
+                MenuItem { header: true; dim: true; text: Tr.t("Energy Mode", "Chế độ năng lượng") }
+                MenuItem { text: Tr.t("Low Power", "Tiết kiệm pin"); checked: SysInfo.powerMode === "low"; onTriggered: SysInfo.setPowerMode("low") }
+                MenuItem { text: Tr.t("Automatic", "Tự động"); checked: SysInfo.powerMode === "balanced"; onTriggered: SysInfo.setPowerMode("balanced") }
+                MenuItem { text: Tr.t("High Power", "Hiệu năng cao"); checked: SysInfo.powerMode === "performance"; onTriggered: SysInfo.setPowerMode("performance") }
+                MenuItem { separator: true; visible: SysInfo.conservation >= 0 }
+                MenuItem {
+                    visible: SysInfo.conservation >= 0
+                    text: Tr.t("Limit Charging to 80%", "Giới hạn sạc 80%")
+                    checked: SysInfo.conservation === 1
+                    onTriggered: SysInfo.toggleConservation()
+                }
+                MenuItem { separator: true }
+                MenuItem {
+                    text: Tr.t("Battery Settings…", "Cài đặt pin…")
+                    onTriggered: { batteryMenu.open = false; ShellState.openSettings("battery") }
+                }
             }
         }
     }
