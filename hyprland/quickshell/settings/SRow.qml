@@ -56,6 +56,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 1
             Text {
+                textFormat: Text.PlainText
                 text: root.title
                 color: root.titleColor
                 width: Math.min(implicitWidth, root.width - right.width - 110)
@@ -64,6 +65,7 @@ Item {
                 font.weight: root.selected ? Font.DemiBold : Font.Normal
             }
             Text {
+                textFormat: Text.PlainText
                 visible: root.subtitle !== ""
                 text: root.subtitle
                 color: Theme.textDim

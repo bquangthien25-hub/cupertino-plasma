@@ -91,6 +91,7 @@ Item {
         border.width: 1
         border.color: Theme.border
         Text {
+            textFormat: Text.PlainText
             id: tip
             anchors.centerIn: parent
             text: root.label

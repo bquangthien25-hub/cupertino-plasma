@@ -58,8 +58,8 @@ Column {
     }
     SGroup {
         title: "Mission Control"
-        SRow { title: "Mission Control"; Text { text: "⌃↑ · " + Tr.t("3-finger swipe up", "vuốt 3 ngón lên"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
-        SRow { title: Tr.t("Application windows", "Cửa sổ ứng dụng"); Text { text: "⌃↓ · " + Tr.t("3-finger swipe down", "vuốt 3 ngón xuống"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
-        SRow { title: Tr.t("Switch Spaces", "Chuyển Space"); Text { text: "⌃← ⌃→ · " + Tr.t("3-finger swipe", "vuốt 3 ngón"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
+        SRow { title: "Mission Control"; Text { textFormat: Text.PlainText; text: "⌃↑ · " + Tr.t("3-finger swipe up", "vuốt 3 ngón lên"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
+        SRow { title: Tr.t("Application windows", "Cửa sổ ứng dụng"); Text { textFormat: Text.PlainText; text: "⌃↓ · " + Tr.t("3-finger swipe down", "vuốt 3 ngón xuống"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
+        SRow { title: Tr.t("Switch Spaces", "Chuyển Space"); Text { textFormat: Text.PlainText; text: "⌃← ⌃→ · " + Tr.t("3-finger swipe", "vuốt 3 ngón"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
     }
 }

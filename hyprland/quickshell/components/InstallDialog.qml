@@ -54,6 +54,7 @@ PanelWindow {
                 smooth: true
             }
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
@@ -62,6 +63,7 @@ PanelWindow {
                 color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold
             }
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
@@ -77,6 +79,7 @@ PanelWindow {
                 DialogButton { width: (parent.width - 8) / 2; primary: true; label: Tr.t("Move", "Chuyển"); onClicked: Installer.installAppImage() }
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Tr.t("Cancel", "Huỷ")
                 color: Theme.accent; font.family: Theme.font; font.pixelSize: 12
@@ -92,7 +95,7 @@ PanelWindow {
         signal clicked()
         height: 28; radius: 7
         color: primary ? (bm.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent) : (bm.pressed ? Theme.fg(0.22) : Theme.fg(0.14))
-        Text { anchors.centerIn: parent; text: b.label; color: b.primary ? "white" : Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
+        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: b.label; color: b.primary ? "white" : Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
         MouseArea { id: bm; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
     }
 }

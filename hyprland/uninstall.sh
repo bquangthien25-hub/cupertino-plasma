@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────
+#  uninstall.sh — gỡ phần Hyprland của Cupertino Plasma
+#
+#  Xoá các liên kết/file mà hyprland/install.sh tạo trong thư mục nhà, khôi phục bản sao lưu
+#  gần nhất (~/.config_backup_*) nếu có. KHÔNG gỡ gói hệ thống, theme, app đã cài và không
+#  đụng tới ~/Applications (AppImage của bạn).
+#
+#    ./hyprland/uninstall.sh            gỡ, giữ tuỳ chọn trong ~/.config/cupertino-plasma
+#    ./hyprland/uninstall.sh --purge    gỡ cả tuỳ chọn (shell.json, hình nền, hyprland.env)
+#    ./hyprland/uninstall.sh --dry-run  chỉ in ra những gì sẽ làm
+# ─────────────────────────────────────────────────────────────────────────────
+set -uo pipefail
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+STABLE="$HOME/.local/share/cupertino-plasma"
+REPO_ROOT="$(cd "$(dirname "$(realpath "$0")")/.." && pwd)"
+PURGE=0 DRY=0
+for a in "$@"; do
+  case "$a" in
+    --purge) PURGE=1 ;;
+    -n|--dry-run) DRY=1 ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Tuỳ chọn không hợp lệ: $a" >&2; exit 2 ;;
+  esac
+done
+[[ $EUID -eq 0 ]] && { echo "Đừng chạy bằng root/sudo." >&2; exit 1; }
+
+say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+ok()  { printf '  \033[1;32m✓\033[0m %s\n' "$*"; }
+run() { if ((DRY)); then printf '    [dry-run] %s\n' "$*"; else "$@"; fi; }
+
+# bản sao lưu mới nhất của một file (đường dẫn tương đối với $HOME)
+restore() {
+  local rel="${1#"$HOME"/}" b
+  for b in $(ls -d "$HOME"/.config_backup_* 2>/dev/null | sort -r); do
+    if [[ -e "$b/$rel" || -L "$b/$rel" ]]; then
+      run mkdir -p "$(dirname "$1")"; run mv "$b/$rel" "$1" && ok "khôi phục ${1/#$HOME/\~} từ ${b/#$HOME/\~}"
+      return 0
+    fi
+  done
+  return 1
+}
+# xoá symlink chỉ khi nó trỏ vào bản Hyprland của Cupertino Plasma
+unlink_ours() {
+  local dst="$1" t
+  [[ -L "$dst" ]] || return 0
+  t=$(readlink "$dst")
+  case "$t" in
+    "$STABLE"/hyprland/*|"$REPO_ROOT"/hyprland/*|*/cupertino-plasma/hyprland/*)
+      run rm -f "$dst" && ok "xoá ${dst/#$HOME/\~}"; restore "$dst" || true ;;
+  esac
+}
+
+say "Dừng shell"
+# chỉ khi đang KHÔNG ở trong phiên Hyprland (gỡ từ phiên khác); đang trong Hyprland thì để
+# shell chạy tới khi đăng xuất
+if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then run pkill -x -u "$USER" quickshell; fi; true
+
+say "Xoá liên kết cấu hình"
+for d in "$CONFIG/hypr" "$CONFIG/quickshell" "$CONFIG/kitty" "$CONFIG/fuzzel" "$CONFIG/fcitx5" \
+         "$CONFIG/autostart/org.fcitx.Fcitx5.desktop" \
+         "$HOME/.local/share/applications/com.microsoft.VSCode.desktop" \
+         "$CONFIG/xdg-desktop-portal" \
+         "$CONFIG/systemd/user/xdg-desktop-portal-gtk.service.d/hyprland-keyfile.conf" \
+         "$CONFIG/qt6ct/colors" "$CONFIG/qt5ct/colors" \
+         "$CONFIG/systemd/user/hyprland-macos-session.target"; do
+  unlink_ours "$d"
+done
+
+say "Xoá file sinh ra"
+for f in "$CONFIG/qt6ct/qt6ct.conf" "$CONFIG/qt5ct/qt5ct.conf" \
+         "$HOME/.local/share/applications/org.gnome.Settings.desktop" \
+         "$HOME/.local/share/applications/cupertino-appimage.desktop"; do
+  if [[ -f "$f" ]] && grep -qs -e "cupertino" -e "Cupertino" -e "macOS-" -e "Hyprland" "$f"; then
+    run rm -f "$f" && ok "xoá ${f/#$HOME/\~}"; restore "$f" || true
+  fi
+done
+# GTK settings.ini: chỉ xoá bản do bản Hyprland sinh (theme MacTahoe/WhiteSur + nút trái)
+for v in 3.0 4.0; do
+  f="$CONFIG/gtk-$v/settings.ini"
+  if [[ -f "$f" ]] && grep -qs "keyfile riêng\|GSettings dùng backend keyfile" "$f"; then
+    run rm -f "$f" && ok "xoá ${f/#$HOME/\~}"; restore "$f" || true
+  fi
+done
+# Plugin tự build
+run rm -f "$HOME/.local/lib/hyprland/libhyprbars.so" "$HOME/.local/lib/hyprland/libcupertino-minimize.so" \
+  && ok "xoá plugin hyprbars / cupertino-minimize đã build"
+
+say "Trả lại app mặc định và Finder"
+M="$CONFIG/mimeapps.list"
+[[ -f "$M" ]] && run sed -i '/cupertino-appimage\.desktop/d' "$M" && ok "bỏ trình mở AppImage"
+B="$CONFIG/gtk-3.0/bookmarks"
+[[ -f "$B" ]] && run sed -i "\|^file://$HOME/Applications |d" "$B"
+((DRY)) || update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+
+say "Bỏ nút cửa sổ kiểu macOS trong Firefox"
+for css in "$HOME"/.mozilla/firefox/*/chrome/userChrome.css "$CONFIG"/mozilla/firefox/*/chrome/userChrome.css \
+           "$HOME"/.var/app/org.mozilla.firefox/.mozilla/firefox/*/chrome/userChrome.css; do
+  [[ -f "$css" ]] || continue
+  grep -q "cupertino-plasma:begin" "$css" || continue
+  if ((DRY)); then printf '    [dry-run] bỏ khối cupertino-plasma trong %s\n' "$css"; continue; fi
+  awk 'index($0,"/* cupertino-plasma:begin */"){skip=1} !skip{print} index($0,"/* cupertino-plasma:end */"){skip=0}' \
+    "$css" > "$css.tmp" && mv "$css.tmp" "$css" && ok "${css/#$HOME/\~}"
+done
+
+if ((PURGE)); then
+  say "Xoá tuỳ chọn"
+  run rm -fv "$CONFIG/cupertino-plasma/shell.json" "$CONFIG/cupertino-plasma/wallpaper.conf" \
+         "$CONFIG/cupertino-plasma/appearance.applied" "$CONFIG/cupertino-plasma/hyprland.env"
+fi
+
+# Đường dẫn cố định dùng chung với bản KDE: chỉ xoá khi bản KDE cũng không còn
+if [[ -L "$STABLE" && ! -e "$HOME/.local/share/kwin/scripts/cupertino-gestures" ]]; then
+  run rm -f "$STABLE" && ok "xoá ${STABLE/#$HOME/\~}"
+fi
+run rm -f "$CONFIG/cupertino-plasma/edition"
+((DRY)) || systemctl --user daemon-reload 2>/dev/null || true
+
+echo
+echo "Đã gỡ bản Hyprland. Gói, theme và app đã cài được giữ lại; AppImage của bạn vẫn ở ~/Applications."
+echo "Đăng xuất và chọn phiên khác ở màn hình đăng nhập."

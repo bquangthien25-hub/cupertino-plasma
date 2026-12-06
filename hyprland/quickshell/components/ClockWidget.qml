@@ -36,6 +36,7 @@ WidgetCard {
         Repeater {
             model: [12, 3, 6, 9]
             Text {
+                textFormat: Text.PlainText
                 required property var modelData
                 required property int index
                 readonly property real a: index * Math.PI / 2
@@ -63,6 +64,7 @@ WidgetCard {
         Rectangle { anchors.centerIn: parent; width: 8; height: 8; radius: 4; color: Theme.orange; border.width: 2; border.color: "#1c1c1e" }
     }
     Text {
+        textFormat: Text.PlainText
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         text: Weather.enabled && Weather.city !== "" ? Weather.city : Qt.formatDate(root.now, "ddd d")

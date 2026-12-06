@@ -30,6 +30,7 @@ Item {
         radius: 5
         color: ma.containsMouse && !root.header ? Theme.accent : "transparent"
         Text {
+            textFormat: Text.PlainText
             visible: root.checked
             anchors.left: parent.left
             anchors.leftMargin: 6
@@ -40,6 +41,7 @@ Item {
             font.pixelSize: Theme.fontSize
         }
         Text {
+            textFormat: Text.PlainText
             anchors.left: parent.left
             anchors.leftMargin: root.checked || root.parent && root.parent.hasChecks ? 22 : 10
             anchors.verticalCenter: parent.verticalCenter
@@ -50,6 +52,7 @@ Item {
             font.weight: root.bold ? Font.DemiBold : Font.Normal
         }
         Text {
+            textFormat: Text.PlainText
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter

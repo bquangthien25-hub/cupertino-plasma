@@ -23,7 +23,7 @@ Row {
 
     function act(a) {
         openMenu = "";
-        if (a.startsWith("m:")) Quickshell.execDetached(["hyprctl", "eval", `cupertino_menu("${a.slice(2)}")`]);
+        if (/^m:[a-z_]+$/.test(a)) Quickshell.execDetached(["hyprctl", "eval", `cupertino_menu("${a.slice(2)}")`]);
         else if (a === "spotlight") ShellState.toggleSpotlight();
         else if (a === "mission") ShellState.toggleMissionControl();
         else if (a === "launchpad") ShellState.toggleLaunchpad();
@@ -135,6 +135,7 @@ Row {
             onClicked: root.openMenu = isOpen ? "" : modelData.key
             HoverHandler { onHoveredChanged: if (hovered && root.openMenu !== "" && !title.isOpen) root.openMenu = title.modelData.key }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: title.modelData.title
                 color: Theme.text

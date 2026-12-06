@@ -27,6 +27,7 @@ Rectangle {
         onAccepted: root.accepted(text)
         onEditingFinished: if (!root.password) root.accepted(text)
         Text {
+            textFormat: Text.PlainText
             visible: input.text === ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.placeholder

@@ -319,12 +319,14 @@ PanelWindow {
             border.width: 1
             border.color: Theme.border
             Text {
+                textFormat: Text.PlainText
                 x: 14; y: 10
                 text: "Downloads"
                 color: Theme.text
                 font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.right: parent.right; anchors.rightMargin: 14; y: 10
                 text: Tr.t("Open in Finder ›", "Mở trong Finder ›")
                 color: Theme.accent
@@ -351,6 +353,7 @@ PanelWindow {
                                 : Quickshell.iconPath((modelData.mime || "").replace("/", "-"), Quickshell.iconPath("text-x-generic"))
                         }
                         Text {
+                            textFormat: Text.PlainText
                             width: parent.width - 8
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 62

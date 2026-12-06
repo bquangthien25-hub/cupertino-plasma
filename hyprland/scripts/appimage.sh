@@ -40,7 +40,9 @@ install)
   [[ -f "$arg" ]] || exit 1
   src=$(realpath "$arg"); name=$(slug "$src"); [[ -n "$name" ]] || name=app
   mkdir -p "$APPS" "$DESK" "$ICONS"
-  dst="$APPS/$(basename "$src")"
+  # tên file an toàn cho dòng Exec của .desktop (không " ` $ % \ khoảng trắng…)
+  base=$(basename "$src" | sed 's/[^A-Za-z0-9._+-]/-/g'); [[ "$base" == .* || -z "$base" ]] && base="app-$base"
+  dst="$APPS/$base"
   if [[ "$src" != "$dst" ]]; then
     # chuyển (như kéo vào Applications); nguồn không ghi được (USB chỉ đọc…) thì sao chép
     mv -f "$src" "$dst" 2>/dev/null || cp -f "$src" "$dst" || { notify "Không cài được" "$(basename "$src")"; exit 1; }
@@ -51,9 +53,11 @@ install)
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   (cd "$tmp" && "$dst" --appimage-extract '*.desktop' >/dev/null 2>&1 && "$dst" --appimage-extract '.DirIcon' >/dev/null 2>&1) || true
   inner=$(find "$tmp/squashfs-root" -maxdepth 1 -name '*.desktop' 2>/dev/null | head -1)
-  get() { [[ -n "$inner" ]] && sed -n "/^\[Desktop Entry\]/,/^\[/{s/^$1=//p}" "$inner" | head -1; }
+  # giá trị lấy từ AppImage (không tin cậy): một dòng, bỏ ký tự điều khiển, tối đa 200 ký tự
+  get() { [[ -n "$inner" ]] && sed -n "/^\[Desktop Entry\]/,/^\[/{s/^$1=//p}" "$inner" | head -1 | tr -d '\000-\037' | cut -c1-200; }
   title=$(get Name); [[ -n "$title" ]] || title=$(basename "$dst" | sed -E 's/\.[Aa]pp[Ii]mage$//')
-  comment=$(get Comment); cats=$(get Categories); wmclass=$(get StartupWMClass); iname=$(get Icon)
+  comment=$(get Comment); cats=$(get Categories | tr -cd 'A-Za-z0-9;-')
+  wmclass=$(get StartupWMClass | tr -cd 'A-Za-z0-9._-'); iname=$(get Icon | tr -cd 'A-Za-z0-9._-')
   icon="application-x-executable"
   # .DirIcon (và <Icon>.png ở gốc) thường là symlink vào usr/share/icons/… → giải nén cả đích,
   # theo tối đa 3 lớp liên kết
@@ -99,13 +103,16 @@ EOF
 
 uninstall)
   id="${arg%.desktop}"
-  [[ "$id" == appimage-* ]] || exit 2
+  [[ "$id" =~ ^appimage-[a-z0-9-]+$ ]] || exit 2
   d="$DESK/$id.desktop"
   [[ -f "$d" ]] || exit 1
   f=$(sed -n 's/^X-Cupertino-AppImage=//p' "$d" | head -1)
-  [[ -n "$f" && "$f" == "$APPS"/* ]] && rm -f "$f"
+  # chỉ xoá file thật sự nằm trong ~/Applications (realpath: chặn "..", symlink trỏ ra ngoài)
+  if [[ -n "$f" && -f "$f" && ! -L "$f" ]]; then
+    rf=$(realpath "$f"); [[ "$rf" == "$(realpath -m "$APPS")"/* ]] && rm -f "$rf"
+  fi
   icon=$(sed -n 's/^Icon=//p' "$d" | head -1)
-  [[ "$icon" == */appimage-* ]] && rm -f "$icon"
+  [[ "$icon" == "${XDG_DATA_HOME:-$HOME/.local/share}"/icons/hicolor/*/apps/appimage-* && "$icon" != *..* ]] && rm -f "$icon"
   rm -f "$d"
   update-desktop-database "$DESK" >/dev/null 2>&1 || true ;;
 
@@ -115,7 +122,7 @@ cleanup)   # AppImage đã bị xoá/đưa vào Thùng rác trong Finder → b�
     f=$(sed -n 's/^X-Cupertino-AppImage=//p' "$d" | head -1)
     [[ -n "$f" && ! -e "$f" ]] || continue
     icon=$(sed -n 's/^Icon=//p' "$d" | head -1)
-    [[ "$icon" == */appimage-* ]] && rm -f "$icon"
+    [[ "$icon" == "${XDG_DATA_HOME:-$HOME/.local/share}"/icons/hicolor/*/apps/appimage-* && "$icon" != *..* ]] && rm -f "$icon"
     rm -f "$d"; changed=1
   done
   [[ -n "${changed:-}" ]] && update-desktop-database "$DESK" >/dev/null 2>&1

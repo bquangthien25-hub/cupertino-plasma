@@ -69,6 +69,7 @@ Scope {
                         Item {
                             width: parent.width; height: title.implicitHeight
                             Text {
+                                textFormat: Text.PlainText
                                 id: title
                                 width: parent.width - when.width - 6
                                 text: card.n.summary || card.n.appName
@@ -77,6 +78,7 @@ Scope {
                                 font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 id: when
                                 anchors.right: parent.right
                                 text: Notifs.ago(card.n)
@@ -87,7 +89,7 @@ Scope {
                         Text {
                             width: parent.width
                             visible: text !== ""
-                            text: card.n.body
+                            text: Notifs.safeBody(card.n.body)
                             textFormat: Text.StyledText
                             wrapMode: Text.Wrap
                             maximumLineCount: 4
@@ -105,7 +107,7 @@ Scope {
                                     required property var modelData
                                     width: at.implicitWidth + 18; height: 24; radius: 7
                                     color: am.containsMouse ? Theme.tileHover : Theme.tile
-                                    Text { id: at; anchors.centerIn: parent; text: modelData.text; color: Theme.text; font.family: Theme.font; font.pixelSize: 12 }
+                                    Text { textFormat: Text.PlainText; id: at; anchors.centerIn: parent; text: modelData.text; color: Theme.text; font.family: Theme.font; font.pixelSize: 12 }
                                     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.invoke() }
                                 }
                             }

@@ -30,11 +30,11 @@ Column {
             title: (ipc.make || "") + " " + (ipc.model || modelData.name)
             SRow { iconCode: 0xF0379; iconTint: "#0a84ff"; title: modelData.name; subtitle: ipc.description || "" }
             SRow { title: Tr.t("Resolution", "Độ phân giải")
-                   Text { text: (ipc.width || modelData.width) + " × " + (ipc.height || modelData.height); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+                   Text { textFormat: Text.PlainText; text: (ipc.width || modelData.width) + " × " + (ipc.height || modelData.height); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
             SRow { title: Tr.t("Refresh rate", "Tần số quét")
-                   Text { text: ipc.refreshRate ? Math.round(ipc.refreshRate) + " Hz" : "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+                   Text { textFormat: Text.PlainText; text: ipc.refreshRate ? Math.round(ipc.refreshRate) + " Hz" : "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
             SRow { title: Tr.t("Scale", "Tỉ lệ")
-                   Text { text: (ipc.scale || modelData.scale) + "×"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+                   Text { textFormat: Text.PlainText; text: (ipc.scale || modelData.scale) + "×"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
         }
     }
     SGroup {

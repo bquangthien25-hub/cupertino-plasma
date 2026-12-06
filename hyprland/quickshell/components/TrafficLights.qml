@@ -23,6 +23,7 @@ Row {
         border.width: 0.5
         border.color: Qt.rgba(0, 0, 0, 0.25)
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -0.5
             visible: hov.hovered

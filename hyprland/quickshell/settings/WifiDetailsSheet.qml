@@ -158,8 +158,9 @@ Item {
                     SIcon { code: 0xF05A9; tint: "#0a84ff"; size: 26 }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { text: root.net; color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold; width: 118; elide: Text.ElideRight }
+                        Text { textFormat: Text.PlainText; text: root.net; color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold; width: 118; elide: Text.ElideRight }
                         Text {
+                            textFormat: Text.PlainText
                             text: root.active ? Tr.t("Connected", "Đã kết nối") : Tr.t("Not connected", "Chưa kết nối")
                             color: root.active ? Theme.green : Theme.textDim
                             font.family: Theme.font; font.pixelSize: 11
@@ -179,6 +180,7 @@ Item {
                         width: parent.width; height: 28; radius: 6
                         color: root.tab === modelData.id ? Theme.accent : (tm.containsMouse ? Theme.fg(0.06) : "transparent")
                         Text {
+                            textFormat: Text.PlainText
                             x: 10; anchors.verticalCenter: parent.verticalCenter
                             text: modelData.label; color: Theme.text
                             font.family: Theme.font; font.pixelSize: 13
@@ -199,6 +201,7 @@ Item {
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded; width: 6 }
 
             Text {
+                textFormat: Text.PlainText
                 visible: !root.ready
                 anchors.centerIn: parent
                 text: Tr.t("Loading…", "Đang tải…"); color: Theme.textDim
@@ -265,7 +268,7 @@ Item {
                         }
                         SRow {
                             title: Tr.t("IP address", "Địa chỉ IP")
-                            Text { visible: root.v4 !== "manual"; text: root.ip || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                            Text { textFormat: Text.PlainText; visible: root.v4 !== "manual"; text: root.ip || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                             STextField {
                                 visible: root.v4 === "manual"; implicitWidth: 170; text: root.ip; placeholder: "192.168.1.20"
                                 border.color: root.ip === "" || root.ipOk(root.ip) ? Theme.fg(0.12) : Theme.red
@@ -274,7 +277,7 @@ Item {
                         }
                         SRow {
                             title: Tr.t("Subnet mask", "Mặt nạ mạng con")
-                            Text { visible: root.v4 !== "manual"; text: root.mask || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                            Text { textFormat: Text.PlainText; visible: root.v4 !== "manual"; text: root.mask || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                             STextField {
                                 visible: root.v4 === "manual"; implicitWidth: 170; text: root.mask; placeholder: "255.255.255.0"
                                 border.color: root.mask === "" || root.maskToPrefix(root.mask) > 0 ? Theme.fg(0.12) : Theme.red
@@ -283,7 +286,7 @@ Item {
                         }
                         SRow {
                             title: Tr.t("Router", "Bộ định tuyến")
-                            Text { visible: root.v4 !== "manual"; text: root.router || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                            Text { textFormat: Text.PlainText; visible: root.v4 !== "manual"; text: root.router || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                             STextField {
                                 visible: root.v4 === "manual"; implicitWidth: 170; text: root.router; placeholder: "192.168.1.1"
                                 border.color: root.router === "" || root.ipOk(root.router) ? Theme.fg(0.12) : Theme.red
@@ -313,7 +316,7 @@ Item {
                                 required property var modelData
                                 required property int index
                                 title: index === 0 ? Tr.t("IPv6 address", "Địa chỉ IPv6") : ""
-                                Text { text: modelData.split("/")[0]; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                                Text { textFormat: Text.PlainText; text: modelData.split("/")[0]; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                             }
                         }
                     }
@@ -378,15 +381,16 @@ Item {
                     SGroup {
                         SRow {
                             title: Tr.t("MAC address", "Địa chỉ MAC")
-                            Text { text: root.d["GENERAL.HWADDR"] || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                            Text { textFormat: Text.PlainText; text: root.d["GENERAL.HWADDR"] || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                         }
                         SRow {
                             title: Tr.t("Interface", "Giao diện")
-                            Text { text: root.d["GENERAL.DEVICE"] || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                            Text { textFormat: Text.PlainText; text: root.d["GENERAL.DEVICE"] || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                         }
                         SRow {
                             title: Tr.t("Security", "Bảo mật")
                             Text {
+                                textFormat: Text.PlainText
                                 readonly property string k: root.d["802-11-wireless-security.key-mgmt"] || ""
                                 text: k === "" ? Tr.t("None", "Không") : k === "sae" ? "WPA3 Personal" : k === "wpa-psk" ? "WPA2/WPA3 Personal" : k === "wpa-eap" ? "WPA2 Enterprise" : k
                                 color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter
@@ -426,6 +430,7 @@ Item {
                 onClicked: root.confirmForget = true
             }
             Text {
+                textFormat: Text.PlainText
                 anchors { left: parent.left; leftMargin: 200; right: btns.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 visible: text !== ""
                 text: Wifi.applying ? Tr.t("Applying…", "Đang áp dụng…") : (Wifi.lastError !== "" ? Wifi.lastError : (!root.valid ? Tr.t("Check the highlighted fields", "Kiểm tra các ô tô đỏ") : ""))
@@ -458,11 +463,13 @@ Item {
                     x: 18; y: 18; width: parent.width - 36; spacing: 10
                     SIcon { code: 0xF05A9; tint: "#0a84ff"; size: 40; anchors.horizontalCenter: parent.horizontalCenter }
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                         text: Tr.t("Forget Wi-Fi network “", "Quên mạng Wi-Fi “") + root.net + "”?"
                         color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold
                     }
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                         text: Tr.t("This computer will no longer join this network automatically, and its password will be removed.",
                                    "Máy sẽ không tự kết nối mạng này nữa và mật khẩu đã lưu sẽ bị xoá.")

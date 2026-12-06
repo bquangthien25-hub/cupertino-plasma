@@ -121,6 +121,7 @@ PopupWindow {
                         Layout.preferredHeight: SysInfo.conservation >= 0 ? 76 : 136
                         pad: 8
                         Text {
+                            textFormat: Text.PlainText
                             id: pmTitle
                             text: Tr.t("Power Mode", "Chế độ năng lượng")
                             color: Theme.text
@@ -150,6 +151,7 @@ PopupWindow {
                                         spacing: 1
                                         Glyph { anchors.horizontalCenter: parent.horizontalCenter; code: modelData.icon; size: 13 }
                                         Text {
+                                            textFormat: Text.PlainText
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: modelData.label
                                             color: Theme.text
@@ -175,8 +177,8 @@ PopupWindow {
                             Glyph { code: 0xF0084; size: 18; color: SysInfo.conservation === 1 ? Theme.green : Theme.text; anchors.verticalCenter: parent.verticalCenter }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text { text: Tr.t("Charge Limit 80%", "Giới hạn sạc 80%"); color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
-                                Text { text: SysInfo.conservation === 1 ? Tr.t("On", "Bật") : Tr.t("Off", "Tắt"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                                Text { textFormat: Text.PlainText; text: Tr.t("Charge Limit 80%", "Giới hạn sạc 80%"); color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                Text { textFormat: Text.PlainText; text: SysInfo.conservation === 1 ? Tr.t("On", "Bật") : Tr.t("Off", "Tắt"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                             }
                         }
                         MouseArea { id: cm; anchors.fill: parent; anchors.margins: -8; hoverEnabled: true; enabled: SysInfo.conservation >= 0; onClicked: SysInfo.toggleConservation() }
@@ -189,7 +191,7 @@ PopupWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 62
                 visible: SysInfo.brightness >= 0
-                Text { text: Tr.t("Display", "Màn hình"); color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { textFormat: Text.PlainText; text: Tr.t("Display", "Màn hình"); color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
                 MacSlider {
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                     iconCode: 0xF00E0
@@ -203,6 +205,7 @@ PopupWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 62
                 Text {
+                    textFormat: Text.PlainText
                     anchors.left: parent.left; anchors.right: parent.right
                     text: Tr.t("Sound", "Âm thanh")
                     elide: Text.ElideRight
@@ -239,8 +242,8 @@ PopupWindow {
                     Column {
                         width: parent.width - 38 - 10 - controls.width - 10
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { width: parent.width; elide: Text.ElideRight; text: root.player ? (root.player.trackTitle || root.player.identity) : ""; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
-                        Text { width: parent.width; elide: Text.ElideRight; text: root.player ? (root.player.trackArtist || "") : ""; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: root.player ? (root.player.trackTitle || root.player.identity) : ""; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: root.player ? (root.player.trackArtist || "") : ""; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                     Row {
                         id: controls
@@ -258,6 +261,7 @@ PopupWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 16
                 Text {
+                    textFormat: Text.PlainText
                     anchors.left: parent.left
                     visible: SysInfo.gpu !== "none"
                     text: Tr.t("dGPU: ", "GPU rời: ") + (SysInfo.gpu === "off" ? Tr.t("off", "tắt") : SysInfo.gpu === "idle" ? "D3hot" : Tr.t("ACTIVE", "ĐANG BẬT"))
@@ -265,6 +269,7 @@ PopupWindow {
                     font.family: Theme.font; font.pixelSize: 11
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.right: parent.right
                     readonly property var bat: UPower.displayDevice
                     text: bat && bat.isPresent ? (Tr.t("Battery ", "Pin ") + Math.round((bat.percentage > 1 ? bat.percentage : bat.percentage * 100)) + "% · " + Math.abs(bat.changeRate).toFixed(1) + " W") : ""

@@ -15,7 +15,7 @@ Row {
         width: root.width - 66
         anchors.verticalCenter: parent.verticalCenter
         spacing: 3
-        Text { text: root.title; color: Theme.text; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
-        Text { width: parent.width; wrapMode: Text.Wrap; text: root.text; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
+        Text { textFormat: Text.PlainText; text: root.title; color: Theme.text; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
+        Text { textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: root.text; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
     }
 }

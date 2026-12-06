@@ -76,7 +76,7 @@ Column {
                 title: modelData.ssid
                 clickable: true; chevron: false
                 onClicked: Wifi.connect(modelData.ssid, "")
-                Text { visible: Wifi.connecting === modelData.ssid; text: Tr.t("Joining…", "Đang kết nối…"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                Text { textFormat: Text.PlainText; visible: Wifi.connecting === modelData.ssid; text: Tr.t("Joining…", "Đang kết nối…"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
                 Glyph { code: Wifi.glyph(modelData); size: 16; anchors.verticalCenter: parent.verticalCenter }
                 InfoButton { onClicked: ShellState.openSheet("wifi-details", modelData.ssid) }
             }
@@ -100,7 +100,7 @@ Column {
                 title: modelData.ssid
                 clickable: true; chevron: false
                 onClicked: root.join(modelData)
-                Text { visible: Wifi.connecting === modelData.ssid; text: Tr.t("Joining…", "Đang kết nối…"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                Text { textFormat: Text.PlainText; visible: Wifi.connecting === modelData.ssid; text: Tr.t("Joining…", "Đang kết nối…"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
                 Glyph { code: Wifi.glyph(modelData); size: 16; anchors.verticalCenter: parent.verticalCenter }
             }
         }

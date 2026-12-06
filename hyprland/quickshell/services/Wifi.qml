@@ -32,10 +32,25 @@ Singleton {
         lastError = "";
         connecting = ssid;
         busy = true;
-        if (known.includes(ssid) && !password)
+        if (password) {
+            // mật khẩu đi qua stdin của scripts/wifi-connect.sh, không nằm trên dòng lệnh
+            const n = networks.find(x => x.ssid === ssid);
+            const sae = n && /WPA3/.test(n.sec) && !/WPA2|WPA1/.test(n.sec);
+            startWithSecret([scripts + "/wifi-connect.sh", ssid, "", sae ? "sae" : ""], password);
+            return;
+        }
+        if (known.includes(ssid))
             connectProc.command = ["nmcli", "-w", "20", "con", "up", "id", ssid];
         else
-            connectProc.command = ["nmcli", "-w", "20", "dev", "wifi", "connect", ssid].concat(password ? ["password", password] : []);
+            connectProc.command = ["nmcli", "-w", "20", "dev", "wifi", "connect", ssid];
+        connectProc.running = true;
+    }
+    readonly property string scripts: Quickshell.env("HOME") + "/.local/share/cupertino-plasma/hyprland/scripts"
+    property string pendingSecret: ""
+    function startWithSecret(cmd, secret) {
+        pendingSecret = secret;
+        connectProc.command = cmd;
+        connectProc.stdinEnabled = true;
         connectProc.running = true;
     }
     function disconnect() {
@@ -83,7 +98,8 @@ Singleton {
     function joinHidden(ssid, password) {
         if (busy || ssid === "") return;
         lastError = ""; connecting = ssid; busy = true;
-        connectProc.command = ["nmcli", "-w", "25", "dev", "wifi", "connect", ssid].concat(password ? ["password", password] : []).concat(["hidden", "yes"]);
+        if (password) { startWithSecret([scripts + "/wifi-connect.sh", ssid, "hidden", ""], password); return; }
+        connectProc.command = ["nmcli", "-w", "25", "dev", "wifi", "connect", ssid, "hidden", "yes"];
         connectProc.running = true;
     }
 
@@ -147,7 +163,7 @@ Singleton {
                     const f = root.splitTerse(l);
                     const ssid = f.slice(3).join(":");
                     if (!ssid) continue;
-                    const n = { ssid: ssid, signal: parseInt(f[1]) || 0, secure: f[2] !== "" && f[2] !== "--",
+                    const n = { ssid: ssid, signal: parseInt(f[1]) || 0, secure: f[2] !== "" && f[2] !== "--", sec: f[2] || "",
                                 active: f[0] === "*", known: root.known.includes(ssid) };
                     if (seen[ssid] !== undefined) {               // cùng SSID nhiều điểm phát: giữ cái mạnh nhất
                         const o = nets[seen[ssid]];
@@ -164,6 +180,10 @@ Singleton {
     Process {
         id: connectProc
         stderr: StdioCollector { id: connErr }
+        onStarted: {
+            if (root.pendingSecret !== "") { write(root.pendingSecret + "\n"); root.pendingSecret = ""; }
+            stdinEnabled = false;     // đóng stdin
+        }
         onExited: code => {
             const ssid = root.connecting;
             root.busy = false; root.connecting = "";

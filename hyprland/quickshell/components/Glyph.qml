@@ -7,6 +7,7 @@ import qs
 // để TÂM NÉT VẼ trùng tâm hộp: mọi chỗ dùng anchors.centerIn / verticalCenter đều thẳng hàng.
 // centerInk: false để giữ vị trí gốc của font.
 Text {
+    textFormat: Text.PlainText
     id: g
     property int code: 0
     property real size: 15

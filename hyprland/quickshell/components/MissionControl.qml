@@ -81,6 +81,7 @@ PanelWindow {
                     }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Desktop " + modelData.id
                     color: Theme.text
@@ -117,6 +118,7 @@ PanelWindow {
         readonly property real cellH: height / rows
 
         Text {
+            textFormat: Text.PlainText
             visible: area.n === 0
             anchors.centerIn: parent
             text: Tr.t("No windows on this Desktop", "Không có cửa sổ nào trên Desktop này")
@@ -173,6 +175,7 @@ PanelWindow {
                     source: Apps.iconFor(card.modelData.class)
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.top: parent.bottom
                     anchors.topMargin: 20
                     anchors.horizontalCenter: parent.horizontalCenter

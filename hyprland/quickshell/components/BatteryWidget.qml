@@ -75,6 +75,7 @@ WidgetCard {
                     }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: cell.p + "%"
                     color: Theme.text

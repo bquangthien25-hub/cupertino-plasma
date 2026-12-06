@@ -14,6 +14,7 @@ Rectangle {
     color: primary ? (ma.pressed ? Qt.darker(Theme.accent, 1.2) : Theme.accent)
                    : (ma.pressed ? Theme.fg(0.22) : ma.containsMouse ? Theme.fg(0.17) : Theme.fg(0.12))
     Text {
+        textFormat: Text.PlainText
         id: label
         anchors.centerIn: parent
         text: root.text

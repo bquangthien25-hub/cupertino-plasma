@@ -32,6 +32,7 @@ Item {
         border.color: Theme.fg(0.6)
     }
     Text {
+        textFormat: Text.PlainText
         anchors.left: dot.right; anchors.leftMargin: 9
         anchors.right: det.left; anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
@@ -41,6 +42,7 @@ Item {
         font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
     Text {
+        textFormat: Text.PlainText
         id: det
         anchors.right: parent.right; anchors.rightMargin: 14
         anchors.verticalCenter: parent.verticalCenter

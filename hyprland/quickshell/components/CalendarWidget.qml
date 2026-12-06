@@ -31,6 +31,7 @@ WidgetCard {
     }
 
     Text {
+        textFormat: Text.PlainText
         id: month
         text: (Tr.vi ? "THÁNG " + (root.today.getMonth() + 1)
                      : Qt.locale("en_US").standaloneMonthName(root.today.getMonth(), Locale.LongFormat).toUpperCase())
@@ -47,6 +48,7 @@ WidgetCard {
         Repeater {
             model: root.weekdays
             Text {
+                textFormat: Text.PlainText
                 required property var modelData
                 width: parent.cw; height: 15
                 text: modelData
@@ -68,6 +70,7 @@ WidgetCard {
                     visible: parent.isToday
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: modelData > 0 ? modelData : ""
                     color: Theme.text

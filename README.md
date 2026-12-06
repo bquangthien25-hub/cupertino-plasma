@@ -11,7 +11,8 @@
 
 Cupertino Plasma is a set of configs, scripts and small QML components that turn a
 stock Fedora install into a desktop that looks and behaves like macOS. It ships two
-independent flavours that you can install side by side and pick at the login screen:
+independent flavours. **Install one of them per computer** (they configure the same GTK,
+theme and input-method files, so installing both makes them overwrite each other):
 
 | | **KDE Plasma** (`kde/`) — stable | **Hyprland** (`hyprland/`) — beta |
 |---|---|---|
@@ -53,41 +54,64 @@ See [hyprland/README.md](hyprland/README.md) for the shortcut table.
 
 ## Install
 
+**1. Choose one edition.** Not sure? Pick **KDE Plasma** — it is the stable one.
+
+| Choose… | if you want |
+|---|---|
+| **KDE Plasma** (stable) | a reliable everyday desktop that looks like macOS, with all KDE apps and settings |
+| **Hyprland** (beta) | the closest macOS experience: app menus in the menu bar, Control Center, its own System Settings, macOS-style app install/removal, 1:1 gestures |
+
+**2. Download and run the installer** (as your normal user — never with `sudo`; it asks for your
+password when it needs to install packages):
+
 ```bash
 git clone https://github.com/bquangthien25-hub/cupertino-plasma.git
 cd cupertino-plasma
-
-./install.sh kde --all            # KDE Plasma: packages (sudo dnf) + themes + configs
-./install.sh hyprland --all       # Hyprland session
-./install.sh all --all            # both
+./install.sh                      # asks which edition, then installs it
 ```
 
-Then log out, choose **Plasma (Wayland)** (or **Hyprland**) at the login screen.
-If you ran the installer from another desktop, the KDE look is applied automatically
+or name the edition directly:
+
+```bash
+./install.sh kde --all            # KDE Plasma: packages (sudo dnf) + themes + configs
+./install.sh hyprland --all       # Hyprland: packages + themes + macOS-like app set
+```
+
+**3. Log out** and pick the session at the login screen: **Plasma (Wayland)** for KDE, or
+**Hyprland** for Hyprland (not "Hyprland (uwsm)").
+If you ran the KDE installer from another desktop, the KDE look is applied automatically
 on your first Plasma login (log: `~/.cache/cupertino-kde-apply.log`) — log out and in once more afterwards.
+
+**Switching editions later:** `./install.sh hyprland --switch` (or `kde --switch`) removes the
+edition you have and installs the other one. The installer refuses to install a second
+edition on top of the first.
 
 | Option | Meaning |
 |---|---|
-| `--all` | `--packages` + `--themes` |
+| `--all` | `--packages` + `--themes` (+ `--apps` for Hyprland) |
 | `--packages` | install system packages with `sudo dnf` (Fedora only) |
 | `--themes` | install MacTahoe/WhiteSur themes, icons, cursor, fonts into your home folder |
+| `--apps` | (hyprland) install the macOS-like app set (App Store, Mail, Maps, ONLYOFFICE…) |
 | `--login-manager` | (kde) switch the login screen to Plasma Login Manager |
 | `--no-apply` | (kde) install files only, don't change the current look |
 | `--dry-run` | (hyprland) print what would be done |
+| `--switch` | remove the other edition first, then install this one |
 
-The installer never needs to run as root, is safe to re-run, and backs up any file it
-replaces to `~/.config_backup_cupertino_<time>/`. The repo is linked to
-`~/.local/share/cupertino-plasma`, so you can clone it anywhere and update with `git pull`.
+The installer is safe to re-run and backs up any file it replaces to
+`~/.config_backup_<time>/`. The repo is linked to `~/.local/share/cupertino-plasma`, so you
+can clone it anywhere and update with `git pull` then `./install.sh <edition>`.
 
 Re-apply the KDE look at any time (inside Plasma): `cupertino-kde-apply`
 (it rebuilds the top panel, so widgets you added there are removed).
 
-### Uninstall (KDE)
+### Uninstall
 
 ```bash
-./kde/uninstall.sh     # back to Breeze Dark with the default Plasma layout
+./kde/uninstall.sh          # KDE: back to Breeze Dark with the default Plasma layout
+./hyprland/uninstall.sh     # Hyprland: removes links/configs, restores your backed-up files
+                            #   (--dry-run to preview, --purge to also delete your shell preferences)
 ```
-Packages and themes are left installed.
+Packages, themes and installed apps are left in place.
 
 ### Packages (for other distros)
 
@@ -176,7 +200,8 @@ licenses — see [CREDITS.md](CREDITS.md).
 ## Tiếng Việt
 
 **Cupertino Plasma** biến Fedora thành một desktop có giao diện và thao tác giống macOS, với
-hai phiên bản độc lập, cài song song và chọn ở màn hình đăng nhập:
+hai phiên bản độc lập. **Mỗi máy chỉ cài MỘT bản** (hai bản cùng ghi cấu hình GTK, theme,
+bộ gõ… nên cài cả hai sẽ ghi đè lẫn nhau):
 
 - **KDE Plasma** (`kde/`): theme MacTahoe, dock Crystal Dock phóng to icon, Launchpad
   nền mờ, System menu ở logo góc trên trái, cử chỉ touchpad 3–4 ngón, Alt+Tab kiểu
@@ -195,19 +220,43 @@ Bản **KDE Plasma** là bản ổn định, nên dùng nếu bạn mới bắt 
 
 ### Cài đặt
 
+**Bước 1 — Chọn một bản.** Chưa chắc thì chọn **KDE Plasma** (bản ổn định).
+
+| Chọn | nếu bạn muốn |
+|---|---|
+| **KDE Plasma** (ổn định) | desktop dùng hằng ngày, chắc chắn, giao diện giống macOS, giữ đủ app và cài đặt của KDE |
+| **Hyprland** (beta) | giống macOS nhất: menu ứng dụng trên Menu Bar, Control Center, Cài đặt hệ thống riêng, cài/gỡ app kiểu macOS, cử chỉ bám tay 1:1 |
+
+**Bước 2 — Tải và chạy bộ cài** bằng tài khoản thường (**không** dùng `sudo`; bộ cài tự hỏi
+mật khẩu khi cần cài gói):
+
 ```bash
 git clone https://github.com/bquangthien25-hub/cupertino-plasma.git
 cd cupertino-plasma
-./install.sh kde --all        # hoặc: hyprland --all, all --all
+./install.sh                  # bộ cài hỏi bạn chọn bản nào rồi cài
 ```
 
-Đăng xuất, chọn phiên **Plasma (Wayland)** ở màn hình đăng nhập. Nếu chạy bộ cài từ
-desktop khác (vd. GNOME), giao diện sẽ tự áp dụng ở lần đăng nhập Plasma đầu tiên;
-sau đó đăng xuất và đăng nhập lại một lần nữa.
+hoặc ghi thẳng tên bản:
 
-- Không chạy bằng `sudo`; bộ cài tự hỏi mật khẩu khi cần cài gói.
-- Chạy lại bao nhiêu lần cũng được; file bị thay đều được sao lưu vào `~/.config_backup_cupertino_<thời gian>/`.
-- Áp dụng lại giao diện KDE: `cupertino-kde-apply`. Gỡ phần KDE: `./kde/uninstall.sh`.
-- `--login-manager`: đổi màn hình đăng nhập sang Plasma Login Manager (an toàn: không tắt màn hình đăng nhập cũ trước).
+```bash
+./install.sh kde --all        # bản KDE Plasma
+./install.sh hyprland --all   # bản Hyprland (kèm bộ app như macOS)
+```
+
+**Bước 3 — Đăng xuất**, ở màn hình đăng nhập chọn phiên **Plasma (Wayland)** (bản KDE) hoặc
+**Hyprland** (bản Hyprland, không chọn "Hyprland (uwsm)"). Nếu chạy bộ cài KDE từ desktop
+khác (vd. GNOME), giao diện tự áp dụng ở lần đăng nhập Plasma đầu tiên; sau đó đăng xuất
+và đăng nhập lại một lần nữa.
+
+**Muốn đổi sang bản kia:** `./install.sh hyprland --switch` (hoặc `kde --switch`): bộ cài gỡ bản
+đang có rồi mới cài bản mới. Bộ cài **không cho** cài chồng bản thứ hai lên bản thứ nhất.
+
+**Gỡ:** `./kde/uninstall.sh` hoặc `./hyprland/uninstall.sh` (`--dry-run` để xem trước,
+`--purge` để xoá cả tuỳ chọn). Gói, theme và app đã cài được giữ lại.
+
+- Chạy lại bao nhiêu lần cũng được; file bị thay đều được sao lưu vào `~/.config_backup_<thời gian>/`.
+- Cập nhật: `git pull` rồi chạy lại `./install.sh <bản>`.
+- Áp dụng lại giao diện KDE: `cupertino-kde-apply`.
+- `--login-manager` (KDE): đổi màn hình đăng nhập sang Plasma Login Manager (an toàn: không tắt màn hình đăng nhập cũ trước).
 
 Đóng góp (ảnh chụp, hỗ trợ distro khác, bản dịch) rất được hoan nghênh — mở Issue hoặc Pull Request.

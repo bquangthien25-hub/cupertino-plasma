@@ -18,7 +18,12 @@ Chạy song song với GNOME: GNOME không bị thay đổi.
 ./install.sh hyprland --apps      # chỉ bộ app như macOS (App Store, Mail, Maps, ONLYOFFICE…) + font
 ./install.sh hyprland             # chỉ symlink (chạy lại bao nhiêu lần cũng được)
 ./install.sh hyprland --dry-run   # xem trước, không thay đổi gì
+./install.sh hyprland --switch    # đang dùng bản KDE: gỡ bản KDE rồi cài bản này
+./hyprland/uninstall.sh           # gỡ (--dry-run xem trước, --purge xoá cả tuỳ chọn)
 ```
+
+> **Mỗi máy chỉ cài một bản** (KDE *hoặc* Hyprland). Bộ cài từ chối cài bản Hyprland khi máy
+> đang có bản KDE, trừ khi dùng `--switch`.
 
 ### Bộ ứng dụng (`--apps`)
 

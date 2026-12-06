@@ -106,6 +106,7 @@ PanelWindow {
                     font.weight: Font.Light
                     clip: true
                     Text {
+                        textFormat: Text.PlainText
                         visible: input.text === ""
                         text: "Spotlight Search"
                         color: Theme.textFaint
@@ -140,8 +141,8 @@ PanelWindow {
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { text: "= " + win.mathResult; color: Theme.text; font.family: Theme.font; font.pixelSize: 22 }
-                        Text { text: Tr.t("Press Enter to copy the result", "Enter để copy kết quả"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { textFormat: Text.PlainText; text: "= " + win.mathResult; color: Theme.text; font.family: Theme.font; font.pixelSize: 22 }
+                        Text { textFormat: Text.PlainText; text: Tr.t("Press Enter to copy the result", "Enter để copy kết quả"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                 }
                 // Lệnh shell
@@ -157,8 +158,8 @@ PanelWindow {
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { text: win.q.slice(1).trim() || Tr.t("Type a command…", "Nhập lệnh…"); color: Theme.text; font.family: Theme.fontMono; font.pixelSize: 16 }
-                        Text { text: Tr.t("Enter: run in background  ·  Shift+Enter: run in Terminal", "Enter: chạy nền  ·  Shift+Enter: chạy trong Terminal"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { textFormat: Text.PlainText; text: win.q.slice(1).trim() || Tr.t("Type a command…", "Nhập lệnh…"); color: Theme.text; font.family: Theme.fontMono; font.pixelSize: 16 }
+                        Text { textFormat: Text.PlainText; text: Tr.t("Enter: run in background  ·  Shift+Enter: run in Terminal", "Enter: chạy nền  ·  Shift+Enter: chạy trong Terminal"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                 }
                 // Ứng dụng
@@ -168,6 +169,7 @@ PanelWindow {
                     width: parent.width
                     visible: !win.isCmd && win.mathResult === ""
                     Text {
+                        textFormat: Text.PlainText
                         visible: win.results.length > 0
                         x: 18
                         height: 22
@@ -195,6 +197,7 @@ PanelWindow {
                                 asynchronous: true
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.left: ic.right; anchors.leftMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.name
@@ -202,6 +205,7 @@ PanelWindow {
                                 font.family: Theme.font; font.pixelSize: 14
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.right: parent.right; anchors.rightMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.genericName || ""

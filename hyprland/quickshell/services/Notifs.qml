@@ -62,11 +62,26 @@ Singleton {
         return out;
     }
 
+    // Nội dung thông báo do app/website gửi → coi là KHÔNG tin cậy. Chỉ giữ <b> <i> <u> <br>;
+    // bỏ mọi thẻ khác (img, a, font, span…) để Text.StyledText không tải ảnh từ mạng hay mở link.
+    function safeBody(s) {
+        if (!s) return "";
+        const allowed = /^<(\/?)(b|i|u)>$|^<br\s*\/?>$/i;
+        return String(s).slice(0, 2000)
+            .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+            // thẻ hợp lệ khác <b> <i> <u> <br> (img, a, font…, kể cả <b onclick=…>) → bỏ thẻ, giữ chữ
+            .replace(/<\/?[a-zA-Z][^<>]*>/g, t => allowed.test(t) ? t.replace(/^<br.*$/i, "<br>") : "")
+            // "<" lẻ còn lại (vd. "a < b", thẻ không đóng) → hiện như chữ
+            .replace(/<(?!(\/?(b|i|u)|br)>)/gi, "&lt;");
+    }
+
     NotificationServer {
         id: server
         keepOnReload: true
         bodySupported: true
         bodyMarkupSupported: true
+        bodyHyperlinksSupported: false   // không cho thông báo nhúng link
+        bodyImagesSupported: false       // và ảnh (ảnh từ URL = app/web theo dõi được IP của bạn)
         actionsSupported: true
         imageSupported: true
         persistenceSupported: true

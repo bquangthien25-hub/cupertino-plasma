@@ -64,6 +64,7 @@ PanelWindow {
                 Item {
                     width: parent.width; height: 26
                     Text {
+                        textFormat: Text.PlainText
                         anchors.left: parent.left; anchors.leftMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         text: Tr.t("Notifications", "Thông báo")
@@ -85,7 +86,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 spacing: 4
                                 Glyph { code: 0xF0594; size: 12 }
-                                Text { text: Tr.t("Focus", "Tập trung"); color: Theme.text; font.family: Theme.font; font.pixelSize: 11 }
+                                Text { textFormat: Text.PlainText; text: Tr.t("Focus", "Tập trung"); color: Theme.text; font.family: Theme.font; font.pixelSize: 11 }
                             }
                             MouseArea { id: dndMa; anchors.fill: parent; hoverEnabled: true; onClicked: Notifs.dnd = !Notifs.dnd }
                         }
@@ -94,13 +95,14 @@ PanelWindow {
                             width: clr.implicitWidth + 18; height: 24; radius: 12
                             color: clrMa.containsMouse ? Theme.tileHover : Theme.glass
                             border.width: 1; border.color: Theme.border
-                            Text { id: clr; anchors.centerIn: parent; text: Tr.t("Clear All", "Xoá tất cả"); color: Theme.text; font.family: Theme.font; font.pixelSize: 11 }
+                            Text { textFormat: Text.PlainText; id: clr; anchors.centerIn: parent; text: Tr.t("Clear All", "Xoá tất cả"); color: Theme.text; font.family: Theme.font; font.pixelSize: 11 }
                             MouseArea { id: clrMa; anchors.fill: parent; hoverEnabled: true; onClicked: Notifs.clearAll() }
                         }
                     }
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     visible: Notifs.count === 0
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -125,6 +127,7 @@ PanelWindow {
                             visible: group.modelData.items.length > 1
                             width: parent.width; height: 20
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.left: parent.left; anchors.leftMargin: 6
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: group.modelData.app
@@ -133,6 +136,7 @@ PanelWindow {
                                 style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.35)
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.right: parent.right; anchors.rightMargin: 6
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: group.expanded ? Tr.t("Show Less", "Thu gọn") : "+" + (group.modelData.items.length - 1)
@@ -188,6 +192,7 @@ PanelWindow {
                                         Item {
                                             width: parent.width; height: t.implicitHeight
                                             Text {
+                                                textFormat: Text.PlainText
                                                 id: t
                                                 width: parent.width - ago.width - 6
                                                 text: card.n.summary || card.n.appName
@@ -196,6 +201,7 @@ PanelWindow {
                                                 font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold
                                             }
                                             Text {
+                                                textFormat: Text.PlainText
                                                 id: ago
                                                 anchors.right: parent.right
                                                 text: Notifs.ago(card.n)
@@ -206,7 +212,7 @@ PanelWindow {
                                         Text {
                                             width: parent.width
                                             visible: text !== ""
-                                            text: card.n.body
+                                            text: Notifs.safeBody(card.n.body)
                                             textFormat: Text.StyledText
                                             wrapMode: Text.Wrap
                                             maximumLineCount: group.expanded || group.modelData.items.length === 1 ? 4 : 2

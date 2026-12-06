@@ -9,6 +9,9 @@
 # RPM: chỉ gỡ khi KHÔNG kéo theo gói khác (dnf kiểm tra trước) → pkexec hỏi mật khẩu.
 set -u
 cmd="${1:-}"; id="${2:-}"; id="${id%.desktop}"
+# id của mục .desktop: chỉ chữ, số, . _ - (không có "/" hay "..") → không thoát khỏi thư mục applications
+valid_id() { [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "$1" != *..* ]]; }
+if [[ "$cmd" != kinds && "$cmd" != "" ]] && ! valid_id "$id"; then echo "id không hợp lệ" >&2; exit 2; fi
 HERE="$(dirname "$(realpath "$0")")"
 
 # App lõi của hệ thống — như Safari/Finder trên macOS, không gỡ được
@@ -62,7 +65,7 @@ kinds)   # đọc nhiều id từ stdin, in "id<TAB>loại" (Launchpad dùng đ�
   # nhanh: một lần rpm -qf cho mọi file (mỗi file đúng một dòng kết quả)
   ids=() files=()
   while read -r id; do
-    id="${id%.desktop}"; [[ -n "$id" ]] || continue
+    id="${id%.desktop}"; valid_id "$id" || continue
     if [[ " $PROTECTED " == *" $id "* ]]; then printf '%s\tprotected\n' "$id"; continue; fi
     if [[ "$id" == appimage-* ]]; then printf '%s\tappimage\n' "$id"; continue; fi
     fp=""; first=""

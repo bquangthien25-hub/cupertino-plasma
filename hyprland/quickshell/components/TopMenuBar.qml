@@ -102,6 +102,7 @@ PanelWindow {
             onClicked: Quickshell.execDetached(["wl-copy", SysInfo.vpnIp])
             Glyph { anchors.verticalCenter: parent.verticalCenter; code: 0xF0582; size: 14; color: Theme.green }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: SysInfo.vpnIp
                 color: Theme.text
@@ -119,6 +120,7 @@ PanelWindow {
                 border.width: 1.2
                 border.color: Theme.text
                 Text {
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: SysInfo.ime
                     color: SysInfo.ime === "V" ? (Theme.dark ? "#1c1c1e" : "white") : Theme.text
@@ -168,6 +170,7 @@ PanelWindow {
             active: batteryMenu.open
             onClicked: batteryMenu.open = !batteryMenu.open
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: Math.round(batBtn.pct * 100) + "%"
                 color: Theme.text
@@ -180,6 +183,7 @@ PanelWindow {
                 charging: batBtn.charging
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 visible: batBtn.bat && Math.abs(batBtn.bat.changeRate) > 0.05
                 text: batBtn.bat ? Math.abs(batBtn.bat.changeRate).toFixed(1) + "W" : ""
@@ -225,6 +229,7 @@ PanelWindow {
             onClicked: ShellState.toggleNotificationCenter()
             Glyph { visible: Notifs.dnd; anchors.verticalCenter: parent.verticalCenter; code: 0xF0594; size: 13; rightPadding: 6 }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.barDate(clock.date)
                 color: Theme.text
@@ -315,6 +320,7 @@ PanelWindow {
                 Item {
                     width: parent.width; height: 30
                     Text {
+                        textFormat: Text.PlainText
                         x: 15; anchors.verticalCenter: parent.verticalCenter
                         text: "Wi-Fi"; color: Theme.text
                         font.family: Theme.font; font.pixelSize: Theme.fontSize; font.weight: Font.DemiBold
@@ -399,6 +405,7 @@ PanelWindow {
                 Item {
                     width: parent.width; height: 30
                     Text {
+                        textFormat: Text.PlainText
                         x: 15; anchors.verticalCenter: parent.verticalCenter
                         text: "Bluetooth"; color: Theme.text
                         font.family: Theme.font; font.pixelSize: Theme.fontSize; font.weight: Font.DemiBold

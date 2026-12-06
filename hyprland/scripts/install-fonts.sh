@@ -22,9 +22,21 @@ sudo dnf install -y --skip-unavailable google-carlito-fonts google-crosextra-cal
 
 if ! fc-list | grep -qi "Times New Roman"; then
   log "Microsoft Core Fonts (Arial, Times New Roman, Verdana, Georgia, Comic Sans…)"
-  # Gói của dự án mscorefonts2: tải bản gốc Microsoft cho phép phát hành, giải nén bằng cabextract
-  sudo dnf install -y https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm \
-    || echo "  ! Không tải được Microsoft Core Fonts — vẫn có font thay thế ở trên"
+  # Gói của dự án mscorefonts2: tải bản gốc Microsoft cho phép phát hành, giải nén bằng cabextract.
+  # Gói này KHÔNG có chữ ký GPG → tải về thư mục tạm và so SHA-256 cố định trước khi cài bằng
+  # quyền root. Trong gói có sẵn SHA-256 của từng file font tải từ Microsoft, nên cả chuỗi đều
+  # được kiểm tra. Bỏ qua bước này: CUPERTINO_MS_FONTS=0
+  MS_URL=https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm
+  MS_SHA256=55d7f3a86533225634ff3ea2384b4356d9665a29cc7eeacff16602a1714afbb4
+  if [[ "${CUPERTINO_MS_FONTS:-1}" != 0 ]]; then
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    if curl -fsSL --proto '=https' --tlsv1.2 --max-time 120 -o "$tmp/ms.rpm" "$MS_URL" \
+       && echo "$MS_SHA256  $tmp/ms.rpm" | sha256sum -c --quiet -; then
+      sudo dnf install -y "$tmp/ms.rpm" || echo "  ! Cài Microsoft Core Fonts lỗi — vẫn có font thay thế ở trên"
+    else
+      echo "  ! Không tải được hoặc SHA-256 KHÔNG KHỚP — bỏ qua Microsoft Core Fonts (vẫn có font thay thế)"
+    fi
+  fi
 fi
 
 if [[ -n "${1:-}" ]]; then

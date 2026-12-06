@@ -30,6 +30,7 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             text: root.label
             color: Theme.text
@@ -37,6 +38,7 @@ Item {
             elide: Text.ElideRight
         }
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             visible: text !== ""
             text: root.sublabel

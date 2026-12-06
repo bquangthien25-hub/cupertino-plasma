@@ -79,7 +79,7 @@ PanelWindow {
             color: Theme.text
             font.family: Theme.font; font.pixelSize: 13
             clip: true
-            Text { visible: search.text === ""; text: "Search"; color: Theme.textFaint; font: search.font }
+            Text { textFormat: Text.PlainText; visible: search.text === ""; text: "Search"; color: Theme.textFaint; font: search.font }
             Keys.onEscapePressed: win.back()
             Keys.onReturnPressed: if (win.apps.length > 0) win.launch(win.apps[0])
             Keys.onRightPressed: win.page = Math.min(win.page + 1, win.pages - 1)
@@ -148,6 +148,7 @@ PanelWindow {
                                 Behavior on scale { NumberAnimation { duration: 80 } }
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.top: appIcon.bottom; anchors.topMargin: 6
                                 width: parent.width - 10
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -174,7 +175,7 @@ PanelWindow {
                                 border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
                                 scale: visible ? 1 : 0.3
                                 Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
-                                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "×"; color: "white"; font.pixelSize: 17; font.weight: Font.Bold }
+                                Text { textFormat: Text.PlainText; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "×"; color: "white"; font.pixelSize: 17; font.weight: Font.Bold }
                                 MouseArea { id: xm; anchors.fill: parent; anchors.margins: -4; onClicked: { win.failed = ""; win.failCode = 0; win.confirm = cell.modelData } }
                             }
                         }
@@ -222,11 +223,13 @@ PanelWindow {
                     source: win.confirm ? Quickshell.iconPath(win.confirm.icon, "application-x-executable") : ""
                 }
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                     text: win.confirm ? Tr.t(`Delete “${win.confirm.name}”?`, `Xoá “${win.confirm.name}”?`) : ""
                     color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold
                 }
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                     text: win.failed !== "" && win.failCode === 3
                             ? Tr.t(`Can't delete: other software needs it (${Installer.blockers}).`,
@@ -248,14 +251,14 @@ PanelWindow {
                     Rectangle {
                         width: win.failed !== "" ? parent.width : (parent.width - 8) / 2; height: 28; radius: 7
                         color: cm.pressed ? Theme.fg(0.22) : Theme.fg(0.14)
-                        Text { anchors.centerIn: parent; text: win.failed !== "" ? "OK" : Tr.t("Cancel", "Huỷ"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13 }
+                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: win.failed !== "" ? "OK" : Tr.t("Cancel", "Huỷ"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13 }
                         MouseArea { id: cm; anchors.fill: parent; enabled: Installer.removing === ""; onClicked: win.confirm = null }
                     }
                     Rectangle {
                         visible: win.failed === ""
                         width: (parent.width - 8) / 2; height: 28; radius: 7
                         color: dm.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent
-                        Text { anchors.centerIn: parent; text: Tr.t("Delete", "Xoá"); color: "white"; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: Tr.t("Delete", "Xoá"); color: "white"; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
                         MouseArea { id: dm; anchors.fill: parent; enabled: Installer.removing === ""; onClicked: Installer.uninstall(win.confirm) }
                     }
                 }

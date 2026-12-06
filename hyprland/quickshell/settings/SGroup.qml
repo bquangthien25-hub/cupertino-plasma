@@ -10,6 +10,7 @@ Column {
     width: parent ? parent.width : 400
     spacing: 6
     Text {
+        textFormat: Text.PlainText
         visible: root.title !== ""
         leftPadding: 4
         text: root.title
@@ -27,6 +28,7 @@ Column {
         Column { id: box; width: parent.width }
     }
     Text {
+        textFormat: Text.PlainText
         visible: root.footer !== ""
         width: parent.width
         leftPadding: 4; rightPadding: 4

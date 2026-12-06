@@ -140,6 +140,7 @@ Scope {
                         }
                         // tên app dưới icon đang chọn (app chỉ có cửa sổ ẩn: icon mờ đi)
                         Text {
+                            textFormat: Text.PlainText
                             visible: parent.sel
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom

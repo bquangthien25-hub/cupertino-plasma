@@ -23,6 +23,7 @@ Rectangle {
                 radius: 5
                 color: sel ? (Theme.dark ? Theme.fg(0.22) : "white") : "transparent"
                 Text {
+                    textFormat: Text.PlainText
                     id: t
                     anchors.centerIn: parent
                     text: modelData.label

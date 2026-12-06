@@ -57,6 +57,7 @@ Column {
                             MouseArea { id: pa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Prefs.set("appearance", opt.modelData.id) }
                         }
                         Text {
+                            textFormat: Text.PlainText
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: Tr.t(opt.modelData.en, opt.modelData.vi)
                             color: opt.sel ? Theme.text : Theme.textDim
@@ -70,6 +71,7 @@ Column {
     }
 
     Text {
+        textFormat: Text.PlainText
         width: parent.width
         wrapMode: Text.Wrap
         text: Tr.t("Apps that are already open switch automatically when they support it (GTK 4, terminal, Firefox). Others follow the next time they open.",

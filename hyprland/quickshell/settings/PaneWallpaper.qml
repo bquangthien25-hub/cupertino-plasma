@@ -46,13 +46,13 @@ Column {
         Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
-            Text { text: Tr.t("Current Wallpaper", "Hình nền hiện tại"); color: Theme.text; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-            Text { width: 300; elide: Text.ElideMiddle; text: root.current.split("/").pop(); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
-            Text { text: Tr.t("Used on the desktop and the lock screen.", "Dùng cho màn hình nền và màn hình khoá."); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
+            Text { textFormat: Text.PlainText; text: Tr.t("Current Wallpaper", "Hình nền hiện tại"); color: Theme.text; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold }
+            Text { textFormat: Text.PlainText; width: 300; elide: Text.ElideMiddle; text: root.current.split("/").pop(); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
+            Text { textFormat: Text.PlainText; text: Tr.t("Used on the desktop and the lock screen.", "Dùng cho màn hình nền và màn hình khoá."); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
         }
     }
 
-    Text { text: Tr.t("Pictures", "Ảnh"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold }
+    Text { textFormat: Text.PlainText; text: Tr.t("Pictures", "Ảnh"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold }
     Flow {
         width: parent.width
         spacing: 12

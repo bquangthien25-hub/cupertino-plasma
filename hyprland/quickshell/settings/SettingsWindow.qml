@@ -96,6 +96,7 @@ FloatingWindow {
                 onTextChanged: win.search = text
                 Keys.onEscapePressed: text = ""
                 Text {
+                    textFormat: Text.PlainText
                     visible: searchInput.text === ""
                     anchors.verticalCenter: parent.verticalCenter
                     text: Tr.t("Search", "Tìm kiếm"); color: Theme.textFaint; font: searchInput.font
@@ -152,6 +153,7 @@ FloatingWindow {
                             visible: status === Image.Ready
                         }
                         Text {
+                            textFormat: Text.PlainText
                             visible: face.status !== Image.Ready
                             anchors.centerIn: parent
                             text: (Quickshell.env("USER") || "?").charAt(0).toUpperCase()
@@ -161,8 +163,8 @@ FloatingWindow {
                     Column {
                         anchors.left: avatar.right; anchors.leftMargin: 10
                         anchors.verticalCenter: avatar.verticalCenter
-                        Text { text: About.fullName || Quickshell.env("USER"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
-                        Text { text: Tr.t("This Computer", "Máy tính này"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { textFormat: Text.PlainText; text: About.fullName || Quickshell.env("USER"); color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; text: Tr.t("This Computer", "Máy tính này"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                     MouseArea { id: um; anchors.fill: parent; hoverEnabled: true; onClicked: ShellState.settingsPane = "about" }
                 }
@@ -205,6 +207,7 @@ FloatingWindow {
                                 }
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.sep ? "" : win.paneName(modelData)
                                 color: Theme.text
@@ -241,6 +244,7 @@ FloatingWindow {
                 Glyph { code: 0xF0142; size: 20; color: Theme.textFaint }
             }
             Text {
+                textFormat: Text.PlainText
                 x: 72; anchors.verticalCenter: parent.verticalCenter
                 text: ShellState.settingsPane === "about" ? Tr.t("About", "Giới thiệu") : win.paneName(win.current)
                 color: Theme.text
