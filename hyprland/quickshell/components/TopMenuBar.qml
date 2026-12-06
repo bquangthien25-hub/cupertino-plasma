@@ -35,7 +35,9 @@ PanelWindow {
     }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
-    function vnDate(d) {
+    // "T6 6 Th12  11:14" (vi) · "Fri 6 Dec  11:14" (en)
+    function barDate(d) {
+        if (!Tr.vi) return Qt.locale("en_GB").toString(d, "ddd d MMM") + "  " + Qt.formatTime(d, "HH:mm");
         const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
         return days[d.getDay()] + " " + d.getDate() + " Th" + (d.getMonth() + 1) + "  " + Qt.formatTime(d, "HH:mm");
     }
@@ -229,12 +231,14 @@ PanelWindow {
             onClicked: ShellState.toggleSpotlight()
             Glyph { anchors.verticalCenter: parent.verticalCenter; code: 0xF002; size: 13 }
         }
-        // Đồng hồ: "T6 6 Th12  11:14"
+        // Đồng hồ: bấm để mở Notification Center (như macOS). Mặt trăng = đang bật Tập trung.
         BarButton {
-            onClicked: Quickshell.execDetached(["sh", "-c", "command -v gnome-calendar >/dev/null && exec gnome-calendar || exec kitty --hold cal -3"])
+            active: ShellState.notificationCenterOpen
+            onClicked: ShellState.toggleNotificationCenter()
+            Glyph { visible: Notifs.dnd; anchors.verticalCenter: parent.verticalCenter; code: 0xF0594; size: 13; rightPadding: 6 }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: bar.vnDate(clock.date)
+                text: bar.barDate(clock.date)
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize

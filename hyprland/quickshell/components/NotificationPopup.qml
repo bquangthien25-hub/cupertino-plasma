@@ -6,26 +6,15 @@ import Quickshell.Services.Notifications
 import qs
 import qs.services
 
-// Banner thông báo góc trên bên phải kiểu macOS. Quickshell làm notification daemon
-// (org.freedesktop.Notifications) — chỉ chạy trong session Hyprland, không ảnh hưởng GNOME.
+// Banner thông báo góc trên bên phải kiểu macOS. Máy chủ thông báo + lịch sử nằm ở
+// services/Notifs.qml; banner hết giờ chỉ ẩn đi, thông báo vẫn còn trong Notification Center.
 Scope {
     id: root
-
-    NotificationServer {
-        id: server
-        keepOnReload: false
-        bodySupported: true
-        bodyMarkupSupported: true
-        actionsSupported: true
-        imageSupported: true
-        persistenceSupported: true
-        onNotification: n => { n.tracked = true; }
-    }
 
     PanelWindow {
         id: win
         screen: ShellState.focusedScreen
-        visible: server.trackedNotifications.values.length > 0
+        visible: Notifs.banners.length > 0 && !ShellState.notificationCenterOpen
         anchors { top: true; right: true }
         margins { top: 6; right: 10 }
         exclusionMode: ExclusionMode.Normal
@@ -41,7 +30,7 @@ Scope {
             width: parent.width
             spacing: 8
             Repeater {
-                model: ScriptModel { values: server.trackedNotifications.values.slice(-4).reverse() }
+                model: ScriptModel { values: Notifs.banners.slice(0, 4) }
                 delegate: Rectangle {
                     id: card
                     required property var modelData
@@ -59,7 +48,7 @@ Scope {
                     Timer {
                         running: !hover.hovered && card.n.urgency !== NotificationUrgency.Critical
                         interval: card.n.expireTimeout > 0 ? card.n.expireTimeout : 5000
-                        onTriggered: card.n.expire()
+                        onTriggered: Notifs.unbanner(card.n)
                     }
                     HoverHandler { id: hover }
 
@@ -90,7 +79,7 @@ Scope {
                             Text {
                                 id: when
                                 anchors.right: parent.right
-                                text: Tr.t("now", "bây giờ")
+                                text: Notifs.ago(card.n)
                                 color: Theme.textDim
                                 font.family: Theme.font; font.pixelSize: 11
                             }
@@ -130,15 +119,12 @@ Scope {
                         color: Theme.glassStrong
                         border.width: 1; border.color: Theme.border
                         Glyph { anchors.centerIn: parent; code: 0xF00D; size: 10 }
-                        MouseArea { anchors.fill: parent; onClicked: card.n.dismiss() }
+                        MouseArea { anchors.fill: parent; onClicked: Notifs.dismiss(card.n) }
                     }
                     MouseArea {
                         anchors.fill: parent
                         z: -1
-                        onClicked: {
-                            const def = card.n.actions.find(a => a.identifier === "default");
-                            if (def) def.invoke(); else card.n.dismiss();
-                        }
+                        onClicked: { Notifs.unbanner(card.n); Notifs.activate(card.n) }
                     }
                 }
             }

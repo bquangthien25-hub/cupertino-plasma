@@ -37,7 +37,9 @@ independent flavours that you can install side by side and pick at the login scr
 
 **Hyprland flavour (beta)** — menu bar, Control Center (Wi-Fi, Bluetooth, VPN, power profiles,
 brightness, volume), dock, Spotlight (`⌘ Space`: apps, maths, `>` shell commands), Launchpad,
-Mission Control, notification banners, macOS lock screen (hyprlock), `⌘` key layer
+Mission Control, **Notification Center** (click the clock: grouped notifications, Focus mode,
+widgets), **desktop widgets** (clock, calendar, weather, batteries), a **`⌘ Tab` app switcher**,
+**volume/brightness HUD**, notification banners, macOS lock screen (hyprlock), `⌘` key layer
 (`⌘C/⌘V` in apps, still `Ctrl+C` = SIGINT in terminals), 1:1 three/four-finger gestures,
 traffic-light title bars (hyprbars), Fcitx5 Unikey. Fully independent of GNOME settings.
 See [hyprland/README.md](hyprland/README.md) for the shortcut table.
@@ -119,11 +121,16 @@ Used daily on one machine (Fedora 45, Hyprland 0.57.2), not yet tested on a clea
   home folder): menu bar, dock icon magnification and tooltips, Launchpad, Control Center,
   Apple menu, Spotlight (apps and maths), notification banners, and the
   `~/.local/share/cupertino-plasma` path layout.
-- **Not verified yet:** polkit prompts (power profiles, charge limit).
+- **Not verified yet:** polkit prompts (power profiles, charge limit), and releasing `⌘`
+  to confirm the `⌘ Tab` switcher on real hardware (the switcher itself is tested; it
+  also confirms by itself after 8 s without input).
 - **Adapts to your hardware:** the charge-limit tile supports Lenovo conservation mode and
   the kernel's standard `charge_control_end_threshold` (ThinkPad, ASUS, Dell, Framework…),
   and is hidden elsewhere. The dGPU indicator only appears on machines with an NVIDIA driver.
   On narrow screens the dock scales itself down to fit.
+- **Weather:** the weather widget asks wttr.in (location guessed from your IP). Set
+  `CUPERTINO_WEATHER=<city>` to pick a city, or `CUPERTINO_WEATHER=off` to make no
+  network request at all. `CUPERTINO_DESKTOP_WIDGETS=0` hides the desktop widgets.
 - **Language:** the shell follows `LANG` (Vietnamese for `vi_*`, otherwise English). To
   force one, put `CUPERTINO_LANG=vi` (or `en`) in `~/.config/cupertino-plasma/hyprland.env`.
 - **Known limitations:** the yellow (minimize) button does nothing in GTK apps

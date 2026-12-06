@@ -2,7 +2,7 @@
 
 // macOS Shell cho Hyprland — entry point.
 // Chạy: `quickshell` (tự động bởi hypr/conf/autostart.lua). Reload: lưu file là tự nạp lại.
-// IPC:  quickshell ipc call <spotlight|launchpad|missioncontrol|controlcenter|applemenu> toggle
+// IPC:  quickshell ipc call <spotlight|launchpad|missioncontrol|controlcenter|applemenu|notificationcenter> toggle
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -20,12 +20,19 @@ ShellRoot {
         model: Quickshell.screens
         FloatingDock {}
     }
+    Variants {
+        model: Quickshell.screens
+        DesktopWidgets {}
+    }
 
     // Overlay (chỉ hiện trên màn hình đang focus)
     SpotlightModal {}
     Launchpad {}
     MissionControl {}
     NotificationPopup {}
+    NotificationCenter {}
+    OSD { id: osd }
+    AppSwitcher {}
 
     IpcHandler {
         target: "spotlight"
@@ -54,6 +61,15 @@ ShellRoot {
     IpcHandler {
         target: "applemenu"
         function toggle(): void { ShellState.toggleAppleMenu() }
+    }
+    IpcHandler {
+        target: "notificationcenter"
+        function toggle(): void { ShellState.toggleNotificationCenter() }
+    }
+    IpcHandler {
+        target: "osd"
+        // osd show volume|mic|brightness|kbd (để thử; phím cứng dùng sự kiện Hyprland)
+        function show(kind: string): void { osd.show(kind) }
     }
     IpcHandler {
         target: "status"

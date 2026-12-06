@@ -51,7 +51,9 @@ Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng n
  │                 │     ├─ TopMenuBar ── ControlCenter (Wi-Fi/BT/VPN/tuned/80%)     │
  │                 │     ├─ FloatingDock (ghim · đang chạy · Downloads/ẩn/Thùng rác) │
  │                 │     ├─ SpotlightModal · Launchpad · MissionControl              │
- │                 │     └─ NotificationPopup (notification daemon)                  │
+ │                 │     ├─ AppSwitcher (⌘Tab) · OSD (HUD âm lượng/độ sáng)          │
+ │                 │     ├─ DesktopWidgets (đồng hồ · lịch · thời tiết · pin)        │
+ │                 │     └─ NotificationPopup + NotificationCenter (services/Notifs) │
  │                 │        services/: SysInfo ◄── scripts/qs-status.sh (5s)         │
  │                 ├─► hyprpaper  (hình nền, hypr/wallpaper.conf)                    │
  │                 ├─► hypridle ──► hyprlock (màn hình khoá Sonoma)                  │
@@ -73,8 +75,11 @@ Phím **Alt trái** (sát Space) đóng vai trò **⌘ Command**, phím **Win** 
 |---|---|
 | `⌘ Space` | Spotlight (tìm app · tính toán · `>` lệnh shell) |
 | `⌘ Return` | Terminal (kitty) |
-| `⌘ Tab` / `⌥ Tab` | Chuyển cửa sổ |
+| `⌘ Tab` / `⌘ ⇧ Tab` | Chuyển ứng dụng (giữ ⌘ để chọn trong dải icon, nhả ⌘ để chuyển; `⌘ Q` thoát app đang chọn, `⌘ Esc` huỷ) |
+| `⌥ Tab` | Xoay vòng từng cửa sổ |
 | `⌘ Q` | Thoát ứng dụng |
+| Bấm **đồng hồ** trên Menu Bar | Notification Center (thông báo + widget, nút Tập trung) |
+| Phím âm lượng / độ sáng | Đổi mức kèm HUD giữa màn hình như macOS |
 | `⌘ ⌥ Esc` | Force Quit |
 | `⌘ H` | Ẩn cửa sổ xuống Dock |
 | `⌘ M` | Phóng to / trả lại |

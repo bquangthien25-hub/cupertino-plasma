@@ -7,14 +7,22 @@ local terminal = "kitty"
 
 local function cmd(keys) return CMD .. " + " .. keys end
 
+-- Báo cho Quickshell qua sự kiện Hyprland ("custom>>cupertino:…" trên socket2):
+-- không phải chạy thêm process, nên HUD / bộ chuyển app phản hồi tức thì.
+local function notify_shell(ev) hl.dispatch(hl.dsp.event("cupertino:" .. ev)) end
+
 -- ── Ứng dụng ────────────────────────────────────────────────────────────────
 hl.bind(cmd("space"),  hl.dsp.exec_cmd(SCRIPTS .. "/spotlight.sh"),  { desc = "Spotlight" })
 hl.bind(cmd("Return"), hl.dsp.exec_cmd(terminal),                    { desc = "Terminal" })
 hl.bind(cmd("SHIFT + V"), hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh"), { desc = "Lịch sử clipboard" })
 
 -- ── Cửa sổ ──────────────────────────────────────────────────────────────────
--- Cmd+Q: đóng hẳn ứng dụng (gửi yêu cầu đóng lịch sự, như killactive)
-hl.bind(cmd("Q"), hl.dsp.window.close(), { desc = "Thoát ứng dụng" })
+-- Cmd+Q: đóng hẳn ứng dụng (gửi yêu cầu đóng lịch sự, như killactive).
+-- Đang mở bộ chuyển ⌘Tab: thoát ứng dụng đang được chọn trong dải (như macOS).
+local switching = false
+hl.bind(cmd("Q"), function()
+    if switching then notify_shell("switcher:quit") else hl.dispatch(hl.dsp.window.close()) end
+end, { desc = "Thoát ứng dụng" })
 -- Cmd+Option+Esc: Force Quit (SIGKILL)
 hl.bind(cmd("ALT + Escape"), hl.dsp.window.kill(), { desc = "Force Quit" })
 -- Cmd+W (đóng tab) nằm trong conf/mackeys.lua vì phụ thuộc loại ứng dụng.
@@ -30,12 +38,27 @@ hl.bind(cmd("CTRL + F"), hl.dsp.window.fullscreen({ mode = "fullscreen", action 
 -- Cmd+Shift+F: thả nổi / xếp lát
 hl.bind(cmd("SHIFT + F"), hl.dsp.window.float({ action = "toggle" }), { desc = "Thả nổi" })
 
--- Cmd+Tab / Option+Tab: chuyển cửa sổ và đưa lên trên cùng
+-- Cmd+Tab: bộ chuyển ứng dụng kiểu macOS (Quickshell, components/AppSwitcher.qml).
+-- Giữ ⌘ + Tab / ⇧Tab để chọn, nhả ⌘ để chuyển, ⌘Esc huỷ, ⌘Q thoát app đang chọn.
+local function switcher(ev)
+    return function() switching = true; notify_shell("switcher:" .. ev) end
+end
+hl.bind(cmd("Tab"),         switcher("next"), { desc = "Chuyển ứng dụng" })
+hl.bind(cmd("SHIFT + Tab"), switcher("prev"), { desc = "Chuyển ứng dụng (lùi)" })
+local function cmd_released()
+    if switching then switching = false; notify_shell("switcher:commit") end
+end
+hl.bind("SUPER + Super_L", cmd_released, { release = true })
+hl.bind("SUPER + Super_R", cmd_released, { release = true })
+hl.bind(cmd("Escape"), function()
+    if switching then switching = false; notify_shell("switcher:cancel") end
+end)
+
+-- Option+Tab: xoay vòng từng cửa sổ và đưa lên trên cùng
 local function switch_window()
     hl.dispatch(hl.dsp.window.cycle_next())
     hl.dispatch(hl.dsp.window.bring_to_top())
 end
-hl.bind(cmd("Tab"),  switch_window, { desc = "Chuyển cửa sổ" })
 hl.bind("ALT + Tab", switch_window, { desc = "Chuyển cửa sổ" })
 
 -- Cmd + kéo chuột trái/phải: di chuyển / đổi kích thước
@@ -73,14 +96,18 @@ hl.bind(cmd("SHIFT + R"), hl.dsp.reload_config(), { desc = "Reload Hyprland" })
 
 -- ── Phím chức năng phần cứng (âm lượng, độ sáng, media) ─────────────────
 local hw = { locked = true, repeating = true }
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), hw)
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      hw)
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
-hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  hw)
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  hw)
-hl.bind("XF86KbdBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -d '*::kbd_backlight' set +1"),     hw)
-hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd("brightnessctl -d '*::kbd_backlight' set 1-"),     hw)
+-- Kèm HUD kiểu macOS (components/OSD.qml)
+local function with_osd(command, kind)
+    return function() hl.dispatch(hl.dsp.exec_cmd(command)); notify_shell("osd:" .. kind) end
+end
+hl.bind("XF86AudioRaiseVolume",  with_osd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", "volume"), hw)
+hl.bind("XF86AudioLowerVolume",  with_osd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", "volume"),      hw)
+hl.bind("XF86AudioMute",         with_osd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "volume"),     { locked = true })
+hl.bind("XF86AudioMicMute",      with_osd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", "mic"),      { locked = true })
+hl.bind("XF86MonBrightnessUp",   with_osd("brightnessctl -e4 -n2 set 5%+", "brightness"),              hw)
+hl.bind("XF86MonBrightnessDown", with_osd("brightnessctl -e4 -n2 set 5%-", "brightness"),              hw)
+hl.bind("XF86KbdBrightnessUp",   with_osd("brightnessctl -d '*::kbd_backlight' set +1", "kbd"),        hw)
+hl.bind("XF86KbdBrightnessDown", with_osd("brightnessctl -d '*::kbd_backlight' set 1-", "kbd"),        hw)
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

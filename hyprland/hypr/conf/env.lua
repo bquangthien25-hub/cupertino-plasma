@@ -18,6 +18,8 @@ end
 load_env(DOTFILES .. "/environment.d/envvars.conf", true)
 -- Ghi đè riêng của từng máy (không nằm trong repo, git pull không đụng tới), vd:
 --   CUPERTINO_LANG=vi        giao diện Quickshell tiếng Việt (mặc định theo LANG)
+--   CUPERTINO_WEATHER=Hanoi  thành phố cho widget thời tiết (off: tắt, trống: đoán theo IP)
+--   CUPERTINO_DESKTOP_WIDGETS=0   ẩn widget trên desktop
 load_env(os.getenv("HOME") .. "/.config/cupertino-plasma/hyprland.env", false)
 
 -- ── Giao diện độc lập với GNOME (chọn theo những gì đang có trên máy) ────────

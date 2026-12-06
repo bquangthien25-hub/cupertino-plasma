@@ -13,6 +13,7 @@ Singleton {
     signal spotlightAcceptRequested()
     property bool launchpadOpen: false
     property bool missionControlOpen: false
+    property bool notificationCenterOpen: false
 
     // Màn hình đang focus (overlay chỉ hiện ở đây)
     readonly property var focusedScreen: {
@@ -26,7 +27,8 @@ Singleton {
     signal toggleControlCenter()
     signal toggleAppleMenu()
 
-    function closeOverlays() { spotlightOpen = false; launchpadOpen = false; missionControlOpen = false }
+    function closeOverlays() { spotlightOpen = false; launchpadOpen = false; missionControlOpen = false; notificationCenterOpen = false }
+    function toggleNotificationCenter() { const v = !notificationCenterOpen; closeOverlays(); notificationCenterOpen = v }
     function toggleSpotlight() { const v = !spotlightOpen; closeOverlays(); spotlightOpen = v }
     function toggleLaunchpad() { const v = !launchpadOpen; closeOverlays(); launchpadOpen = v }
     function toggleMissionControl() { const v = !missionControlOpen; closeOverlays(); missionControlOpen = v }
