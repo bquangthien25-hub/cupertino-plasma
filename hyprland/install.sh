@@ -61,15 +61,19 @@ LINKS=(
 )
 
 backed_up=0
+# Link đi qua đường dẫn cố định $STABLE (không trỏ thẳng vào repo) → chuyển repo đi chỗ
+# khác chỉ cần chạy lại installer (hoặc sửa một symlink $STABLE).
 link() {
-  local src="$DOTFILES/$1" dst="$2"
-  [[ -e "$src" ]] || { err "thiếu nguồn: $src"; return 1; }
+  local src="$STABLE/hyprland/$1" dst="$2"
+  [[ -e "$DOTFILES/$1" ]] || { err "thiếu nguồn: $DOTFILES/$1"; return 1; }
 
   if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
     ok "${dst/#$HOME/\~} (đã đúng)"
     return 0
   fi
-  if [[ -e "$dst" || -L "$dst" ]]; then
+  if [[ -L "$dst" && "$(readlink "$dst")" == "$DOTFILES/$1" ]]; then
+    : # bản cài cũ link thẳng vào repo — thay luôn, không cần sao lưu
+  elif [[ -e "$dst" || -L "$dst" ]]; then
     local rel="${dst#"$HOME"/}"
     run mkdir -p "$BACKUP/$(dirname "$rel")"
     run mv "$dst" "$BACKUP/$rel"

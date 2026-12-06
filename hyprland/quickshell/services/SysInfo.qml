@@ -10,7 +10,7 @@ Singleton {
 
     readonly property string scripts: Quickshell.env("HOME") + "/.local/share/cupertino-plasma/hyprland/scripts"
 
-    property string gpu: "off"          // off | idle | on
+    property string gpu: "none"         // none | off | idle | on
     property string vpnIf: ""
     property string vpnIp: ""
     property string tuned: ""

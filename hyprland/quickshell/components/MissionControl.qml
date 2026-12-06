@@ -119,7 +119,7 @@ PanelWindow {
         Text {
             visible: area.n === 0
             anchors.centerIn: parent
-            text: "Không có cửa sổ nào trên Desktop này"
+            text: Tr.t("No windows on this Desktop", "Không có cửa sổ nào trên Desktop này")
             color: Theme.textDim
             font.family: Theme.font; font.pixelSize: 16
         }

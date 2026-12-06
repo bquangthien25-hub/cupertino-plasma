@@ -90,7 +90,7 @@ Scope {
                             Text {
                                 id: when
                                 anchors.right: parent.right
-                                text: "bây giờ"
+                                text: Tr.t("now", "bây giờ")
                                 color: Theme.textDim
                                 font.family: Theme.font; font.pixelSize: 11
                             }

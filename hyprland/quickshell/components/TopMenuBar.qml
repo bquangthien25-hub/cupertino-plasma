@@ -97,6 +97,7 @@ PanelWindow {
 
         // GPU rời: xanh = D3cold/OFF, đỏ = đang bật ngầm
         BarButton {
+            visible: SysInfo.gpu !== "none"
             onClicked: Quickshell.execDetached(["kitty", "--hold", SysInfo.scripts + "/gpu-status.sh", "-v"])
             Glyph {
                 anchors.verticalCenter: parent.verticalCenter

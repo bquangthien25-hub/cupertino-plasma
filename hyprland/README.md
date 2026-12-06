@@ -158,9 +158,12 @@ fcitx5 -rd                                   # khởi động lại fcitx5
 env | grep -E 'IM_MODULE|XMODIFIERS'          # biến IM trong terminal của Hyprland
 
 # GPU rời NVIDIA (laptop hybrid, D3cold)
-~/.local/share/cupertino-plasma/hyprland/scripts/gpu-status.sh -v          # off | idle | on + chi tiết
+~/.local/share/cupertino-plasma/hyprland/scripts/gpu-status.sh -v          # none | off | idle | on + chi tiết
 cat /sys/bus/pci/devices/*/power_state 2>/dev/null | sort | uniq -c
 lspci -d 10de: -k                            # card có trên bus PCI / driver nào
+
+# Giới hạn sạc 80% (Lenovo conservation_mode hoặc charge_control_end_threshold)
+~/.local/share/cupertino-plasma/hyprland/scripts/toggle-conservation.sh status   # on | off | unsupported
 
 # Màn hình khoá / idle / hình nền
 hyprlock                                     # thử ngay (mở khoá bằng mật khẩu)

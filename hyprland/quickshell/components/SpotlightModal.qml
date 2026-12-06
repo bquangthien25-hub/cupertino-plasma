@@ -141,7 +141,7 @@ PanelWindow {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Text { text: "= " + win.mathResult; color: Theme.text; font.family: Theme.font; font.pixelSize: 22 }
-                        Text { text: "Enter để copy kết quả"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { text: Tr.t("Press Enter to copy the result", "Enter để copy kết quả"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                 }
                 // Lệnh shell
@@ -157,8 +157,8 @@ PanelWindow {
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { text: win.q.slice(1).trim() || "Nhập lệnh…"; color: Theme.text; font.family: Theme.fontMono; font.pixelSize: 16 }
-                        Text { text: "Enter: chạy nền  ·  Shift+Enter: chạy trong Terminal"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { text: win.q.slice(1).trim() || Tr.t("Type a command…", "Nhập lệnh…"); color: Theme.text; font.family: Theme.fontMono; font.pixelSize: 16 }
+                        Text { text: Tr.t("Enter: run in background  ·  Shift+Enter: run in Terminal", "Enter: chạy nền  ·  Shift+Enter: chạy trong Terminal"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                 }
                 // Ứng dụng
@@ -171,7 +171,7 @@ PanelWindow {
                         visible: win.results.length > 0
                         x: 18
                         height: 22
-                        text: "Ứng dụng"
+                        text: Tr.t("Applications", "Ứng dụng")
                         color: Theme.textDim
                         font.family: Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
                         verticalAlignment: Text.AlignVCenter

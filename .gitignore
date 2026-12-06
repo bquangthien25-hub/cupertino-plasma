@@ -2,3 +2,5 @@
 *.bak.*
 .backup/
 *.log
+# Sinh ra khi fcitx5 chạy qua symlink ~/.config/fcitx5
+hyprland/fcitx5/conf/cached_layouts

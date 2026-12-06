@@ -3,17 +3,22 @@
 -- File đó cố ý KHÔNG được symlink vào ~/.config/environment.d/ để không làm
 -- hỏng ibus của GNOME — ở đây ta tự đọc và gọi hl.env() cho từng dòng.
 
-local path = DOTFILES .. "/environment.d/envvars.conf"
-local f = io.open(path, "r")
-if f then
-    for line in f:lines() do
-        local key, value = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
-        if key then hl.env(key, value) end
+local function load_env(path, required)
+    local f = io.open(path, "r")
+    if f then
+        for line in f:lines() do
+            local key, value = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
+            if key then hl.env(key, value) end
+        end
+        f:close()
+    elseif required then
+        hl.notification.create({ text = "Không đọc được " .. path, timeout = 8000, color = "rgb(ff5f57)" })
     end
-    f:close()
-else
-    hl.notification.create({ text = "Không đọc được " .. path, timeout = 8000, color = "rgb(ff5f57)" })
 end
+load_env(DOTFILES .. "/environment.d/envvars.conf", true)
+-- Ghi đè riêng của từng máy (không nằm trong repo, git pull không đụng tới), vd:
+--   CUPERTINO_LANG=vi        giao diện Quickshell tiếng Việt (mặc định theo LANG)
+load_env(os.getenv("HOME") .. "/.config/cupertino-plasma/hyprland.env", false)
 
 -- ── Giao diện độc lập với GNOME (chọn theo những gì đang có trên máy) ────────
 local function exists(path) local f = io.open(path, "r"); if f then f:close() return true end return false end

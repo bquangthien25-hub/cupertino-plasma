@@ -30,13 +30,24 @@ PanelWindow {
 
     anchors { bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
-    implicitHeight: Theme.dockIconMax + bgHeight - Theme.dockIcon + Theme.dockMargin + 44
+    implicitHeight: dock.iconMax + bgHeight - dock.iconSize + Theme.dockMargin + 44
     color: "transparent"
     WlrLayershell.namespace: "quickshell:dock"
     WlrLayershell.layer: WlrLayer.Top
 
     readonly property int pad: 8
-    readonly property int bgHeight: Theme.dockIcon + pad * 2
+    // Màn hình hẹp: thu nhỏ đều cả dock cho vừa màn hình, kể cả lúc phóng to (như macOS).
+    // Phần phóng to thêm ≈ 2.7 × (iconMax − icon) quanh con trỏ.
+    readonly property int nIcons: items.filter(it => it.kind !== "sep").length
+    readonly property real fit: {
+        const avail = (screen ? screen.width : 1920) - 24 - pad * 2;
+        const fixed = (items.length - nIcons) * sepWidth + (items.length - 1) * spacing;
+        const need = nIcons * Theme.dockIcon + 2.7 * (Theme.dockIconMax - Theme.dockIcon);
+        return Math.max(0.5, Math.min(1, (avail - fixed) / need));
+    }
+    readonly property int iconSize: Math.round(Theme.dockIcon * fit)
+    readonly property int iconMax: Math.round(Theme.dockIconMax * fit)
+    readonly property int bgHeight: dock.iconSize + pad * 2
     readonly property int spacing: 4
     readonly property int sepWidth: 17
 
@@ -77,7 +88,7 @@ PanelWindow {
         arr.push({ kind: "downloads", key: "downloads", name: "Downloads" });
         for (const c of Apps.minimized)
             arr.push({ kind: "min", key: "min:" + c.address, name: c.title || c.class, cls: c.class, address: c.address });
-        arr.push({ kind: "trash", key: "trash", name: "Thùng rác" });
+        arr.push({ kind: "trash", key: "trash", name: Tr.t("Trash", "Thùng rác") });
         return arr;
     }
 
@@ -86,13 +97,13 @@ PanelWindow {
         const c = [];
         let x = 0;
         for (let i = 0; i < items.length; i++) {
-            const w = items[i].kind === "sep" ? sepWidth : Theme.dockIcon;
+            const w = items[i].kind === "sep" ? sepWidth : dock.iconSize;
             c.push(x + w / 2);
             x += w + spacing;
         }
         return c;
     }
-    readonly property real baseWidth: items.length * spacing - spacing + items.reduce((a, it) => a + (it.kind === "sep" ? sepWidth : Theme.dockIcon), 0)
+    readonly property real baseWidth: items.length * spacing - spacing + items.reduce((a, it) => a + (it.kind === "sep" ? sepWidth : dock.iconSize), 0)
     // Phóng to bám con trỏ trực tiếp (không Behavior trên từng icon — animation khởi động
     // lại mỗi lần chuột nhích sẽ trễ & giật). Chỉ hệ số vào/ra (magnify) được animate.
     property real lastMouseX: -10000
@@ -102,11 +113,11 @@ PanelWindow {
 
     function sizeAt(index) {
         const c = baseCenters[index];
-        if (c === undefined) return Theme.dockIcon;
-        const d = Math.abs(mouseBaseX - c) / (Theme.dockIcon * 2.6);
-        if (d >= 1) return Theme.dockIcon;
+        if (c === undefined) return dock.iconSize;
+        const d = Math.abs(mouseBaseX - c) / (dock.iconSize * 2.6);
+        if (d >= 1) return dock.iconSize;
         const f = (Math.cos(d * Math.PI) + 1) / 2;
-        return Theme.dockIcon + (Theme.dockIconMax - Theme.dockIcon) * f * magnify;
+        return dock.iconSize + (dock.iconMax - dock.iconSize) * f * magnify;
     }
 
     // ── Tự ẩn thông minh ──
@@ -139,7 +150,7 @@ PanelWindow {
         id: hitArea
         x: bg.x; width: bg.width
         anchors.bottom: parent.bottom
-        height: bgHeight + Theme.dockMargin + (hover.hovered ? Theme.dockIconMax - Theme.dockIcon + 40 : 0)
+        height: bgHeight + Theme.dockMargin + (hover.hovered ? dock.iconMax - dock.iconSize + 40 : 0)
     }
 
     Item {
@@ -172,7 +183,7 @@ PanelWindow {
         Row {
             id: row
             spacing: dock.spacing
-            height: Theme.dockIconMax
+            height: dock.iconMax
             anchors.horizontalCenter: bg.horizontalCenter
             y: bg.y + bg.height - dock.pad - height
 
@@ -192,7 +203,7 @@ PanelWindow {
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 4
                         width: 1
-                        height: Theme.dockIcon - 8
+                        height: dock.iconSize - 8
                         color: Theme.separator
                     }
 
@@ -307,7 +318,7 @@ PanelWindow {
             }
             Text {
                 anchors.right: parent.right; anchors.rightMargin: 14; y: 10
-                text: "Mở trong Finder ›"
+                text: Tr.t("Open in Finder ›", "Mở trong Finder ›")
                 color: Theme.accent
                 font.family: Theme.font; font.pixelSize: 12
                 MouseArea {

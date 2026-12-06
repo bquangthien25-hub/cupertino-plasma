@@ -111,13 +111,21 @@ Hyprland: see [hyprland/packages.txt](hyprland/packages.txt).
 
 ## Hyprland beta status
 
-Used daily on one machine (Fedora 45, Hyprland 0.57.2), but not yet tested on a clean install.
+Used daily on one machine (Fedora 45, Hyprland 0.57.2), not yet tested on a clean install.
 
 - **Works in a real session:** menu bar, Spotlight, `⌘` key layer, screenshots, portals
   (file dialogs, theming), Settings, dock auto-hide, hyprbars traffic lights, lock screen.
-- **Not verified yet:** dock icon magnification on hover, notification banners, polkit
-  prompts for power profiles / charge limit, and the repo's path-independent layout
-  (`~/.local/share/cupertino-plasma`) in a real login.
+- **Verified from a fresh install of this repo** (a nested Hyprland session in a clean
+  home folder): menu bar, dock icon magnification and tooltips, Launchpad, Control Center,
+  Apple menu, Spotlight (apps and maths), notification banners, and the
+  `~/.local/share/cupertino-plasma` path layout.
+- **Not verified yet:** polkit prompts (power profiles, charge limit).
+- **Adapts to your hardware:** the charge-limit tile supports Lenovo conservation mode and
+  the kernel's standard `charge_control_end_threshold` (ThinkPad, ASUS, Dell, Framework…),
+  and is hidden elsewhere. The dGPU indicator only appears on machines with an NVIDIA driver.
+  On narrow screens the dock scales itself down to fit.
+- **Language:** the shell follows `LANG` (Vietnamese for `vi_*`, otherwise English). To
+  force one, put `CUPERTINO_LANG=vi` (or `en`) in `~/.config/cupertino-plasma/hyprland.env`.
 - **Known limitations:** the yellow (minimize) button does nothing in GTK apps
   (Hyprland 0.57 doesn't advertise minimize — use `⌘H` or the dock); no per-app global
   menu; hyprbars must be rebuilt after every Hyprland upgrade
@@ -149,9 +157,11 @@ hai phiên bản độc lập, cài song song và chọn ở màn hình đăng n
   Cover Switch, thu nhỏ cửa sổ kiểu "thần đèn", gõ tiếng Việt bằng IBus Unikey (Super+Space).
 - **Hyprland** (`hyprland/`) — **bản thử nghiệm (beta)**: shell Quickshell tự viết (menu bar,
   Control Center, dock, Spotlight, Launchpad, Mission Control), phím ⌘, cử chỉ bám tay 1:1,
-  Fcitx5 Unikey. Mới dùng hằng ngày trên một máy, chưa thử trên máy cài mới; một số phần
-  chưa kiểm chứng (phóng to icon dock, thông báo, hộp thoại quyền). Nút vàng thu nhỏ không
-  có tác dụng với app GTK (dùng ⌘H hoặc Dock). Xem mục *Hyprland beta status* ở trên.
+  Fcitx5 Unikey. Đã chạy thử bản cài mới từ repo (menu bar, dock phóng to icon, Launchpad,
+  Control Center, Spotlight, thông báo); còn hộp thoại quyền (polkit) chưa kiểm chứng.
+  Giao diện theo `LANG`; muốn ép tiếng Việt: ghi `CUPERTINO_LANG=vi` vào
+  `~/.config/cupertino-plasma/hyprland.env`. Nút vàng thu nhỏ không có tác dụng với app
+  GTK (dùng ⌘H hoặc Dock). Xem mục *Hyprland beta status* ở trên.
 
 Bản **KDE Plasma** là bản ổn định, nên dùng nếu bạn mới bắt đầu.
 

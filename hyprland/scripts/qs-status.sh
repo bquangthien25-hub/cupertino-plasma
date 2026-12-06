@@ -11,8 +11,10 @@ done < <(ip -4 -br addr show 2>/dev/null)
 
 tuned=$(tuned-adm active 2>/dev/null | sed -n 's/^Current active profile: //p')
 
-cm=$(cat /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode 2>/dev/null | head -n1)
-[ -z "$cm" ] && cm=-1
+# Giới hạn sạc: 1 = bật, 0 = tắt, -1 = máy không hỗ trợ (xem toggle-conservation.sh)
+case "$("$here/toggle-conservation.sh" status 2>/dev/null)" in
+  on) cm=1 ;; off) cm=0 ;; *) cm=-1 ;;
+esac
 
 bl=$(ls -d /sys/class/backlight/* 2>/dev/null | head -n1)
 bright=-1

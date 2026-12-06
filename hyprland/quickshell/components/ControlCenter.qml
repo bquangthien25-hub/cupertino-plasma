@@ -77,7 +77,7 @@ PopupWindow {
                         CCToggle {
                             iconCode: SysInfo.wifiOn ? 0xF05A9 : 0xF05AA
                             label: "Wi-Fi"
-                            sublabel: !SysInfo.wifiOn ? "Tắt" : (SysInfo.ssid || (SysInfo.ethernet ? "Ethernet" : "Chưa kết nối"))
+                            sublabel: !SysInfo.wifiOn ? Tr.t("Off", "Tắt") : (SysInfo.ssid || (SysInfo.ethernet ? "Ethernet" : Tr.t("Not connected", "Chưa kết nối")))
                             checked: SysInfo.wifiOn
                             onToggled: SysInfo.setWifi(!SysInfo.wifiOn)
                             onLabelClicked: { root.openSettings("wifi") }
@@ -86,8 +86,8 @@ PopupWindow {
                             iconCode: 0xF00AF
                             label: "Bluetooth"
                             readonly property var conn: root.adapter ? root.adapter.devices.values.filter(d => d.connected) : []
-                            sublabel: !root.adapter ? "Không khả dụng" : !root.adapter.enabled ? "Tắt"
-                                : conn.length > 0 ? conn[0].name : "Bật"
+                            sublabel: !root.adapter ? Tr.t("Unavailable", "Không khả dụng") : !root.adapter.enabled ? Tr.t("Off", "Tắt")
+                                : conn.length > 0 ? conn[0].name : Tr.t("On", "Bật")
                             checked: root.adapter ? root.adapter.enabled : false
                             enabledState: root.adapter !== null
                             onToggled: { if (root.adapter) root.adapter.enabled = !root.adapter.enabled; else Quickshell.execDetached(["blueman-manager"]) }
@@ -96,7 +96,7 @@ PopupWindow {
                         CCToggle {
                             iconCode: 0xF0582
                             label: "VPN"
-                            sublabel: SysInfo.vpnIp !== "" ? SysInfo.vpnIf + " · " + SysInfo.vpnIp : "Không kết nối"
+                            sublabel: SysInfo.vpnIp !== "" ? SysInfo.vpnIf + " · " + SysInfo.vpnIp : Tr.t("Not connected", "Không kết nối")
                             checked: SysInfo.vpnIp !== ""
                             onToggled: { Quickshell.execDetached([SysInfo.scripts + "/vpn-toggle.sh"]); SysInfo.refreshSoon() }
                             onLabelClicked: { root.openSettings("network") }
@@ -112,11 +112,11 @@ PopupWindow {
                     // Tuned power profile
                     CCTile {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 76
+                        Layout.preferredHeight: SysInfo.conservation >= 0 ? 76 : 136
                         pad: 8
                         Text {
                             id: pmTitle
-                            text: "Chế độ năng lượng"
+                            text: Tr.t("Power Mode", "Chế độ năng lượng")
                             color: Theme.text
                             font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
                         }
@@ -156,21 +156,21 @@ PopupWindow {
                         }
                     }
 
-                    // Conservation Mode (laptop Lenovo; máy khác tự mờ đi)
+                    // Giới hạn sạc (Lenovo conservation mode hoặc charge_control_end_threshold; máy không hỗ trợ: ẩn)
                     CCTile {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        visible: SysInfo.conservation >= 0
                         pad: 8
                         color: SysInfo.conservation === 1 ? Qt.rgba(0.19, 0.82, 0.35, 0.22) : (cm.containsMouse ? Theme.tileHover : Theme.tile)
-                        opacity: SysInfo.conservation < 0 ? 0.4 : 1
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 8
                             Glyph { code: 0xF0084; size: 18; color: SysInfo.conservation === 1 ? Theme.green : Theme.text; anchors.verticalCenter: parent.verticalCenter }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text { text: "Giới hạn sạc 80%"; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
-                                Text { text: SysInfo.conservation === 1 ? "Bật" : SysInfo.conservation === 0 ? "Tắt" : "Không hỗ trợ"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                                Text { text: Tr.t("Charge Limit 80%", "Giới hạn sạc 80%"); color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                Text { text: SysInfo.conservation === 1 ? Tr.t("On", "Bật") : Tr.t("Off", "Tắt"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                             }
                         }
                         MouseArea { id: cm; anchors.fill: parent; anchors.margins: -8; hoverEnabled: true; enabled: SysInfo.conservation >= 0; onClicked: SysInfo.toggleConservation() }
@@ -183,7 +183,7 @@ PopupWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 62
                 visible: SysInfo.brightness >= 0
-                Text { text: "Màn hình"; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { text: Tr.t("Display", "Màn hình"); color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
                 MacSlider {
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                     iconCode: 0xF00E0
@@ -198,7 +198,7 @@ PopupWindow {
                 Layout.preferredHeight: 62
                 Text {
                     anchors.left: parent.left; anchors.right: parent.right
-                    text: "Âm thanh" + (root.sink && root.sink.description ? "  ·  " + root.sink.description : "")
+                    text: Tr.t("Sound", "Âm thanh") + (root.sink && root.sink.description ? "  ·  " + root.sink.description : "")
                     elide: Text.ElideRight
                     color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
                 }
@@ -253,14 +253,15 @@ PopupWindow {
                 Layout.preferredHeight: 16
                 Text {
                     anchors.left: parent.left
-                    text: "GPU rời: " + (SysInfo.gpu === "off" ? "D3cold (tắt)" : SysInfo.gpu === "idle" ? "D3hot" : "ĐANG BẬT")
+                    visible: SysInfo.gpu !== "none"
+                    text: Tr.t("dGPU: ", "GPU rời: ") + (SysInfo.gpu === "off" ? Tr.t("off", "tắt") : SysInfo.gpu === "idle" ? "D3hot" : Tr.t("ACTIVE", "ĐANG BẬT"))
                     color: SysInfo.gpu === "on" ? Theme.red : Theme.textDim
                     font.family: Theme.font; font.pixelSize: 11
                 }
                 Text {
                     anchors.right: parent.right
                     readonly property var bat: UPower.displayDevice
-                    text: bat && bat.isPresent ? ("Pin " + Math.round((bat.percentage > 1 ? bat.percentage : bat.percentage * 100)) + "% · " + Math.abs(bat.changeRate).toFixed(1) + " W") : ""
+                    text: bat && bat.isPresent ? (Tr.t("Battery ", "Pin ") + Math.round((bat.percentage > 1 ? bat.percentage : bat.percentage * 100)) + "% · " + Math.abs(bat.changeRate).toFixed(1) + " W") : ""
                     color: Theme.textDim
                     font.family: Theme.font; font.pixelSize: 11
                 }
