@@ -19,11 +19,11 @@ FloatingWindow {
     onVisibleChanged: if (!visible) { ShellState.settingsOpen = false; ShellState.closeSheet() }
     Connections { target: ShellState; function onSettingsPaneChanged() { ShellState.closeSheet() } }
 
-    // Mục: id, tên, màu icon, glyph. gnome: mục chưa tự làm → mở GNOME Settings.
+    // Mục: id, tên, màu icon, glyph. Mọi trang đều tự làm (không cần GNOME/KDE Settings).
     readonly property var panes: [
         { id: "wifi", en: "Wi-Fi", vi: "Wi-Fi", tint: "#0a84ff", code: 0xF05A9 },
         { id: "bluetooth", en: "Bluetooth", vi: "Bluetooth", tint: "#0a84ff", code: 0xF00AF },
-        { id: "network", en: "Network", vi: "Mạng", tint: "#0a84ff", code: 0xF059F, gnome: "network" },
+        { id: "network", en: "Network", vi: "Mạng", tint: "#0a84ff", code: 0xF059F },
         { sep: true },
         { id: "battery", en: "Battery", vi: "Pin", tint: "#30d158", code: 0xF0079 },
         { sep: true },
@@ -38,13 +38,19 @@ FloatingWindow {
         { id: "focus", en: "Focus", vi: "Tập trung", tint: "#5e5ce6", code: 0xF0594 },
         { sep: true },
         { id: "lock", en: "Lock Screen", vi: "Màn hình khoá", tint: "#48484a", code: 0xF033E },
-        { id: "users", en: "Users & Groups", vi: "Người dùng & Nhóm", tint: "#0a84ff", code: 0xF0009, gnome: "system" },
+        { id: "users", en: "Users & Groups", vi: "Người dùng & Nhóm", tint: "#0a84ff", code: 0xF0009 },
         { sep: true },
         { id: "keyboard", en: "Keyboard", vi: "Bàn phím", tint: "#8e8e93", code: 0xF030C },
-        { id: "trackpad", en: "Trackpad", vi: "Bàn di chuột", tint: "#8e8e93", code: 0xF0741, gnome: "mouse" },
-        { id: "printers", en: "Printers & Scanners", vi: "Máy in & Máy quét", tint: "#8e8e93", code: 0xF042A, gnome: "printers" }
+        { id: "trackpad", en: "Trackpad & Mouse", vi: "Chuột & Bàn di chuột", tint: "#8e8e93", code: 0xF0741 },
+        { id: "printers", en: "Printers & Scanners", vi: "Máy in & Máy quét", tint: "#8e8e93", code: 0xF042A }
     ]
-    function paneInfo(id) { return panes.find(p => p.id === id) || panes[0] }
+    // Trang con (mở từ một trang khác; sidebar vẫn tô mục cha, nút ‹ quay về)
+    readonly property var subPanes: [
+        { id: "datetime", parent: "general", en: "Date & Time", vi: "Ngày & Giờ" },
+        { id: "defaultapps", parent: "general", en: "Default Apps", vi: "Ứng dụng mặc định" }
+    ]
+    function paneInfo(id) { return panes.find(p => p.id === id) || subPanes.find(p => p.id === id) || panes[0] }
+    readonly property string sidebarId: (subPanes.find(p => p.id === ShellState.settingsPane) || {}).parent || ShellState.settingsPane
     function paneName(p) { return Tr.t(p.en, p.vi) }
     readonly property var current: paneInfo(ShellState.settingsPane)
     property string search: ""
@@ -122,7 +128,7 @@ FloatingWindow {
                 y: targetY
                 radius: 6
                 color: Theme.accent
-                visible: targetY >= 0 && win.visiblePanes.some(p => !p.sep && p.id === ShellState.settingsPane)
+                visible: targetY >= 0 && win.visiblePanes.some(p => !p.sep && p.id === win.sidebarId)
                 Behavior on y { enabled: selHl.ready; SpringAnimation { spring: 4.5; damping: 0.32; epsilon: 0.25 } }
                 Timer { running: selHl.targetY >= 0 && !selHl.ready; interval: 60; onTriggered: selHl.ready = true }
             }
@@ -175,7 +181,7 @@ FloatingWindow {
                         width: list.width
                         height: modelData.sep ? 12 : 30
                         id: row
-                        readonly property bool sel: !modelData.sep && modelData.id === ShellState.settingsPane
+                        readonly property bool sel: !modelData.sep && modelData.id === win.sidebarId
                         function syncHl() { if (sel) selHl.targetY = y }
                         onSelChanged: { syncHl(); if (sel) bounce.restart() }
                         onYChanged: syncHl()
@@ -240,7 +246,13 @@ FloatingWindow {
             Row {
                 x: 14; anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                Glyph { code: 0xF0141; size: 20; color: Theme.textFaint }
+                Glyph {
+                    readonly property string up: win.current.parent || ""
+                    code: 0xF0141; size: 20
+                    color: up !== "" ? (backMa.containsMouse ? Theme.text : Theme.textDim) : Theme.textFaint
+                    MouseArea { id: backMa; anchors.fill: parent; hoverEnabled: true; enabled: parent.up !== ""
+                                cursorShape: Qt.PointingHandCursor; onClicked: ShellState.settingsPane = parent.up }
+                }
                 Glyph { code: 0xF0142; size: 20; color: Theme.textFaint }
             }
             Text {
@@ -268,12 +280,10 @@ FloatingWindow {
                     const p = ShellState.settingsPane;
                     if (p === "about") return "PaneAbout.qml";
                     const info = win.paneInfo(p);
-                    if (info.gnome) return "PaneGnome.qml";
                     const name = p.charAt(0).toUpperCase() + p.slice(1);
                     return "Pane" + name + ".qml";
                 }
                 onSourceChanged: scroller.contentY = 0
-                onLoaded: if (item && item.hasOwnProperty("gnomePanel")) item.gnomePanel = win.current.gnome || ""
             }
         }
     }

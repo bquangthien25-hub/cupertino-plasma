@@ -8,7 +8,6 @@ import qs.services
 Column {
     id: root
     spacing: 22
-    function gnome(panel) { Quickshell.execDetached([SysInfo.scripts + "/settings.sh", panel]) }
 
     SHero {
         code: 0xF0493; tint: "#8e8e93"
@@ -38,8 +37,7 @@ Column {
                 onPicked: v => Prefs.set("lang", v)
             }
         }
-        SRow { iconCode: 0xF0150; iconTint: "#8e8e93"; title: Tr.t("Date & Time", "Ngày & Giờ"); clickable: true; onClicked: root.gnome("system") }
-        SRow { iconCode: 0xF0493; iconTint: "#8e8e93"; title: Tr.t("Sharing", "Chia sẻ"); clickable: true; onClicked: root.gnome("sharing") }
-        SRow { iconCode: 0xF003B; iconTint: "#8e8e93"; title: Tr.t("Default Apps", "Ứng dụng mặc định"); clickable: true; onClicked: root.gnome("apps") }
+        SRow { iconCode: 0xF0150; iconTint: "#8e8e93"; title: Tr.t("Date & Time", "Ngày & Giờ"); clickable: true; onClicked: ShellState.settingsPane = "datetime" }
+        SRow { iconCode: 0xF003B; iconTint: "#8e8e93"; title: Tr.t("Default Apps", "Ứng dụng mặc định"); clickable: true; onClicked: ShellState.settingsPane = "defaultapps" }
     }
 }

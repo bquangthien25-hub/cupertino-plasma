@@ -28,8 +28,8 @@ PanelWindow {
     // Chỉ nhận chuột ở phần có nội dung, phần trống phía dưới bấm xuyên qua
     mask: Region { item: open ? body : null }
 
-    HyprlandFocusGrab {
-        active: win.open
+    DeferredGrab {
+        want: win.open
         windows: [win]
         onCleared: ShellState.notificationCenterOpen = false
     }

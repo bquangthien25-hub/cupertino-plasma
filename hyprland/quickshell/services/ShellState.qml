@@ -18,6 +18,8 @@ Singleton {
 
     // System Settings: mở một mục (wifi, bluetooth, battery, sound, displays…)
     property bool settingsOpen: false
+    // Dock → ô của từng cửa sổ thu nhỏ (address → [x, y, w, h], toạ độ toàn cục) cho hiệu ứng khôi phục
+    property var dockMinRects: ({})
     property string settingsPane: "wifi"
     property string settingsWifiTarget: ""   // SSID cần nhập mật khẩu (từ menu Wi-Fi)
     // Bảng phụ (sheet) phủ lên cửa sổ Settings, vd. "wifi-details" với arg = tên mạng

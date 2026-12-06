@@ -150,7 +150,7 @@ fi
 log "Sinh cấu hình theo \$HOME"
 gen qt6ct/qt6ct.conf "$CONFIG/qt6ct/qt6ct.conf"
 gen qt5ct/qt5ct.conf "$CONFIG/qt5ct/qt5ct.conf"
-# GNOME Settings đủ mục Wi-Fi/Bluetooth/Power khi mở từ Spotlight/Launchpad trong Hyprland
+# "Cài đặt" ở Spotlight/Launchpad/Dock → System Settings của Quickshell (thay gnome-control-center)
 gen applications/org.gnome.Settings.desktop "$HOME/.local/share/applications/org.gnome.Settings.desktop"
 # GTK: bản sao (không symlink) vì Cài đặt → Giao diện (Sáng/Tối) ghi vào đây
 gen gtk-3.0/settings.ini "$CONFIG/gtk-3.0/settings.ini"

@@ -254,8 +254,8 @@ PanelWindow {
         implicitWidth: 250
         implicitHeight: menuCol.implicitHeight + 10
 
-        HyprlandFocusGrab {
-            active: appleMenu.open
+        DeferredGrab {
+            want: appleMenu.open
             windows: [appleMenu, bar]
             onCleared: appleMenu.open = false
         }
@@ -305,7 +305,7 @@ PanelWindow {
         onOpenChanged: Wifi.users += open ? 1 : -1
         readonly property var others: Wifi.networks.filter(n => !n.active).slice(0, 10)
 
-        HyprlandFocusGrab { active: wifiMenu.open; windows: [wifiMenu, bar]; onCleared: wifiMenu.open = false }
+        DeferredGrab { want: wifiMenu.open; windows: [wifiMenu, bar]; onCleared: wifiMenu.open = false }
 
         Rectangle {
             anchors.fill: parent
@@ -390,7 +390,7 @@ PanelWindow {
             return 0xF00AF;
         }
 
-        HyprlandFocusGrab { active: btMenu.open; windows: [btMenu, bar]; onCleared: btMenu.open = false }
+        DeferredGrab { want: btMenu.open; windows: [btMenu, bar]; onCleared: btMenu.open = false }
 
         Rectangle {
             anchors.fill: parent
@@ -463,8 +463,8 @@ PanelWindow {
         }
         onOpenChanged: if (open) SysInfo.refresh()
 
-        HyprlandFocusGrab {
-            active: batteryMenu.open
+        DeferredGrab {
+            want: batteryMenu.open
             windows: [batteryMenu, bar]
             onCleared: batteryMenu.open = false
         }

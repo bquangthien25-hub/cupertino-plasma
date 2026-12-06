@@ -94,5 +94,5 @@ hl.layer_rule({ name = "selection-noanim", match = { namespace = "^(selection|hy
 -- kê cửa sổ trong special:minimized ở cụm bên phải).
 hl.on("window.minimize", function(win, minimize)
     if win == nil or minimize == false then return end
-    hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:" .. win.address }))
+    cupertino_minimize(win)   -- conf/windowfx.lua
 end)

@@ -86,7 +86,37 @@ local function app_windows(cls)
     end
     return out
 end
-local function minimize(w) hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:" .. w.address })) end
+local function minimize(w) cupertino_minimize(w) end   -- conf/windowfx.lua: bay vào Dock rồi ẩn
+
+-- Mục menu riêng của từng app (VS Code, trình duyệt…): Quickshell gọi
+--   hyprctl eval 'cupertino_keys("CTRL+SHIFT+P")'   hoặc hợp âm 'cupertino_keys("CTRL+K CTRL+O")'
+-- Chỉ nhận chuỗi đúng dạng (MOD+)*PHÍM, tối đa 3 hợp âm; mọi thứ khác bị bỏ qua.
+local MODS = { CTRL = true, SHIFT = true, ALT = true, SUPER = true }
+local function parse_chord(chord)
+    local mods, key = {}, nil
+    for tok in string.gmatch(chord, "[^+]+") do
+        if key ~= nil then return nil end           -- phím thường phải đứng cuối
+        if MODS[tok] then mods[#mods + 1] = tok
+        elseif string.match(tok, "^[A-Za-z0-9_]+$") and #tok <= 12 then key = tok
+        else return nil end
+    end
+    if key == nil then return nil end
+    return table.concat(mods, " "), key
+end
+function cupertino_keys(spec)
+    if type(spec) ~= "string" or #spec > 64 then return end
+    local chords = {}
+    for chord in string.gmatch(spec, "%S+") do
+        local mods, key = parse_chord(chord)
+        if mods == nil then return end
+        chords[#chords + 1] = { mods, key }
+    end
+    if #chords == 0 or #chords > 3 then return end
+    local win = hl.get_active_window()
+    if win == nil then return end
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. win.address }))
+    for _, c in ipairs(chords) do send(c[1], c[2], win) end
+end
 
 local KEY_ACTIONS = {
     copy = "C", paste = "V", cut = "X", undo = "Z", select_all = "A", find = "F",
@@ -94,6 +124,8 @@ local KEY_ACTIONS = {
 }
 function cupertino_menu(action)
     local win = hl.get_active_window()
+    -- chọn từ Menu Bar: trả focus bàn phím về đúng cửa sổ app trước khi gửi phím tắt
+    if win then hl.dispatch(hl.dsp.focus({ window = "address:" .. win.address })) end
     if KEY_ACTIONS[action] then
         if win then mac_key(KEY_ACTIONS[action])() end
         return
@@ -115,7 +147,7 @@ function cupertino_menu(action)
     elseif action == "minimize" then
         minimize(win)
     elseif action == "zoom" then
-        hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = "address:" .. win.address }))
+        cupertino_zoom(win)                  -- conf/windowfx.lua: vừa vùng làm việc, bấm lại trả cỡ cũ
     elseif action == "fullscreen" then
         hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle", window = "address:" .. win.address }))
     elseif action == "center" then

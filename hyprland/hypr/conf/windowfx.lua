@@ -1,0 +1,140 @@
+-- Hiệu ứng cửa sổ kiểu macOS (chạy trong compositor, mượt theo đường cong windowsMove):
+--   • Thu nhỏ (🟡, ⌘M, app tự thu nhỏ): cửa sổ co lại bay vào ô của nó trên Dock rồi mới ẩn
+--     (special:minimized); khi đã ẩn thì lấy lại kích thước cũ.
+--   • Khôi phục từ Dock: hiện ra ở đúng ô trên Dock rồi nở về chỗ & kích thước cũ.
+--   • Zoom (🟢, nhấp đúp thanh tiêu đề): phóng vừa vùng làm việc — chừa Menu Bar và Dock, không
+--     toàn màn hình; bấm lần nữa trả về đúng kích thước & vị trí cũ.
+-- Quickshell (Dock) báo ô đích qua cupertino_dock_slot(); không có Dock thì vẫn chạy, chỉ không bay.
+
+CUPERTINO_DOCK = CUPERTINO_DOCK or nil   -- { x, y, w, h, top }: ô nhận cửa sổ kế tiếp + mép trên Dock
+CUPERTINO_GEOM = CUPERTINO_GEOM or {}    -- address → { x, y, w, h } trước khi thu nhỏ
+CUPERTINO_ZOOM = CUPERTINO_ZOOM or {}    -- address → { x, y, w, h } trước khi Zoom
+
+local TITLEBAR = 30   -- hyprbars (conf/plugins.lua) vẽ phía trên cửa sổ
+local GAP = 10
+local FLY_MS = 320    -- thời gian bay vào Dock trước khi ẩn (≈ windowsMove)
+
+local function sel(w) return "address:" .. w.address end
+-- Cửa sổ có thanh hyprbars (vẽ phía trên cửa sổ) hay tự vẽ nút (CSD — conf/plugins.lua)?
+local CSD_PREFIX = { "^org%.gnome%.", "[Nn]autilus", "^gnome%-", "^org%.freedesktop%.", "^firefox", "^org%.mozilla%.",
+                     "^google%-chrome", "^chrom", "^brave", "[Tt]elegram", "^discord", "^vesktop", "^[Ss]lack",
+                     "^obsidian", "^[Ss]ignal", "^org%.quickshell", "^zenity", "^com%.github%.", "^io%.github%." }
+local function has_titlebar(w)
+    if hl.plugin == nil or hl.plugin.hyprbars == nil then return false end
+    local tags = w.tags
+    if type(tags) == "table" then
+        for _, t in pairs(tags) do if t == "cupertino_csd" then return false end end
+    elseif type(tags) == "string" and string.find(tags, "cupertino_csd", 1, true) then
+        return false
+    end
+    for _, p in ipairs(CSD_PREFIX) do if string.find(w.class or "", p) then return false end end
+    return true
+end
+local function geom(w) return { x = w.at.x, y = w.at.y, w = w.size.x, h = w.size.y } end
+
+-- Đặt cửa sổ vào hình chữ nhật (resize giữ tâm → resize trước, move sau). Có animation.
+local function place(w, x, y, ww, hh)
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(ww + 0.5), y = math.floor(hh + 0.5), window = sel(w) }))
+    hl.dispatch(hl.dsp.window.move({ x = math.floor(x + 0.5), y = math.floor(y + 0.5), window = sel(w) }))
+end
+-- Như place nhưng không animation (đặt sẵn vị trí xuất phát)
+local function warp(w, x, y, ww, hh)
+    pcall(hl.config, { animations = { enabled = false } })
+    place(w, x, y, ww, hh)
+    pcall(hl.config, { animations = { enabled = true } })
+end
+local function hide(w)
+    hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = sel(w) }))
+end
+local function animatable(w)
+    return w.floating and (w.fullscreen or 0) == 0 and w.workspace ~= nil
+        and w.workspace.id ~= nil and w.workspace.id > 0
+end
+-- ô Dock thu nhỏ theo tỉ lệ cửa sổ (cạnh dài = cỡ icon)
+local function slot_rect(d, g)
+    local s = math.max(d.w, d.h)
+    local ww, hh = s, s
+    if g.w >= g.h then hh = s * g.h / g.w else ww = s * g.w / g.h end
+    return d.x + (d.w - ww) / 2, d.y + (d.h - hh) / 2, ww, hh
+end
+
+-- Quickshell (Dock) gọi khi bố cục Dock đổi: ô nơi cửa sổ thu nhỏ kế tiếp sẽ nằm (toạ độ toàn cục)
+function cupertino_dock_slot(x, y, w, h, top)
+    -- giá trị hỏng (NaN, thiếu) → giữ ô cũ, không xoá
+    for _, v in ipairs({ x, y, w, h }) do
+        if type(v) ~= "number" or v ~= v then return end
+    end
+    if w <= 0 or h <= 0 then return end
+    CUPERTINO_DOCK = { x = x, y = y, w = w, h = h, top = top or y }
+end
+
+function cupertino_minimize(w)
+    if w == nil or (w.workspace and w.workspace.name == "special:minimized") then return end
+    local d = CUPERTINO_DOCK
+    if d == nil or not animatable(w) then hide(w); return end
+    local g = geom(w)
+    CUPERTINO_GEOM[w.address] = g
+    local x, y, ww, hh = slot_rect(d, g)
+    place(w, x, y, ww, hh)
+    local addr = w.address
+    hl.timer(function()
+        local cur = hl.get_window("address:" .. addr)
+        if cur == nil then return end
+        hide(cur)
+        warp(cur, g.x, g.y, g.w, g.h)   -- đã ẩn: trả kích thước thật (app không phải vẽ cỡ tí hon)
+    end, { timeout = FLY_MS, type = "oneshot" })
+end
+
+-- Khôi phục: sx, sy, sw, sh = ô của cửa sổ trên Dock (Quickshell biết); thiếu thì hiện tại chỗ cũ
+function cupertino_restore(addr, sx, sy, sw, sh)
+    if type(addr) ~= "string" or not string.match(addr, "^0x%x+$") then return end
+    local w = hl.get_window("address:" .. addr)
+    if w == nil then return end
+    local ws = hl.get_active_workspace()
+    local g = CUPERTINO_GEOM[addr] or geom(w)
+    CUPERTINO_GEOM[addr] = nil
+    local fly = w.floating and type(sw) == "number" and sw > 0
+    -- chuyển về Space hiện tại trước (Hyprland đặt lại vị trí khi đổi workspace), rồi mới
+    -- đặt cửa sổ vào ô Dock (không animation) và cho nở ra chỗ cũ — cùng một nhịp, chưa kịp vẽ
+    hl.dispatch(hl.dsp.window.move({ workspace = ws and ws.id or 1, follow = false, window = sel(w) }))
+    hl.dispatch(hl.dsp.focus({ window = sel(w) }))
+    if fly then
+        local x, y, ww, hh = slot_rect({ x = sx, y = sy, w = sw, h = sh or sw }, g)
+        warp(w, x, y, ww, hh)
+        -- nở ra ở nhịp sau: Hyprland chốt vị trí cửa sổ vừa đổi workspace ở frame kế tiếp
+        hl.timer(function()
+            local cur = hl.get_window("address:" .. addr)
+            if cur then place(cur, g.x, g.y, g.w, g.h) end
+        end, { timeout = 30, type = "oneshot" })
+    end
+end
+
+function cupertino_zoom(w)
+    if w == nil then return end
+    if not w.floating then   -- cửa sổ lát: dùng chế độ maximized của Hyprland
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = sel(w) }))
+        return
+    end
+    if (w.fullscreen or 0) ~= 0 then
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "unset", window = sel(w) }))
+    end
+    local z = CUPERTINO_ZOOM[w.address]
+    if z then
+        CUPERTINO_ZOOM[w.address] = nil
+        place(w, z.x, z.y, z.w, z.h)
+        return
+    end
+    local m = w.monitor or hl.get_active_monitor()
+    if m == nil then return end
+    local sc = m.scale or 1
+    local mw, mh = m.width / sc, m.height / sc
+    local r = m.reserved or {}
+    local left = m.x + (r.left or 0) + GAP
+    local right = m.x + mw - (r.right or 0) - GAP
+    local top = m.y + (r.top or 0) + GAP + (has_titlebar(w) and TITLEBAR or 0)
+    local bottom = m.y + mh - (r.bottom or 0) - GAP
+    local d = CUPERTINO_DOCK
+    if d and d.top and d.top > top and d.top < bottom + GAP then bottom = d.top - GAP end
+    CUPERTINO_ZOOM[w.address] = geom(w)
+    place(w, left, top, right - left, bottom - top)
+end

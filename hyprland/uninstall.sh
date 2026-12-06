@@ -7,7 +7,7 @@
 #  đụng tới ~/Applications (AppImage của bạn).
 #
 #    ./hyprland/uninstall.sh            gỡ, giữ tuỳ chọn trong ~/.config/cupertino-plasma
-#    ./hyprland/uninstall.sh --purge    gỡ cả tuỳ chọn (shell.json, hình nền, hyprland.env)
+#    ./hyprland/uninstall.sh --purge    gỡ cả tuỳ chọn (shell.json, system.conf, hình nền, hyprland.env)
 #    ./hyprland/uninstall.sh --dry-run  chỉ in ra những gì sẽ làm
 # ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
@@ -105,7 +105,7 @@ done
 
 if ((PURGE)); then
   say "Xoá tuỳ chọn"
-  run rm -fv "$CONFIG/cupertino-plasma/shell.json" "$CONFIG/cupertino-plasma/wallpaper.conf" \
+  run rm -fv "$CONFIG/cupertino-plasma/shell.json" "$CONFIG/cupertino-plasma/system.conf" "$CONFIG/cupertino-plasma/wallpaper.conf" \
          "$CONFIG/cupertino-plasma/appearance.applied" "$CONFIG/cupertino-plasma/hyprland.env"
 fi
 

@@ -32,8 +32,8 @@ PopupWindow {
 
     onOpenChanged: if (open) { shown = true; SysInfo.refresh() }
 
-    HyprlandFocusGrab {
-        active: root.open
+    DeferredGrab {
+        want: root.open
         windows: [root, root.bar]
         onCleared: root.open = false
     }
@@ -41,13 +41,12 @@ PopupWindow {
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var adapter: Bluetooth.defaultAdapter
-    // Mở mục tương ứng trong GNOME Settings (đủ Wi-Fi/Bluetooth… nhờ settings.sh) rồi đóng panel
-    // Mở mục tương ứng trong System Settings (tên mục kiểu GNOME → tên trang của mình)
+    // Mở mục tương ứng trong System Settings (tên mục kiểu GNOME → tên trang của mình) rồi đóng panel
     function openSettings(panel) {
-        const map = { power: "battery", display: "displays", wifi: "wifi", bluetooth: "bluetooth", sound: "sound" };
+        const map = { power: "battery", display: "displays", wifi: "wifi", bluetooth: "bluetooth", sound: "sound",
+                      network: "network", mouse: "trackpad", keyboard: "keyboard", printers: "printers" };
         root.open = false;
-        if (map[panel]) ShellState.openSettings(map[panel]);
-        else Quickshell.execDetached([SysInfo.scripts + "/settings.sh", panel]);
+        ShellState.openSettings(map[panel] || "");
     }
     readonly property var player: Mpris.players.values.length > 0 ? Mpris.players.values[0] : null
 

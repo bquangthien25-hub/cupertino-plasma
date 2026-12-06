@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs
 import qs.services
+import "paging.js" as Paging
 
 // Launchpad: lưới toàn bộ ứng dụng trên nền làm mờ, gõ để lọc, cuộn để chuyển trang.
 PanelWindow {
@@ -24,13 +25,18 @@ PanelWindow {
     readonly property int rows: Math.max(1, Math.min(5, Math.floor(viewport.height / 92)))
     readonly property int perPage: cols * rows
     readonly property int pages: Math.max(1, Math.ceil(apps.length / perPage))
-    property int page: 0
+    // Lật trang: touchpad kéo theo ngón tay 1:1, nhấc tay thì lật/trượt về (paging.js)
+    property var swipe: Paging.initial(0)
+    readonly property int page: swipe.page
+    readonly property real dragShown: Paging.shown(swipe, pages)
+    function setPage(p) { swipe = Paging.initial(Math.max(0, Math.min(pages - 1, p))) }
+    Timer { id: swipeIdle; interval: 140; onTriggered: win.swipe = Paging.release(win.swipe, viewport.width, win.pages) }
 
     onVisibleChanged: {
-        if (visible) { search.text = ""; page = 0; search.forceActiveFocus(); Installer.refresh(); }
+        if (visible) { search.text = ""; setPage(0); search.forceActiveFocus(); Installer.refresh(); }
         else { ShellState.launchpadEdit = false; confirm = null; }
     }
-    onAppsChanged: page = Math.min(page, pages - 1)
+    onPagesChanged: if (page > pages - 1) setPage(pages - 1)
 
     // Chế độ sửa (giữ chuột trên icon): icon rung, app gỡ được có ✕ — như macOS
     readonly property bool editing: ShellState.launchpadEdit
@@ -57,8 +63,11 @@ PanelWindow {
         anchors.fill: parent
         onClicked: win.back()
         onWheel: wheel => {
-            if (wheel.angleDelta.y < 0 || wheel.angleDelta.x < 0) win.page = Math.min(win.page + 1, win.pages - 1);
-            else win.page = Math.max(win.page - 1, 0);
+            const r = Paging.wheel(win.swipe, { px: wheel.pixelDelta.x, py: wheel.pixelDelta.y,
+                                                ax: wheel.angleDelta.x, ay: wheel.angleDelta.y, phase: wheel.phase },
+                                   viewport.width, win.pages, Date.now());
+            win.swipe = r.state;
+            if (r.needsIdleTimer) swipeIdle.restart(); else swipeIdle.stop();
         }
     }
 
@@ -82,8 +91,8 @@ PanelWindow {
             Text { textFormat: Text.PlainText; visible: search.text === ""; text: "Search"; color: Theme.textFaint; font: search.font }
             Keys.onEscapePressed: win.back()
             Keys.onReturnPressed: if (win.apps.length > 0) win.launch(win.apps[0])
-            Keys.onRightPressed: win.page = Math.min(win.page + 1, win.pages - 1)
-            Keys.onLeftPressed: win.page = Math.max(win.page - 1, 0)
+            Keys.onRightPressed: win.setPage(win.page + 1)
+            Keys.onLeftPressed: win.setPage(win.page - 1)
         }
     }
 
@@ -98,8 +107,9 @@ PanelWindow {
         clip: true
 
         Row {
-            x: -win.page * viewport.width
-            Behavior on x { NumberAnimation { duration: Theme.animNormal + 100; easing.type: Easing.OutCubic } }
+            x: -win.page * viewport.width + win.dragShown
+            // đang kéo: bám tay tức thì; nhấc tay: trượt mượt tới trang đích
+            Behavior on x { enabled: !win.swipe.dragging; NumberAnimation { duration: Theme.animNormal + 100; easing.type: Easing.OutCubic } }
             Repeater {
                 model: win.pages
                 delegate: Grid {
@@ -198,7 +208,7 @@ PanelWindow {
                 required property int index
                 width: 7; height: 7; radius: 3.5
                 color: index === win.page ? Theme.text : Theme.textFaint
-                MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: win.page = index }
+                MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: win.setPage(index) }
             }
         }
     }

@@ -59,7 +59,7 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
                 bar_precedence_over_border = true,
                 icon_on_hover              = true,  -- ký hiệu ×−+ chỉ hiện khi rê chuột, như macOS
                 inactive_button_color      = LIGHT and "rgba(c7c7ccff)" or "rgba(5a5a5eff)", -- nút xám khi cửa sổ không focus
-                on_double_click            = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+                on_double_click            = [[hyprctl eval 'cupertino_zoom(hl.get_active_window())']],
             },
         },
     })
@@ -99,11 +99,11 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
     })
     hl.plugin.hyprbars.add_button({ -- Vàng: thu nhỏ xuống Dock
         bg_color = "rgb(febc2e)", fg_color = "rgb(5a3d00)", size = 12, icon = "−",
-        action   = [[hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:minimized", follow = false })']],
+        action   = [[hyprctl eval 'cupertino_minimize(hl.get_active_window())']],
     })
     hl.plugin.hyprbars.add_button({ -- Xanh: phóng to
         bg_color = "rgb(28c840)", fg_color = "rgb(003d00)", size = 12, icon = "+",
-        action   = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+        action   = [[hyprctl eval 'cupertino_zoom(hl.get_active_window())']],
     })
 end
 

@@ -127,6 +127,45 @@ PanelWindow {
         return dock.iconSize + (dock.iconMax - dock.iconSize) * f * magnify;
     }
 
+    // ── Ô Dock cho hiệu ứng thu nhỏ / khôi phục cửa sổ (hypr/conf/windowfx.lua) ──
+    // Toạ độ toàn cục (logic) của ô thứ i khi chưa phóng to.
+    function slotRect(i) {
+        const scr = dock.screen;
+        const cx = scr.x + (dock.width - baseWidth) / 2 + baseCenters[i];
+        const top = scr.y + scr.height - Theme.dockMargin - dock.pad - dock.iconSize;
+        return [cx - dock.iconSize / 2, top, dock.iconSize, dock.iconSize];
+    }
+    readonly property bool primary: ShellState.focusedScreen === dock.screen
+    readonly property var slotInfo: {
+        const scr = dock.screen;
+        if (!scr || dock.width <= 0) return null;
+        // cửa sổ thu nhỏ kế tiếp chèn trước Thùng rác: ô của nó = chỗ Thùng rác, lệch nửa ô
+        // sang trái vì cả hàng giãn ra và căn giữa lại
+        const ti = items.findIndex(it => it.kind === "trash");
+        const next = slotRect(ti);
+        next[0] -= (dock.iconSize + dock.spacing) / 2;
+        const mins = {};
+        items.forEach((it, i) => { if (it.kind === "min") mins[it.address] = slotRect(i); });
+        return { next: next, top: scr.y + scr.height - Theme.dockMargin - dock.bgHeight, mins: mins };
+    }
+    onSlotInfoChanged: pushSlot.restart()
+    onPrimaryChanged: pushSlot.restart()
+    Connections {
+        target: Hyprland
+        function onRawEvent(ev) { if (ev.name === "configreloaded") pushSlot.restart() }
+    }
+    Timer {
+        id: pushSlot
+        interval: 200
+        onTriggered: {
+            if (!dock.primary || !dock.slotInfo) return;
+            ShellState.dockMinRects = dock.slotInfo.mins;
+            const n = dock.slotInfo.next.map(v => Math.round(v));
+            if (n.some(v => !isFinite(v)) || !isFinite(dock.slotInfo.top)) return;
+            Quickshell.execDetached(["hyprctl", "eval", `cupertino_dock_slot(${n.join(", ")}, ${Math.round(dock.slotInfo.top)})`]);
+        }
+    }
+
     // ── Tự ẩn thông minh ──
     readonly property var hmon: Hyprland.monitorFor(screen)
     readonly property int wsId: hmon && hmon.activeWorkspace ? hmon.activeWorkspace.id : -1
@@ -297,8 +336,8 @@ PanelWindow {
         implicitWidth: 3 * 96 + 24
         implicitHeight: Math.max(1, Math.ceil(files.length / 3)) * 96 + 56
 
-        HyprlandFocusGrab {
-            active: downloadsPopup.visible
+        DeferredGrab {
+            want: downloadsPopup.visible
             windows: [downloadsPopup, dock]
             onCleared: downloadsPopup.visible = false
         }

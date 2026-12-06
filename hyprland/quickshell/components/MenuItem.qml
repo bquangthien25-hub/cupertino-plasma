@@ -11,6 +11,7 @@ Item {
     property bool header: false         // dòng chỉ để đọc (tiêu đề / thông tin), không highlight
     property bool bold: false
     property bool dim: false            // chữ mờ (thông tin phụ)
+    property bool reserveCheck: false   // chừa chỗ dấu ✓ (danh sách chọn) để chữ thẳng hàng
     signal triggered()
     width: parent ? parent.width : 220
     height: separator ? 11 : 24
@@ -43,7 +44,7 @@ Item {
         Text {
             textFormat: Text.PlainText
             anchors.left: parent.left
-            anchors.leftMargin: root.checked || root.parent && root.parent.hasChecks ? 22 : 10
+            anchors.leftMargin: root.checked || root.reserveCheck || root.parent && root.parent.hasChecks ? 22 : 10
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
             color: root.dim ? Theme.textDim : Theme.text

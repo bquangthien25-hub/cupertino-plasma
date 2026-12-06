@@ -177,6 +177,16 @@ của macOS: mỗi mục gửi phím tắt tương ứng tới cửa sổ đang 
 `hypr/conf/mackeys.lua`). Menu **Cửa sổ** liệt kê các cửa sổ của app; menu **Đi** (khi ở
 màn hình nền/Finder) mở nhanh Tài liệu, Tải về, Ứng dụng, Thùng rác…
 
+Một số app có bộ menu riêng với phím tắt thật của app (`cupertino_keys()`, nhận cả hợp âm như
+Ctrl+K Ctrl+O): **VS Code / VSCodium / Cursor** (Tệp · Sửa · Vùng chọn · Xem · Đi · Chạy ·
+Terminal) và **trình duyệt** Firefox / Chrome / Brave / Edge (Tệp · Sửa · Xem · Lịch sử · Dấu trang).
+
+### Cửa sổ
+
+🟡 / ⌘M thu nhỏ: cửa sổ bay vào ô của nó trên Dock; bấm ô đó để cửa sổ nở ra về đúng chỗ cũ.
+🟢 / nhấp đúp thanh tiêu đề: phóng vừa vùng làm việc (chừa Menu Bar và Dock, không toàn màn hình);
+bấm lần nữa trả về kích thước & vị trí cũ. Toàn màn hình thật: ⌃⌘F. (`hypr/conf/windowfx.lua`)
+
 ### Idle (hypridle)
 
 3 phút giảm sáng → 5 phút khoá → 7 phút tắt màn hình → 15 phút ngủ (chỉ khi
@@ -192,7 +202,8 @@ dùng pin). Video đang phát sẽ chặn idle.
 | Avatar màn hình khoá | thay file `~/.face` |
 | App ghim trên Dock | `pinnedSpec` đầu `quickshell/components/FloatingDock.qml` |
 | Màu / bo góc / font của shell | `quickshell/Theme.qml` |
-| Phím tắt | `hypr/conf/keybinds.lua`, `hypr/conf/mackeys.lua` |
+| Chuột, bàn di chuột, lặp phím, độ phân giải / tần số quét / tỉ lệ màn hình, Night Shift, phím tắt Spotlight/Launchpad/chụp màn hình… | **System Settings** → lưu `~/.config/cupertino-plasma/system.conf`, Hyprland áp dụng ngay (`hypr/conf/user.lua`) |
+| Phím tắt khác | `hypr/conf/keybinds.lua`, `hypr/conf/mackeys.lua` |
 | Window rules | `hypr/conf/rules.lua` |
 | Biến môi trường (chỉ Hyprland) | `environment.d/envvars.conf` |
 
@@ -245,7 +256,7 @@ bên GNOME không ảnh hưởng Hyprland (và ngược lại).
 | GTK3 / GTK4 | `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini` (sinh bản sao, không symlink, vì chế độ Sáng/Tối ghi vào) + `GTK_THEME` trong `hypr/conf/env.lua` |
 | Portal | `xdg-desktop-portal/hyprland-portals.conf` (hyprland: chia sẻ/chụp màn hình; gtk: hộp thoại file, Settings; không dùng backend gnome). `systemd/xdg-desktop-portal-gtk.service.d/` cho portal-gtk đọc keyfile **chỉ khi** phiên là Hyprland |
 | Qt | `qt6ct/`, `qt5ct/` (bảng màu `macOS-Light`/`macOS-Dark`, icon WhiteSur, font Inter, nút hộp thoại kiểu Mac). Dùng khi đã cài `qt6ct qt5ct`; chưa cài thì tự dùng cầu nối `gtk3` |
-| Phiên | `XDG_CURRENT_DESKTOP=Hyprland` (không giả GNOME). Riêng `scripts/settings.sh` đặt `GNOME` cho **một tiến trình** gnome-control-center để hiện đủ mục Wi-Fi/Bluetooth |
+| Phiên | `XDG_CURRENT_DESKTOP=Hyprland` (không giả GNOME). Cài đặt hệ thống là app riêng (Quickshell): Wi-Fi, Bluetooth, Mạng, Âm thanh, Màn hình, Bàn phím, Chuột, Máy in… — không cần gnome-control-center hay KDE |
 
 Đổi Sáng/Tối: System Settings › Giao diện (shell đổi ngay; app GTK 4, Firefox, kitty đổi ngay;
 app GTK 3 / Qt đang mở đổi ở lần mở sau). Đổi font, cursor: sửa biến đầu `scripts/hypr-appearance.sh`,

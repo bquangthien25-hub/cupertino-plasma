@@ -21,9 +21,18 @@ Row {
     readonly property var appWindows: appClass === "" ? []
         : Apps.clients.filter(c => c.class === appClass && c.workspace && c.workspace.id !== -99)
 
+    // Chọn một mục: đóng menu TRƯỚC, đợi Hyprland nhả khoá focus của menu (HyprlandFocusGrab)
+    // rồi mới gửi phím tắt — gửi ngay thì phím bị khoá focus nuốt mất, mục menu "chết".
+    property string pendingAct: ""
+    Timer { id: actDelay; interval: 150; onTriggered: { const a = root.pendingAct; root.pendingAct = ""; root.run(a) } }
     function act(a) {
         openMenu = "";
+        pendingAct = a;
+        actDelay.restart();
+    }
+    function run(a) {
         if (/^m:[a-z_]+$/.test(a)) Quickshell.execDetached(["hyprctl", "eval", `cupertino_menu("${a.slice(2)}")`]);
+        else if (root.keySpec.test(a)) Quickshell.execDetached(["hyprctl", "eval", `cupertino_keys("${a.slice(2)}")`]);
         else if (a === "spotlight") ShellState.toggleSpotlight();
         else if (a === "mission") ShellState.toggleMissionControl();
         else if (a === "launchpad") ShellState.toggleLaunchpad();
@@ -33,6 +42,181 @@ Row {
         else if (a === "finder") Quickshell.execDetached(["nautilus", "--new-window"]);
         else if (a.startsWith("go:")) Quickshell.execDetached(["nautilus", "--new-window", a.slice(3)]);
         else if (a.startsWith("focus:")) Apps.focusAddress(a.slice(6));
+    }
+
+    // "k:CTRL+SHIFT+P" hoặc hợp âm "k:CTRL+K CTRL+O" → gửi đúng tổ hợp phím đó (mackeys.lua: cupertino_keys)
+    readonly property var keySpec: /^k:(?:(?:CTRL|SHIFT|ALT|SUPER)\+)*[A-Za-z0-9_]{1,12}(?: (?:(?:CTRL|SHIFT|ALT|SUPER)\+)*[A-Za-z0-9_]{1,12}){0,2}$/
+    readonly property var keyGlyph: ({ CTRL: "⌃", SHIFT: "⇧", ALT: "⌥", SUPER: "⌘", grave: "`", slash: "/", minus: "-", equal: "=",
+                                       Up: "↑", Down: "↓", Left: "←", Right: "→", Return: "↩", comma: ",", period: "." })
+    function keyLabel(spec) {
+        return spec.split(" ").map(ch => ch.split("+").map(t => keyGlyph[t] || t).join("")).join(" ");
+    }
+    function k(vi, en, spec) { return it(vi, en, keyLabel(spec), "k:" + spec) }
+
+    // Bộ menu riêng theo app (app Wayland không xuất menu toàn cục — xem chú thích đầu tệp)
+    readonly property string profile: /^(code(-oss|-url-handler|-insiders)?|(vs)?codium|cursor|com\.microsoft\.VSCode(Insiders)?|com\.vscodium\.codium)$/i.test(appClass) ? "code"
+        : /firefox|librewolf|zen|waterfox|floorp/i.test(appClass) ? "firefox"
+        : /chrom|brave|microsoft-edge|vivaldi|opera/i.test(appClass) ? "chromium" : ""
+
+    function codeMenus() {
+        return [
+            { key: "file", title: Tr.t("File", "Tệp"), items: [
+                k("Tệp văn bản mới", "New Text File", "CTRL+N"),
+                k("Cửa sổ mới", "New Window", "CTRL+SHIFT+N"),
+                sep(),
+                k("Mở tệp…", "Open File…", "CTRL+O"),
+                k("Mở thư mục…", "Open Folder…", "CTRL+K CTRL+O"),
+                k("Mở gần đây…", "Open Recent…", "CTRL+R"),
+                sep(),
+                k("Lưu", "Save", "CTRL+S"),
+                k("Lưu thành…", "Save As…", "CTRL+SHIFT+S"),
+                sep(),
+                k("Tuỳ chọn: Cài đặt", "Preferences: Settings", "CTRL+comma"),
+                sep(),
+                k("Đóng trình soạn", "Close Editor", "CTRL+W"),
+                k("Đóng thư mục", "Close Folder", "CTRL+K F"),
+                k("Đóng cửa sổ", "Close Window", "CTRL+SHIFT+W")
+            ] },
+            { key: "edit", title: Tr.t("Edit", "Sửa"), items: [
+                k("Hoàn tác", "Undo", "CTRL+Z"),
+                k("Làm lại", "Redo", "CTRL+SHIFT+Z"),
+                sep(),
+                k("Cắt", "Cut", "CTRL+X"),
+                k("Sao chép", "Copy", "CTRL+C"),
+                k("Dán", "Paste", "CTRL+V"),
+                sep(),
+                k("Tìm", "Find", "CTRL+F"),
+                k("Thay thế", "Replace", "CTRL+H"),
+                k("Tìm trong các tệp", "Find in Files", "CTRL+SHIFT+F"),
+                k("Thay thế trong các tệp", "Replace in Files", "CTRL+SHIFT+H"),
+                sep(),
+                k("Bật/tắt chú thích dòng", "Toggle Line Comment", "CTRL+slash"),
+                k("Bật/tắt chú thích khối", "Toggle Block Comment", "CTRL+SHIFT+A")
+            ] },
+            { key: "selection", title: Tr.t("Selection", "Vùng chọn"), items: [
+                k("Chọn tất cả", "Select All", "CTRL+A"),
+                k("Mở rộng vùng chọn", "Expand Selection", "SHIFT+ALT+Right"),
+                k("Thu hẹp vùng chọn", "Shrink Selection", "SHIFT+ALT+Left"),
+                sep(),
+                k("Chép dòng lên", "Copy Line Up", "CTRL+SHIFT+ALT+Up"),
+                k("Chép dòng xuống", "Copy Line Down", "CTRL+SHIFT+ALT+Down"),
+                k("Chuyển dòng lên", "Move Line Up", "ALT+Up"),
+                k("Chuyển dòng xuống", "Move Line Down", "ALT+Down"),
+                sep(),
+                k("Thêm con trỏ phía trên", "Add Cursor Above", "SHIFT+ALT+Up"),
+                k("Thêm con trỏ phía dưới", "Add Cursor Below", "SHIFT+ALT+Down"),
+                k("Thêm lần xuất hiện kế tiếp", "Add Next Occurrence", "CTRL+D"),
+                k("Chọn mọi lần xuất hiện", "Select All Occurrences", "CTRL+SHIFT+L")
+            ] },
+            { key: "view", title: Tr.t("View", "Xem"), items: [
+                k("Bảng lệnh…", "Command Palette…", "CTRL+SHIFT+P"),
+                sep(),
+                k("Explorer", "Explorer", "CTRL+SHIFT+E"),
+                k("Tìm kiếm", "Search", "CTRL+SHIFT+F"),
+                k("Quản lý mã nguồn", "Source Control", "CTRL+SHIFT+G"),
+                k("Chạy và gỡ lỗi", "Run and Debug", "CTRL+SHIFT+D"),
+                k("Tiện ích mở rộng", "Extensions", "CTRL+SHIFT+X"),
+                sep(),
+                k("Sự cố", "Problems", "CTRL+SHIFT+M"),
+                k("Đầu ra", "Output", "CTRL+SHIFT+U"),
+                k("Terminal", "Terminal", "CTRL+grave"),
+                sep(),
+                k("Bật/tắt thanh bên", "Toggle Primary Side Bar", "CTRL+B"),
+                k("Ngắt dòng", "Word Wrap", "ALT+Z"),
+                k("Phóng to", "Zoom In", "CTRL+equal"),
+                k("Thu nhỏ", "Zoom Out", "CTRL+minus"),
+                k("Toàn màn hình", "Full Screen", "F11")
+            ] },
+            { key: "go", title: Tr.t("Go", "Đi"), items: [
+                k("Lùi", "Back", "CTRL+ALT+minus"),
+                k("Tiến", "Forward", "CTRL+SHIFT+minus"),
+                sep(),
+                k("Đi tới tệp…", "Go to File…", "CTRL+P"),
+                k("Đi tới ký hiệu trong workspace…", "Go to Symbol in Workspace…", "CTRL+T"),
+                k("Đi tới ký hiệu trong tệp…", "Go to Symbol in Editor…", "CTRL+SHIFT+O"),
+                k("Đi tới định nghĩa", "Go to Definition", "F12"),
+                k("Đi tới tham chiếu", "Go to References", "SHIFT+F12"),
+                k("Đi tới dòng…", "Go to Line…", "CTRL+G"),
+                sep(),
+                k("Sự cố kế tiếp", "Next Problem", "F8"),
+                k("Sự cố trước", "Previous Problem", "SHIFT+F8")
+            ] },
+            { key: "run", title: Tr.t("Run", "Chạy"), items: [
+                k("Bắt đầu gỡ lỗi", "Start Debugging", "F5"),
+                k("Chạy không gỡ lỗi", "Run Without Debugging", "CTRL+F5"),
+                k("Dừng gỡ lỗi", "Stop Debugging", "SHIFT+F5"),
+                k("Khởi động lại", "Restart Debugging", "CTRL+SHIFT+F5"),
+                sep(),
+                k("Bước qua", "Step Over", "F10"),
+                k("Bước vào", "Step Into", "F11"),
+                k("Bước ra", "Step Out", "SHIFT+F11"),
+                sep(),
+                k("Bật/tắt điểm dừng", "Toggle Breakpoint", "F9")
+            ] },
+            { key: "terminal", title: "Terminal", items: [
+                k("Terminal mới", "New Terminal", "CTRL+SHIFT+grave"),
+                k("Chia đôi terminal", "Split Terminal", "CTRL+SHIFT+5"),
+                sep(),
+                k("Chạy tác vụ build…", "Run Build Task…", "CTRL+SHIFT+B")
+            ] }
+        ];
+    }
+    function browserMenus(ff) {
+        return [
+            { key: "file", title: Tr.t("File", "Tệp"), items: [
+                k("Tab mới", "New Tab", "CTRL+T"),
+                k("Cửa sổ mới", "New Window", "CTRL+N"),
+                ff ? k("Cửa sổ riêng tư mới", "New Private Window", "CTRL+SHIFT+P")
+                   : k("Cửa sổ ẩn danh mới", "New Incognito Window", "CTRL+SHIFT+N"),
+                k("Mở địa chỉ…", "Open Location…", "CTRL+L"),
+                k("Mở tệp…", "Open File…", "CTRL+O"),
+                sep(),
+                k("Đóng tab", "Close Tab", "CTRL+W"),
+                k("Đóng cửa sổ", "Close Window", "CTRL+SHIFT+W"),
+                sep(),
+                k("Lưu trang thành…", "Save Page As…", "CTRL+S"),
+                k("In…", "Print…", "CTRL+P")
+            ] },
+            { key: "edit", title: Tr.t("Edit", "Sửa"), items: [
+                k("Hoàn tác", "Undo", "CTRL+Z"),
+                k("Làm lại", "Redo", "CTRL+SHIFT+Z"),
+                sep(),
+                k("Cắt", "Cut", "CTRL+X"),
+                k("Sao chép", "Copy", "CTRL+C"),
+                k("Dán", "Paste", "CTRL+V"),
+                k("Chọn tất cả", "Select All", "CTRL+A"),
+                sep(),
+                k("Tìm trong trang…", "Find in Page…", "CTRL+F")
+            ] },
+            { key: "view", title: Tr.t("View", "Xem"), items: [
+                k("Tải lại trang", "Reload Page", "CTRL+R"),
+                k("Tải lại bỏ qua bộ nhớ đệm", "Force Reload", "CTRL+SHIFT+R"),
+                sep(),
+                k("Phóng to", "Zoom In", "CTRL+equal"),
+                k("Thu nhỏ", "Zoom Out", "CTRL+minus"),
+                k("Kích thước thực", "Actual Size", "CTRL+0"),
+                sep(),
+                k("Toàn màn hình", "Full Screen", "F11"),
+                k("Công cụ nhà phát triển", "Developer Tools", "CTRL+SHIFT+I"),
+                k("Xem mã nguồn trang", "View Page Source", "CTRL+U")
+            ] },
+            { key: "history", title: Tr.t("History", "Lịch sử"), items: [
+                k("Lùi", "Back", "ALT+Left"),
+                k("Tiến", "Forward", "ALT+Right"),
+                k("Trang chủ", "Home", "ALT+Home"),
+                sep(),
+                k("Mở lại tab vừa đóng", "Reopen Closed Tab", "CTRL+SHIFT+T"),
+                k("Hiện toàn bộ lịch sử", "Show All History", "CTRL+H"),
+                k("Xoá lịch sử gần đây…", "Clear Recent History…", "CTRL+SHIFT+Delete")
+            ] },
+            { key: "bookmarks", title: Tr.t("Bookmarks", "Dấu trang"), items: [
+                k("Đánh dấu trang này", "Bookmark This Page", "CTRL+D"),
+                k("Đánh dấu mọi tab…", "Bookmark All Tabs…", "CTRL+SHIFT+D"),
+                sep(),
+                k("Quản lý dấu trang", "Manage Bookmarks", "CTRL+SHIFT+O"),
+                k("Hiện/ẩn thanh dấu trang", "Toggle Bookmarks Toolbar", "CTRL+SHIFT+B")
+            ] }
+        ];
     }
 
     readonly property string home: Quickshell.env("HOME")
@@ -58,7 +242,9 @@ Row {
             sep(),
             it("Thoát " + app, "Quit " + app, "⌘Q", "m:quit")
         ] });
-        out.push({ key: "file", title: Tr.t("File", "Tệp"), items: isFinder ? [
+        if (profile === "code") for (const m of codeMenus()) out.push(m);
+        else if (profile !== "") for (const m of browserMenus(profile === "firefox")) out.push(m);
+        if (profile === "") out.push({ key: "file", title: Tr.t("File", "Tệp"), items: isFinder ? [
             it("Cửa sổ Finder mới", "New Finder Window", "⌘N", "finder"),
             it("Tab mới", "New Tab", "⌘T", "m:new_tab"),
             sep(),
@@ -73,7 +259,7 @@ Row {
             sep(),
             it("In…", "Print…", "⌘P", "m:print")
         ] });
-        out.push({ key: "edit", title: Tr.t("Edit", "Sửa"), items: [
+        if (profile === "") out.push({ key: "edit", title: Tr.t("Edit", "Sửa"), items: [
             it("Hoàn tác", "Undo", "⌘Z", "m:undo"),
             it("Làm lại", "Redo", "⇧⌘Z", "m:redo"),
             sep(),
@@ -84,7 +270,7 @@ Row {
             sep(),
             it("Tìm…", "Find…", "⌘F", "m:find")
         ] });
-        out.push({ key: "view", title: Tr.t("View", "Xem"), items: [
+        if (profile === "") out.push({ key: "view", title: Tr.t("View", "Xem"), items: [
             it("Phóng to", "Zoom In", "⌘+", "m:zoom_in"),
             it("Thu nhỏ", "Zoom Out", "⌘−", "m:zoom_out"),
             it("Kích thước thực", "Actual Size", "⌘0", "m:actual_size"),
@@ -133,7 +319,7 @@ Row {
             padding: 8
             active: isOpen
             onClicked: root.openMenu = isOpen ? "" : modelData.key
-            HoverHandler { onHoveredChanged: if (hovered && root.openMenu !== "" && !title.isOpen) root.openMenu = title.modelData.key }
+            onHoveredChanged: if (hovered && root.openMenu !== "" && !title.isOpen) root.openMenu = title.modelData.key
             Text {
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
@@ -157,8 +343,8 @@ Row {
                 anchor.margins.top: 3
                 implicitWidth: Math.max(230, col.widest + 90)
                 implicitHeight: col.implicitHeight + 10
-                HyprlandFocusGrab {
-                    active: pop.visible
+                DeferredGrab {
+                    want: pop.visible
                     windows: [pop, root.barWindow]
                     onCleared: if (root.openMenu === title.modelData.key) root.openMenu = ""
                 }

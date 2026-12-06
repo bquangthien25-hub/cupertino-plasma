@@ -7,6 +7,7 @@ Item {
     default property alias content: row.data
     property bool active: false
     property int padding: 7
+    readonly property bool hovered: ma.containsMouse
     signal clicked(var mouse)
     implicitWidth: row.implicitWidth + padding * 2
     implicitHeight: Theme.barHeight

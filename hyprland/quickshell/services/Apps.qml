@@ -41,10 +41,12 @@ Singleton {
     function focusAddress(addr) {
         dispatch(`hl.dsp.focus({ window = "address:${addr}" })`);
     }
+    // Khôi phục cửa sổ đã thu nhỏ: nở ra từ ô của nó trên Dock (hypr/conf/windowfx.lua)
     function restore(c) {
-        const ws = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1;
-        dispatch(`hl.dsp.window.move({ workspace = ${ws}, window = "address:${c.address}" })`);
-        focusAddress(c.address);
+        if (!/^0x[0-9a-fA-F]+$/.test(c.address)) return;
+        const r = ShellState.dockMinRects ? ShellState.dockMinRects[c.address] : null;
+        const args = r ? ", " + r.map(v => Math.round(v)).join(", ") : "";
+        Quickshell.execDetached(["hyprctl", "eval", `cupertino_restore("${c.address}"${args})`]);
     }
     // Bấm icon Dock: chưa focus → focus cửa sổ gần nhất; đang focus → xoay vòng; đã ẩn → khôi phục
     function activate(wins) {
