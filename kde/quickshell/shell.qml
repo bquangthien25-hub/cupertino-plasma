@@ -185,7 +185,14 @@ ShellRoot {
 
     PanelWindow {
         id: win
-        visible: root.open || fadeOut.running
+        // Hiện/ẩn do ta tự quản (không dùng "open || fadeOut.running": lúc đóng biểu thức đó
+        // thoáng bằng false trước khi fadeOut kịp chạy → cửa sổ bị huỷ rồi tạo lại = giật).
+        // Đóng xong vẫn giữ surface (trong suốt, chuột bấm xuyên qua) thêm 2 phút để lần mở
+        // sau hiện ngay, không phải dựng lại cửa sổ + shader blur.
+        property bool mapped: false
+        visible: mapped
+        mask: Region { width: root.open ? win.width : 0; height: root.open ? win.height : 0 }
+        Timer { id: unmapTimer; interval: 120000; onTriggered: if (!root.open) win.mapped = false }
         screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
@@ -207,10 +214,11 @@ ShellRoot {
             target: root
             function onOpenChanged() {
                 if (root.open) {
+                    unmapTimer.stop(); win.mapped = true;
                     search.text = ""; win.page = 0; win.wheelAcc = 0;
                     fadeOut.stop(); fadeIn.restart(); search.forceActiveFocus();
                 } else {
-                    fadeIn.stop(); fadeOut.restart();
+                    fadeIn.stop(); fadeOut.restart(); unmapTimer.restart();
                 }
             }
         }

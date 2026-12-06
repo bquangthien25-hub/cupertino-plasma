@@ -16,7 +16,10 @@ PopupWindow {
     required property Item anchorItem   // nút mở trên Menu Bar
     property bool open: false
 
-    visible: open || fade.running
+    // Hiện/ẩn tự quản: "open || fade.running" thoáng bằng false lúc đóng (trước khi
+    // animation kịp chạy) → popup bị huỷ rồi tạo lại = giật. Ẩn hẳn khi fade xong.
+    property bool shown: false
+    visible: shown
     color: "transparent"
     implicitWidth: 340
     implicitHeight: panel.implicitHeight + 2
@@ -27,7 +30,7 @@ PopupWindow {
     anchor.gravity: Edges.Bottom | Edges.Left
     anchor.margins.top: 5
 
-    onOpenChanged: if (open) SysInfo.refresh()
+    onOpenChanged: if (open) { shown = true; SysInfo.refresh() }
 
     HyprlandFocusGrab {
         active: root.open
@@ -55,7 +58,7 @@ PopupWindow {
         border.color: Theme.border
         opacity: root.open ? 1 : 0
         transform: Translate { y: root.open ? 0 : -8; Behavior on y { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } } }
-        Behavior on opacity { NumberAnimation { id: fade; duration: Theme.animFast } }
+        Behavior on opacity { NumberAnimation { id: fade; duration: Theme.animFast; onRunningChanged: if (!running && !root.open) root.shown = false } }
 
         ColumnLayout {
             id: col
