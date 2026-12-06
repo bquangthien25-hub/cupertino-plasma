@@ -214,3 +214,9 @@ hl.on("window.fullscreen", function(w)
         if cur then cupertino_zoom(cur) end
     end, { timeout = 1, type = "oneshot" })
 end)
+
+-- Như macOS: cửa sổ nào được focus (bấm Dock, mở app mới, Cmd+Tab, Mission Control…) thì nổi lên
+-- trên cùng. Hyprland mặc định chỉ đổi focus, cửa sổ nổi vẫn nằm sau cửa sổ to hơn → tưởng app không mở.
+hl.on("window.active", function(w)
+    if w ~= nil and w.floating then hl.dispatch(hl.dsp.window.bring_to_top()) end
+end)
