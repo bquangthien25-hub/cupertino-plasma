@@ -1,0 +1,32 @@
+-- Biến môi trường CHỈ cho session Hyprland.
+-- Nguồn duy nhất: ~/.local/share/cupertino-plasma/hyprland/environment.d/envvars.conf (KEY=VALUE).
+-- File đó cố ý KHÔNG được symlink vào ~/.config/environment.d/ để không làm
+-- hỏng ibus của GNOME — ở đây ta tự đọc và gọi hl.env() cho từng dòng.
+
+local path = DOTFILES .. "/environment.d/envvars.conf"
+local f = io.open(path, "r")
+if f then
+    for line in f:lines() do
+        local key, value = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
+        if key then hl.env(key, value) end
+    end
+    f:close()
+else
+    hl.notification.create({ text = "Không đọc được " .. path, timeout = 8000, color = "rgb(ff5f57)" })
+end
+
+-- ── Giao diện độc lập với GNOME (chọn theo những gì đang có trên máy) ────────
+local function exists(path) local f = io.open(path, "r"); if f then f:close() return true end return false end
+local HOME = os.getenv("HOME")
+
+-- GTK_THEME: ép theme cho mọi app GTK3/GTK4 của phiên này (không đọc gsettings GNOME)
+local gtk_theme = exists(HOME .. "/.themes/MacTahoe-Dark/index.theme") and "MacTahoe-Dark" or "WhiteSur-Dark"
+hl.env("GTK_THEME", gtk_theme)
+
+-- Qt: qt6ct (cấu hình tĩnh ~/.config/qt6ct/qt6ct.conf) nếu đã cài; nếu chưa, dùng
+-- cầu nối gtk3 (đọc theme GTK của chính phiên này — vẫn không dính GNOME).
+if exists("/usr/lib64/qt6/plugins/platformthemes/libqt6ct.so") then
+    hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+else
+    hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
+end

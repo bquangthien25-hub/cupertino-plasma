@@ -1,0 +1,270 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Bluetooth
+import Quickshell.Services.Pipewire
+import Quickshell.Services.Mpris
+import Quickshell.Services.UPower
+import qs
+import qs.services
+
+// Control Center macOS: lưới thẻ kính mờ thả xuống từ góc phải Menu Bar.
+PopupWindow {
+    id: root
+    required property var bar           // PanelWindow của Menu Bar
+    required property Item anchorItem   // nút mở trên Menu Bar
+    property bool open: false
+
+    visible: open || fade.running
+    color: "transparent"
+    implicitWidth: 340
+    implicitHeight: panel.implicitHeight + 2
+
+    anchor.window: bar
+    anchor.item: anchorItem
+    anchor.edges: Edges.Bottom | Edges.Right
+    anchor.gravity: Edges.Bottom | Edges.Left
+    anchor.margins.top: 5
+
+    onOpenChanged: if (open) SysInfo.refresh()
+
+    HyprlandFocusGrab {
+        active: root.open
+        windows: [root, root.bar]
+        onCleared: root.open = false
+    }
+
+    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var adapter: Bluetooth.defaultAdapter
+    // Mở mục tương ứng trong GNOME Settings (đủ Wi-Fi/Bluetooth… nhờ settings.sh) rồi đóng panel
+    function openSettings(panel) {
+        Quickshell.execDetached([SysInfo.scripts + "/settings.sh", panel]);
+        root.open = false;
+    }
+    readonly property var player: Mpris.players.values.length > 0 ? Mpris.players.values[0] : null
+
+    Rectangle {
+        id: panel
+        width: parent.width
+        implicitHeight: col.implicitHeight + 24
+        radius: Theme.radiusPanel
+        color: Theme.glass
+        border.width: 1
+        border.color: Theme.border
+        opacity: root.open ? 1 : 0
+        transform: Translate { y: root.open ? 0 : -8; Behavior on y { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } } }
+        Behavior on opacity { NumberAnimation { id: fade; duration: Theme.animFast } }
+
+        ColumnLayout {
+            id: col
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 10
+
+            // ── Hàng 1: Kết nối | Nguồn ──
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+
+                CCTile {
+                    Layout.preferredWidth: 152
+                    Layout.preferredHeight: 136
+                    Column {
+                        anchors.fill: parent
+                        spacing: 4
+                        CCToggle {
+                            iconCode: SysInfo.wifiOn ? 0xF05A9 : 0xF05AA
+                            label: "Wi-Fi"
+                            sublabel: !SysInfo.wifiOn ? "Tắt" : (SysInfo.ssid || (SysInfo.ethernet ? "Ethernet" : "Chưa kết nối"))
+                            checked: SysInfo.wifiOn
+                            onToggled: SysInfo.setWifi(!SysInfo.wifiOn)
+                            onLabelClicked: { root.openSettings("wifi") }
+                        }
+                        CCToggle {
+                            iconCode: 0xF00AF
+                            label: "Bluetooth"
+                            readonly property var conn: root.adapter ? root.adapter.devices.values.filter(d => d.connected) : []
+                            sublabel: !root.adapter ? "Không khả dụng" : !root.adapter.enabled ? "Tắt"
+                                : conn.length > 0 ? conn[0].name : "Bật"
+                            checked: root.adapter ? root.adapter.enabled : false
+                            enabledState: root.adapter !== null
+                            onToggled: { if (root.adapter) root.adapter.enabled = !root.adapter.enabled; else Quickshell.execDetached(["blueman-manager"]) }
+                            onLabelClicked: { root.openSettings("bluetooth") }
+                        }
+                        CCToggle {
+                            iconCode: 0xF0582
+                            label: "VPN"
+                            sublabel: SysInfo.vpnIp !== "" ? SysInfo.vpnIf + " · " + SysInfo.vpnIp : "Không kết nối"
+                            checked: SysInfo.vpnIp !== ""
+                            onToggled: { Quickshell.execDetached([SysInfo.scripts + "/vpn-toggle.sh"]); SysInfo.refreshSoon() }
+                            onLabelClicked: { root.openSettings("network") }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 136
+                    spacing: 10
+
+                    // Tuned power profile
+                    CCTile {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 76
+                        pad: 8
+                        Text {
+                            id: pmTitle
+                            text: "Chế độ năng lượng"
+                            color: Theme.text
+                            font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
+                        }
+                        Row {
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            spacing: 4
+                            Repeater {
+                                model: [
+                                    { mode: "low", icon: 0xF06C, label: "Low" },
+                                    { mode: "balanced", icon: 0xF24E, label: "Balanced" },
+                                    { mode: "performance", icon: 0xF0E7, label: "Perf" }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    readonly property bool sel: SysInfo.powerMode === modelData.mode
+                                    width: (parent.width - 8) / 3
+                                    height: 40
+                                    radius: 9
+                                    color: sel ? Theme.accent : (pm.containsMouse ? Theme.tileHover : Qt.rgba(1, 1, 1, 0.06))
+                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 1
+                                        Glyph { anchors.horizontalCenter: parent.horizontalCenter; code: modelData.icon; size: 13 }
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: modelData.label
+                                            color: Theme.text
+                                            font.family: Theme.font; font.pixelSize: 10
+                                        }
+                                    }
+                                    MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: SysInfo.setPowerMode(modelData.mode) }
+                                }
+                            }
+                        }
+                    }
+
+                    // Conservation Mode (laptop Lenovo; máy khác tự mờ đi)
+                    CCTile {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        pad: 8
+                        color: SysInfo.conservation === 1 ? Qt.rgba(0.19, 0.82, 0.35, 0.22) : (cm.containsMouse ? Theme.tileHover : Theme.tile)
+                        opacity: SysInfo.conservation < 0 ? 0.4 : 1
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 8
+                            Glyph { code: 0xF0084; size: 18; color: SysInfo.conservation === 1 ? Theme.green : Theme.text; anchors.verticalCenter: parent.verticalCenter }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text { text: "Giới hạn sạc 80%"; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                Text { text: SysInfo.conservation === 1 ? "Bật" : SysInfo.conservation === 0 ? "Tắt" : "Không hỗ trợ"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                            }
+                        }
+                        MouseArea { id: cm; anchors.fill: parent; anchors.margins: -8; hoverEnabled: true; enabled: SysInfo.conservation >= 0; onClicked: SysInfo.toggleConservation() }
+                    }
+                }
+            }
+
+            // ── Độ sáng ──
+            CCTile {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 62
+                visible: SysInfo.brightness >= 0
+                Text { text: "Màn hình"; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                MacSlider {
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                    iconCode: 0xF00E0
+                    value: SysInfo.brightness / 100
+                    onMoved: v => SysInfo.setBrightness(v * 100)
+                }
+            }
+
+            // ── Âm lượng ──
+            CCTile {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 62
+                Text {
+                    anchors.left: parent.left; anchors.right: parent.right
+                    text: "Âm thanh" + (root.sink && root.sink.description ? "  ·  " + root.sink.description : "")
+                    elide: Text.ElideRight
+                    color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
+                }
+                MacSlider {
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                    readonly property bool muted: root.sink && root.sink.audio ? root.sink.audio.muted : true
+                    iconCode: muted ? 0xF075F : 0xF057E
+                    value: root.sink && root.sink.audio && !muted ? root.sink.audio.volume : 0
+                    onMoved: v => {
+                        if (!root.sink || !root.sink.audio) return;
+                        root.sink.audio.muted = false;
+                        root.sink.audio.volume = v;
+                    }
+                }
+            }
+
+            // ── Đang phát (MPRIS) ──
+            CCTile {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 58
+                visible: root.player !== null
+                Row {
+                    anchors.fill: parent
+                    spacing: 10
+                    Rectangle {
+                        width: 38; height: 38; radius: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Qt.rgba(1, 1, 1, 0.1)
+                        clip: true
+                        Image { anchors.fill: parent; source: root.player ? (root.player.trackArtUrl || "") : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                    }
+                    Column {
+                        width: parent.width - 38 - 10 - controls.width - 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text { width: parent.width; elide: Text.ElideRight; text: root.player ? (root.player.trackTitle || root.player.identity) : ""; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                        Text { width: parent.width; elide: Text.ElideRight; text: root.player ? (root.player.trackArtist || "") : ""; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                    }
+                    Row {
+                        id: controls
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 10
+                        Glyph { code: 0xF04AE; size: 16; MouseArea { anchors.fill: parent; onClicked: root.player.previous() } }
+                        Glyph { code: root.player && root.player.isPlaying ? 0xF03E4 : 0xF040A; size: 18; MouseArea { anchors.fill: parent; onClicked: root.player.togglePlaying() } }
+                        Glyph { code: 0xF04AD; size: 16; MouseArea { anchors.fill: parent; onClicked: root.player.next() } }
+                    }
+                }
+            }
+
+            // ── Chân: GPU + Pin ──
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 16
+                Text {
+                    anchors.left: parent.left
+                    text: "GPU rời: " + (SysInfo.gpu === "off" ? "D3cold (tắt)" : SysInfo.gpu === "idle" ? "D3hot" : "ĐANG BẬT")
+                    color: SysInfo.gpu === "on" ? Theme.red : Theme.textDim
+                    font.family: Theme.font; font.pixelSize: 11
+                }
+                Text {
+                    anchors.right: parent.right
+                    readonly property var bat: UPower.displayDevice
+                    text: bat && bat.isPresent ? ("Pin " + Math.round((bat.percentage > 1 ? bat.percentage : bat.percentage * 100)) + "% · " + Math.abs(bat.changeRate).toFixed(1) + " W") : ""
+                    color: Theme.textDim
+                    font.family: Theme.font; font.pixelSize: 11
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,48 @@
+# Gói DNF cho môi trường macOS-on-Hyprland (Fedora 45)
+# Repo: Fedora chính thức + COPR sdegler/hyprland (cho các gói hypr*, satty)
+
+# --- Lõi Hyprland (COPR sdegler/hyprland) ---
+hyprland
+hyprlock
+hypridle
+hyprpaper
+hyprpolkitagent
+hyprland-plugins
+xdg-desktop-portal-hyprland
+satty
+
+# --- Portal & tiện ích Wayland (Fedora) ---
+xdg-desktop-portal-gtk
+quickshell
+fuzzel
+kitty
+wl-clipboard
+cliphist
+brightnessctl
+playerctl
+grim
+slurp
+polkit-gnome
+network-manager-applet
+blueman
+input-remapper
+qt6-qtwayland
+qt5-qtwayland
+
+# --- Bộ gõ tiếng Việt (fcitx5-bamboo không có trong repo Fedora -> dùng unikey) ---
+fcitx5
+fcitx5-unikey
+fcitx5-configtool
+fcitx5-gtk
+fcitx5-qt
+fcitx5-qt6
+
+# --- Theme & font (WhiteSur, apple_cursor, Nerd Font cài user-level qua scripts/install-themes.sh) ---
+adw-gtk3-theme
+rsms-inter-fonts
+sassc
+jetbrains-mono-fonts-all
+
+# --- Qt theo giao diện macOS, độc lập GNOME (cấu hình: qt6ct/, qt5ct/) ---
+qt6ct
+qt5ct

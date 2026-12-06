@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Launchpad
+Comment=Full-screen app grid (Cupertino Plasma)
+Comment[vi]=Lưới ứng dụng toàn màn hình (Cupertino Plasma)
+Icon=view-app-grid
+Exec=qs -p @HOME@/.local/share/cupertino-plasma/kde/quickshell ipc call launchpad toggle
+OnlyShowIn=KDE;
+Categories=System;

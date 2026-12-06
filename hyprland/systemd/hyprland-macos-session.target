@@ -1,0 +1,11 @@
+# Phiên Hyprland (dotfiles macOS). Session "Hyprland" thường KHÔNG bật
+# graphical-session.target → xdg-desktop-portal (Requisite=graphical-session.target)
+# không chạy: app không nhận theme/dark mode/vị trí nút, hộp thoại mở file của
+# Chrome/VS Code, chia sẻ màn hình… đều hỏng. autostart.lua start target này khi
+# Hyprland khởi động và stop khi thoát (không rò sang phiên GNOME).
+[Unit]
+Description=Hyprland macOS-like session
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target
+StopWhenUnneeded=no

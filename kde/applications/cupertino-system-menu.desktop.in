@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=System Menu
+Comment=About, Settings, Sleep, Restart, Shut Down, Lock, Log Out (Cupertino Plasma)
+Comment[vi]=Giới thiệu, Cài đặt, Ngủ, Khởi động lại, Tắt máy, Khoá, Đăng xuất (Cupertino Plasma)
+Icon=@LOGO@
+Exec=qs -p @HOME@/.local/share/cupertino-plasma/kde/quickshell ipc call systemmenu toggle
+OnlyShowIn=KDE;
+NoDisplay=true

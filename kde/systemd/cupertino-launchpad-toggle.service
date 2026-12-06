@@ -1,0 +1,6 @@
+[Unit]
+Description=Cupertino Plasma: toggle Launchpad (called by the 4-finger pinch gesture)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/qs -p %h/.local/share/cupertino-plasma/kde/quickshell ipc call launchpad toggle

@@ -1,0 +1,25 @@
+-- ============================================================================
+--  hyprland.lua — macOS-like Hyprland (Fedora 45, Hyprland 0.57+, Lua config)
+--  Nguồn: ~/.local/share/cupertino-plasma/hyprland/hypr/  →  symlink: ~/.config/hypr
+--
+--  Hyprland 0.57 đã bỏ hyprlang (hyprland.conf); cấu hình giờ là Lua (hl.*).
+--  Kiểm tra cú pháp:  Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
+--  Trong session:     hyprctl configerrors   /   hyprctl reload
+-- ============================================================================
+
+-- Cho phép require("conf.xxx") bất kể Hyprland được gọi từ đâu (kể cả -c).
+local here = debug.getinfo(1, "S").source:match("^@(.*/)") or "./"
+package.path = here .. "?.lua;" .. package.path
+
+DOTFILES = os.getenv("HOME") .. "/.local/share/cupertino-plasma/hyprland"
+
+require("conf.env")        -- biến môi trường (fcitx5, Wayland, cursor, theme)
+require("conf.monitors")   -- màn hình
+require("conf.look")       -- bo góc, viền, blur Frosted Glass, bóng đổ
+require("conf.animations") -- đường cong Bezier kiểu macOS
+require("conf.input")      -- bàn phím Mac (Alt⇄Super), touchpad, cử chỉ 3 ngón
+require("conf.keybinds")   -- phím tắt Command
+require("conf.mackeys")    -- Cmd+C/V/X/Z… → Ctrl (trừ terminal)
+require("conf.rules")      -- window/layer rules (fcitx5, VirtualBox, lab bảo mật)
+require("conf.plugins")    -- hyprbars: 3 nút Traffic Lights bên trái
+require("conf.autostart")  -- fcitx5, polkit, cliphist, quickshell

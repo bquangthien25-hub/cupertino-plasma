@@ -1,0 +1,26 @@
+# Credits
+
+Cupertino Plasma is glue: configuration, scripts and a few QML components that tie
+together excellent open-source projects. It does **not** bundle their files — the
+installer downloads or installs them from their official sources.
+
+| Project | Used for | Author | License |
+|---|---|---|---|
+| [MacTahoe KDE](https://github.com/vinceliuice/MacTahoe-kde) | Plasma global theme, color scheme, Kvantum theme, window decorations, wallpaper | vinceliuice | GPL-3.0 |
+| [MacTahoe GTK](https://github.com/vinceliuice/MacTahoe-gtk-theme) | GTK / libadwaita theme | vinceliuice | GPL-3.0 |
+| [WhiteSur GTK](https://github.com/vinceliuice/WhiteSur-gtk-theme) | Fallback GTK theme | vinceliuice | GPL-3.0 |
+| [WhiteSur icon theme](https://github.com/vinceliuice/WhiteSur-icon-theme) | Icons | vinceliuice | GPL-3.0 |
+| [apple_cursor](https://github.com/ful1e5/apple_cursor) | Cursor theme | ful1e5 | GPL-3.0 |
+| [Crystal Dock](https://github.com/dangvd/crystal-dock) | Dock with parabolic zoom (KDE) | dangvd | GPL-3.0 |
+| [Quickshell](https://quickshell.org) | Launchpad, System menu, Hyprland shell | outfoxxed & contributors | LGPL-3.0 |
+| [KDE Plasma](https://kde.org/plasma-desktop/) / KWin | Desktop, Magic Lamp, Cover Switch, scripting API | KDE | GPL-2.0+/LGPL |
+| [Hyprland](https://hyprland.org) & [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins) (hyprbars) | Hyprland session | Vaxry & contributors | BSD-3-Clause |
+| [Inter](https://rsms.me/inter/) | UI font | Rasmus Andersson | OFL-1.1 |
+| [JetBrains Mono Nerd Font](https://www.nerdfonts.com) | Monospace font | JetBrains / Nerd Fonts | OFL-1.1 |
+| [IBus Unikey](https://github.com/vn-input/ibus-unikey) / [Fcitx5 Unikey](https://github.com/fcitx/fcitx5-unikey) | Vietnamese input | — | GPL-3.0 / LGPL-2.1 |
+
+## Trademarks
+
+macOS, Apple and Launchpad are trademarks of Apple Inc. Cupertino Plasma is an
+independent community project, not affiliated with or endorsed by Apple Inc.; the
+names are used only to describe the look and behaviour it is inspired by.

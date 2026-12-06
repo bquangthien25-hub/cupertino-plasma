@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# Cupertino Plasma — áp dụng giao diện lấy cảm hứng từ macOS cho KDE Plasma 6.
+# Phải chạy TRONG phiên Plasma. Chạy lại bao nhiêu lần cũng được.
+#   --firstrun : do autostart gọi ở lần đăng nhập Plasma đầu tiên; xong thì tự gỡ autostart.
+# Lưu ý: dựng lại thanh panel trên cùng từ đầu (widget tự thêm vào panel sẽ mất).
+set -uo pipefail
+
+STABLE="$HOME/.local/share/cupertino-plasma"
+QS_DIR="$STABLE/kde/quickshell"
+FIRSTRUN_FILE="$HOME/.config/autostart/cupertino-firstrun.desktop"
+LOG="$HOME/.cache/cupertino-kde-apply.log"
+mkdir -p "$(dirname "$LOG")"
+[[ "${1:-}" == "--firstrun" ]] && exec >>"$LOG" 2>&1
+echo "=== cupertino-kde-apply $(date) ==="
+
+[[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] || { echo "Chỉ chạy được trong phiên KDE Plasma."; exit 1; }
+QDBUS=$(command -v qdbus-qt6 || command -v qdbus6 || command -v qdbus) \
+    || { echo "Thiếu qdbus (Fedora: sudo dnf install qt6-qttools)."; exit 1; }
+KW(){ kwriteconfig6 "$@"; }
+FAILED=0
+fail(){ echo "LỖI: $*"; FAILED=1; }
+
+# Đợi plasmashell và KWin sẵn sàng (khi chạy từ autostart)
+for _ in $(seq 1 60); do
+    $QDBUS org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 \
+        && $QDBUS org.kde.KWin /KWin >/dev/null 2>&1 && break
+    sleep 1
+done
+sleep 3
+
+# 1. Global theme MacTahoe Dark + bố cục mặc định của nó
+plasma-apply-lookandfeel -a com.github.vinceliuice.MacTahoe-Dark --resetLayout \
+    || fail "Không áp dụng được look-and-feel MacTahoe-Dark (theme đã cài chưa?)."
+sleep 3
+
+# 2. Icon, con trỏ, font, style widget
+KW --file kdeglobals --group Icons --key Theme WhiteSur-dark
+[[ -x /usr/libexec/plasma-changeicons ]] && /usr/libexec/plasma-changeicons WhiteSur-dark
+plasma-apply-cursortheme macOS || fail "Không áp dụng được con trỏ macOS."
+KW --file kdeglobals --group General --key font                 "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+KW --file kdeglobals --group General --key menuFont             "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+KW --file kdeglobals --group General --key toolBarFont          "Inter,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+KW --file kdeglobals --group General --key smallestReadableFont "Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+KW --file kdeglobals --group WM      --key activeFont           "Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
+KW --file kdeglobals --group General --key fixed                "JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+if command -v kvantummanager >/dev/null 2>&1; then
+    KW --file kdeglobals --group KDE --key widgetStyle kvantum-dark
+else
+    KW --file kdeglobals --group KDE --key widgetStyle Breeze
+fi
+
+# 3. Nút cửa sổ đỏ/vàng/xanh bên trái
+KW --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
+KW --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
+
+# 4. Hình nền MacTahoe (độ phân giải lớn nhất)
+WP_DIR="$HOME/.local/share/wallpapers/MacTahoe-Dark/contents/images"
+if [[ -d "$WP_DIR" ]]; then
+    plasma-apply-wallpaperimage "$WP_DIR/$(ls "$WP_DIR" | sort -V | tail -1)" || fail "Không đặt được hình nền."
+fi
+
+# 5. Thanh menu trên cùng mỏng, sát mép: logo (System menu) · menu app · … · khay · đồng hồ.
+#    Bỏ dock của Plasma (Crystal Dock thay thế).
+$QDBUS org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+panels().forEach(function(p){
+  if (p.location == "top") {
+    p.height = 30; p.floating = false;
+    p.widgets().forEach(function(w){ w.remove(); });
+    var a = p.addWidget("org.kde.plasma.icon");
+    a.currentConfigGroup = ["General"];
+    a.writeConfig("url", "file://'"$HOME"'/.local/share/applications/cupertino-system-menu.desktop");
+    p.addWidget("org.kde.plasma.appmenu");
+    p.addWidget("org.kde.plasma.panelspacer");
+    p.addWidget("org.kde.plasma.marginsseparator");
+    p.addWidget("org.kde.plasma.systemtray");
+    p.addWidget("org.kde.plasma.marginsseparator");
+    var c = p.addWidget("org.kde.plasma.digitalclock");
+    c.currentConfigGroup = ["Appearance"];
+    c.writeConfig("showDate", true);
+    c.writeConfig("dateFormat", "custom");
+    c.writeConfig("customDateFormat", "ddd d MMM");
+    c.writeConfig("dateDisplayFormat", "BesideTime");
+  } else if (p.location == "bottom") {
+    p.remove();
+  }
+});' || fail "Không chỉnh được panel."
+
+# 6. Alt+Tab / Meta+Tab: Cover Switch; Meta+`: cửa sổ cùng app dạng lưới
+KW --file kwinrc --group TabBox --key LayoutName coverswitch
+KW --file kwinrc --group TabBox --key ApplicationsMode 0
+KW --file kwinrc --group TabBox --key DesktopMode 0
+KW --file kwinrc --group TabBox --key MinimizedMode 0
+KW --file kwinrc --group TabBox --key HighlightWindows false
+KW --file kwinrc --group TabBox --key ShowTabBox true
+KW --file kwinrc --group TabBoxAlternative --key LayoutName thumbnail_grid
+
+# 7. Cử chỉ touchpad; thu nhỏ kiểu "thần đèn" (Magic Lamp); tắt đồng bộ GTK của Plasma
+KW --file kwinrc --group Plugins --key cupertino-gesturesEnabled true
+KW --file kwinrc --group Plugins --key magiclampEnabled true
+KW --file kwinrc --group Plugins --key squashEnabled false
+KW --file kwinrc --group Effect-magiclamp --key AnimationDuration 400
+KW --file kded6rc --group Module-gtkconfig --key autoload false
+$QDBUS org.kde.kded6 /kded org.kde.kded6.unloadModule gtkconfig >/dev/null 2>&1
+$QDBUS org.kde.KWin /KWin reconfigure || fail "KWin reconfigure lỗi."
+$QDBUS org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect squash >/dev/null 2>&1
+$QDBUS org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect magiclamp >/dev/null 2>&1
+
+# 7b. Bộ gõ IBus qua KWin. Ghi trống rồi ghi lại kèm --notify để KWin nhận thay đổi
+#     và khởi động IBus ngay, không cần đăng xuất.
+IBUS_IM=/usr/share/applications/org.freedesktop.IBus.Panel.Wayland.Gtk3.desktop
+if [[ -f "$IBUS_IM" ]]; then
+    KW --notify --file kwinrc --group Wayland --key InputMethod ""
+    sleep 1
+    KW --notify --file kwinrc --group Wayland --key InputMethod "$IBUS_IM"
+else
+    echo "Bỏ qua IBus (chưa cài ibus)."
+fi
+
+# 8. 4 desktop ảo (Spaces)
+VDM="org.kde.KWin.VirtualDesktopManager"
+COUNT=$($QDBUS org.kde.KWin /VirtualDesktopManager org.freedesktop.DBus.Properties.Get $VDM count 2>/dev/null || echo 4)
+while (( COUNT < 4 )); do
+    $QDBUS org.kde.KWin /VirtualDesktopManager $VDM.createDesktop "$COUNT" "Desktop $((COUNT + 1))" || break
+    COUNT=$((COUNT + 1))
+done
+
+# 9. Touchpad: cuộn tự nhiên, chạm để bấm, bấm 2 ngón = chuột phải (mọi touchpad)
+DEV_IF="org.kde.KWin.InputDevice"
+for dev in $($QDBUS org.kde.KWin /org/kde/KWin/InputDevice org.freedesktop.DBus.Properties.Get org.kde.KWin.InputDeviceManager devicesSysNames 2>/dev/null); do
+    P="/org/kde/KWin/InputDevice/$dev"
+    [[ "$($QDBUS org.kde.KWin "$P" org.freedesktop.DBus.Properties.Get $DEV_IF touchpad 2>/dev/null)" == true ]] || continue
+    $QDBUS org.kde.KWin "$P" $DEV_IF.naturalScroll true >/dev/null
+    $QDBUS org.kde.KWin "$P" $DEV_IF.tapToClick true >/dev/null
+    $QDBUS org.kde.KWin "$P" $DEV_IF.clickMethodClickfinger true >/dev/null
+    echo "Touchpad $dev: natural scroll + tap + clickfinger"
+done
+
+# 10. Khởi động Launchpad/System menu (Quickshell) và Crystal Dock nếu chưa chạy
+if command -v qs >/dev/null 2>&1 && [[ -f "$QS_DIR/shell.qml" ]] \
+    && ! qs -p "$QS_DIR" ipc show >/dev/null 2>&1; then
+    setsid -f qs -p "$QS_DIR" >/dev/null 2>&1
+fi
+if command -v crystal-dock >/dev/null 2>&1 && ! pgrep -x crystal-dock >/dev/null; then
+    # Breeze: Kvantum (translucent_windows) sẽ phủ "khung mờ" lên cả cửa sổ của dock
+    QT_STYLE_OVERRIDE=Breeze setsid -f crystal-dock >/dev/null 2>&1
+fi
+
+if (( FAILED == 0 )); then
+    echo "Xong. Đăng xuất/đăng nhập lại một lần để mọi app nhận font & style mới."
+    [[ "${1:-}" == "--firstrun" ]] && rm -f "$FIRSTRUN_FILE"
+else
+    echo "Có bước lỗi (xem ở trên). Sửa rồi chạy lại: cupertino-kde-apply"
+    exit 1
+fi

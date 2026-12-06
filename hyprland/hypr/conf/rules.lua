@@ -1,0 +1,94 @@
+-- Window / layer rules: bộ gõ, VirtualBox, lab bảo mật, password manager.
+
+local function rule(spec) return hl.window_rule(spec) end
+
+-- ── Chung ───────────────────────────────────────────────────────────────────
+-- Kiểu macOS: MỌI cửa sổ mở ra đều nổi tự do (không chia ô), 75% màn hình, ở giữa.
+-- Đặt đầu tiên để các rule riêng bên dưới (size/center…) được ghi đè.
+-- Muốn một cửa sổ xếp lát lại: Cmd+Shift+F.
+rule({ name = "float-all", match = { class = ".*" }, float = true, size = "monitor_w*0.75 monitor_h*0.75", center = true })
+rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+rule({ -- sửa lỗi kéo-thả XWayland
+    name  = "fix-xwayland-drags",
+    match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
+    no_focus = true,
+})
+rule({ name = "dialogs-float", match = { modal = true }, float = true, center = true })
+rule({
+    name  = "common-dialogs",
+    match = { title = "^(Open File|Open Folder|Save As|Save File|File Upload|Choose Files?|Select a File|Properties|Preferences)(.*)$" },
+    float = true, center = true,
+})
+rule({ name = "polkit", match = { class = "^(hyprpolkitagent|org.hyprland.hyprpolkitagent|polkit-gnome-authentication-agent-1)$" },
+    float = true, center = true, stay_focused = true })
+rule({ name = "pip", match = { title = "^(Picture-in-Picture|Picture in picture)$" },
+    float = true, pin = true, keep_aspect_ratio = true })
+
+-- ── Bộ gõ tiếng Việt fcitx5 ────────────────────────────────────────────────
+-- Cửa sổ cấu hình/ứng viên của fcitx5: nổi, không blur, không cướp focus.
+-- (Popup ứng viên trên Wayland là input-method surface → đã tắt blur bằng
+--  decoration.blur.input_methods = false trong look.lua.)
+rule({ name = "fcitx5", match = { class = "^(org.fcitx.*|fcitx.*|Fcitx5.*)$" },
+    float = true, no_blur = true, no_shadow = true, no_initial_focus = true })
+rule({ name = "fcitx5-config", match = { class = "^(org.fcitx.fcitx5-config-qt|fcitx5-config-qt)$" },
+    float = true, center = true, size = "900 650" })
+
+-- ── VirtualBox ──────────────────────────────────────────────────────────────
+-- Manager & máy ảo luôn ở Space 4 (không kéo focus sang).
+rule({ name = "vbox-space4", match = { class = "^([Vv]irtual[Bb]ox.*)$" }, workspace = "4 silent" })
+-- Cửa sổ máy ảo: giữ đúng tỷ lệ khung hình, không bo/viền để không cắt màn hình guest.
+rule({ name = "vbox-vm", match = { class = "^(VirtualBox Machine|VirtualBoxVM)$" },
+    keep_aspect_ratio = true, rounding = 0, border_size = 0 })
+-- Hộp thoại con: Settings, Preferences, Media Manager, wizard…
+rule({ name = "vbox-dialogs",
+    match = { class = "^([Vv]irtual[Bb]ox.*)$", title = "^(.*(Settings|Preferences|Media Manager|Network Manager|Cloud Profile|Export|Import|Clone|Create Virtual|New Virtual|Session Information|Log Viewer|Global Tools).*)$" },
+    float = true, center = true })
+
+-- ── Lab bảo mật → Space 3 ───────────────────────────────────────────────────
+local SEC_CLASSES = table.concat({
+    "burp-StartBurp", "install4j-burp-StartBurp", "BurpSuite.*",
+    "OWASP ZAP", "org-zaproxy-zap-ZAP", "ZAP.*",
+    "ghidra-Ghidra", "Ghidra",
+    "org.rizin.cutter", "[Cc]utter",
+    "org.wireshark.Wireshark", "[Ww]ireshark",
+}, "|")
+rule({ name = "sec-space3", match = { class = "^(" .. SEC_CLASSES .. ")$" }, workspace = "3" })
+
+-- Java Swing (Burp/ZAP/Ghidra): cửa sổ phụ (title rỗng / win<N> / dialog) thả nổi.
+local JAVA = "^(burp-StartBurp|install4j-burp-StartBurp|BurpSuite.*|org-zaproxy-zap-ZAP|OWASP ZAP|ghidra-Ghidra|Ghidra)$"
+rule({ name = "java-popups", match = { class = JAVA, title = "^(win[0-9]+|)$" }, float = true })
+rule({ name = "ghidra-subwindows",
+    match = { class = "^(ghidra-Ghidra|Ghidra)$", title = "negative:^(Ghidra:.*|CodeBrowser.*|Ghidra)$" },
+    float = true, center = true })
+rule({ name = "burp-dialogs",
+    match = { class = "^(burp-StartBurp|install4j-burp-StartBurp|BurpSuite.*)$", title = "negative:^(Burp Suite.*|win[0-9]+|)$" },
+    float = true, center = true })
+
+-- Wireshark: Follow TCP/UDP/TLS/HTTP Stream, Capture Options, Statistics… nổi.
+rule({ name = "wireshark-dialogs",
+    match = { class = "^(org.wireshark.Wireshark|[Ww]ireshark)$",
+              title = "^(.*(Follow (TCP|UDP|TLS|HTTP|HTTP2|QUIC|SIP) Stream|Capture Options|Capture Interfaces|Statistics|Conversations|Endpoints|Expert Information|Preferences|Coloring Rules|Display Filter).*)$" },
+    float = true, center = true, size = "1100 750" })
+
+-- ── Bảo mật chia sẻ màn hình ────────────────────────────────────────────────
+-- Password manager bị che đen khỏi OBS/Zoom/Discord/screencopy.
+rule({ name = "no-screenshare-passwords",
+    match = { class = "^(org.keepassxc.KeePassXC|KeePassXC|keepassxc|Bitwarden|bitwarden|com.bitwarden.desktop)$" },
+    no_screen_share = true })
+
+-- ── Layer rules (Quickshell / fuzzel) ──────────────────────────────────────
+-- Giai đoạn 3: đặt WlrLayershell.namespace của Quickshell bắt đầu bằng "quickshell"
+-- (vd. "quickshell:bar", "quickshell:dock") để nhận blur Frosted Glass.
+hl.layer_rule({ name = "qs-blur", match = { namespace = "^(quickshell.*)$" }, blur = true, blur_popups = true, ignore_alpha = 0.2 })
+hl.layer_rule({ name = "fuzzel-blur", match = { namespace = "^(launcher|fuzzel)$" }, blur = true, ignore_alpha = 0.2, animation = "popin 90%" })
+hl.layer_rule({ name = "notif-blur", match = { namespace = "^(notifications)$" }, blur = true, ignore_alpha = 0.2 })
+hl.layer_rule({ name = "selection-noanim", match = { namespace = "^(selection|hyprpicker)$" }, no_anim = true })
+
+-- ── Nút thu nhỏ (🟡) của app ────────────────────────────────────────────────
+-- App (Chrome, VS Code, Electron, Qt…) gửi yêu cầu minimize; Hyprland mặc định bỏ qua
+-- → bấm nút vàng không có tác dụng. Chuyển thành "ẩn xuống Dock" như ⌘H (Dock liệt
+-- kê cửa sổ trong special:minimized ở cụm bên phải).
+hl.on("window.minimize", function(win, minimize)
+    if win == nil or minimize == false then return end
+    hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:" .. win.address }))
+end)
