@@ -58,6 +58,41 @@ local function slot_rect(d, g)
     return d.x + (d.w - ww) / 2, d.y + (d.h - hh) / 2, ww, hh
 end
 
+-- ── Genie (Quickshell vẽ: quickshell/components/GenieOverlay.qml) ──
+CUPERTINO_GENIE = CUPERTINO_GENIE or false     -- Quickshell báo đã sẵn sàng vẽ Genie
+GENIE_WAIT = GENIE_WAIT or {}                   -- address → "hide" | "show" đang chờ Quickshell
+function cupertino_genie_ready(on) CUPERTINO_GENIE = on and true or false end
+local function emit(ev) hl.dispatch(hl.dsp.event(ev)) end
+local function n(v) return tostring(math.floor(v + 0.5)) end
+-- không animation (lớp Genie đã thay cửa sổ trên màn hình)
+local function hide_now(w)
+    pcall(hl.config, { animations = { enabled = false } })
+    hide(w)
+    pcall(hl.config, { animations = { enabled = true } })
+end
+local function show_now(w, g)
+    local ws = hl.get_active_workspace()
+    pcall(hl.config, { animations = { enabled = false } })
+    hl.dispatch(hl.dsp.window.move({ workspace = ws and ws.id or 1, follow = false, window = sel(w) }))
+    if g and w.floating then place(w, g.x, g.y, g.w, g.h) end
+    pcall(hl.config, { animations = { enabled = true } })
+    hl.dispatch(hl.dsp.focus({ window = sel(w) }))
+end
+function cupertino_genie_hide(addr)
+    if GENIE_WAIT[addr] ~= "hide" then return end
+    GENIE_WAIT[addr] = nil
+    local w = hl.get_window("address:" .. addr)
+    if w then hide_now(w) end
+end
+function cupertino_genie_show(addr)
+    if GENIE_WAIT[addr] ~= "show" then return end
+    GENIE_WAIT[addr] = nil
+    local w = hl.get_window("address:" .. addr)
+    if w == nil then return end
+    show_now(w, CUPERTINO_GEOM[addr])
+    CUPERTINO_GEOM[addr] = nil
+end
+
 -- Quickshell (Dock) gọi khi bố cục Dock đổi: ô nơi cửa sổ thu nhỏ kế tiếp sẽ nằm (toạ độ toàn cục)
 function cupertino_dock_slot(x, y, w, h, top)
     -- giá trị hỏng (NaN, thiếu) → giữ ô cũ, không xoá
@@ -75,6 +110,22 @@ function cupertino_minimize(w)
     local g = geom(w)
     CUPERTINO_GEOM[w.address] = g
     local x, y, ww, hh = slot_rect(d, g)
+    if CUPERTINO_GENIE then
+        local bar = has_titlebar(w) and TITLEBAR or 0
+        local addr = w.address
+        GENIE_WAIT[addr] = "hide"
+        emit("cupertino:genie:min:" .. addr .. ":" .. n(g.x) .. ":" .. n(g.y - bar) .. ":" .. n(g.w) .. ":" .. n(g.h + bar)
+             .. ":" .. n(x) .. ":" .. n(y) .. ":" .. n(ww) .. ":" .. n(hh))
+        -- dự phòng: Quickshell không trả lời → tự giấu
+        hl.timer(function()
+            if GENIE_WAIT[addr] == "hide" then
+                GENIE_WAIT[addr] = nil
+                local cur = hl.get_window("address:" .. addr)
+                if cur then hide(cur) end
+            end
+        end, { timeout = 700, type = "oneshot" })
+        return
+    end
     place(w, x, y, ww, hh)
     local addr = w.address
     hl.timer(function()
@@ -94,6 +145,17 @@ function cupertino_restore(addr, sx, sy, sw, sh)
     local g = CUPERTINO_GEOM[addr] or geom(w)
     CUPERTINO_GEOM[addr] = nil
     local fly = w.floating and type(sw) == "number" and sw > 0
+    if fly and CUPERTINO_GENIE then
+        local x, y, ww, hh = slot_rect({ x = sx, y = sy, w = sw, h = sh or sw }, g)
+        CUPERTINO_GEOM[addr] = g
+        GENIE_WAIT[addr] = "show"
+        emit("cupertino:genie:restore:" .. addr .. ":" .. n(g.x) .. ":" .. n(g.y) .. ":" .. n(g.w) .. ":" .. n(g.h)
+             .. ":" .. n(x) .. ":" .. n(y) .. ":" .. n(ww) .. ":" .. n(hh))
+        hl.timer(function()
+            if GENIE_WAIT[addr] == "show" then cupertino_genie_show(addr) end
+        end, { timeout = 1200, type = "oneshot" })
+        return
+    end
     -- chuyển về Space hiện tại trước (Hyprland đặt lại vị trí khi đổi workspace), rồi mới
     -- đặt cửa sổ vào ô Dock (không animation) và cho nở ra chỗ cũ — cùng một nhịp, chưa kịp vẽ
     hl.dispatch(hl.dsp.window.move({ workspace = ws and ws.id or 1, follow = false, window = sel(w) }))
@@ -138,3 +200,17 @@ function cupertino_zoom(w)
     CUPERTINO_ZOOM[w.address] = geom(w)
     place(w, left, top, right - left, bottom - top)
 end
+
+-- App tự vẽ nút (GTK, Firefox, Chrome…) xin maximize → Hyprland phủ cả Dock. Đổi thành Zoom:
+-- bỏ maximized (Hyprland trả lại cỡ cũ) rồi Zoom; lần sau app xin maximize lại = Zoom về cỡ cũ.
+hl.on("window.fullscreen", function(w)
+    if w == nil or not w.floating or (w.fullscreen or 0) ~= 1 then return end
+    local addr = w.address
+    hl.timer(function()
+        local cur = hl.get_window("address:" .. addr)
+        if cur == nil or (cur.fullscreen or 0) ~= 1 then return end
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = sel(cur) }))
+        cur = hl.get_window("address:" .. addr)
+        if cur then cupertino_zoom(cur) end
+    end, { timeout = 1, type = "oneshot" })
+end)

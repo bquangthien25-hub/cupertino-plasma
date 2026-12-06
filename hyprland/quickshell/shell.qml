@@ -34,6 +34,7 @@ ShellRoot {
     NotificationCenter {}
     OSD { id: osd }
     AppSwitcher {}
+    GenieOverlay {}   // hiệu ứng Genie khi thu nhỏ / khôi phục cửa sổ (hypr/conf/windowfx.lua)
     InstallDialog {}
     // System Settings: chỉ tạo cửa sổ khi mở (đóng = huỷ, không tốn bộ nhớ)
     LazyLoader {

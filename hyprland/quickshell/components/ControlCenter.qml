@@ -125,6 +125,17 @@ PopupWindow {
                             text: Tr.t("Power Mode", "Chế độ năng lượng")
                             color: Theme.text
                             font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
+                            width: parent.width; elide: Text.ElideRight
+                        }
+                        Text {
+                            textFormat: Text.PlainText
+                            anchors.top: pmTitle.bottom
+                            width: parent.width; elide: Text.ElideRight
+                            text: SysInfo.powerMode === "low" ? Tr.t("Low Power", "Tiết kiệm pin")
+                                : SysInfo.powerMode === "performance" ? Tr.t("High Power", "Hiệu năng cao")
+                                : Tr.t("Automatic", "Tự động")
+                            color: Theme.textDim
+                            font.family: Theme.font; font.pixelSize: 11
                         }
                         Row {
                             anchors.bottom: parent.bottom
@@ -141,22 +152,12 @@ PopupWindow {
                                     required property var modelData
                                     readonly property bool sel: SysInfo.powerMode === modelData.mode
                                     width: (parent.width - 8) / 3
-                                    height: 40
-                                    radius: 9
+                                    height: SysInfo.conservation >= 0 ? 24 : 40
+                                    radius: height / 2
                                     color: sel ? Theme.accent : (pm.containsMouse ? Theme.tileHover : Theme.fg(0.06))
                                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                                    Column {
-                                        anchors.centerIn: parent
-                                        spacing: 1
-                                        Glyph { anchors.horizontalCenter: parent.horizontalCenter; code: modelData.icon; size: 13 }
-                                        Text {
-                                            textFormat: Text.PlainText
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            text: modelData.label
-                                            color: Theme.text
-                                            font.family: Theme.font; font.pixelSize: 10
-                                        }
-                                    }
+                                    // chỉ biểu tượng (tên chế độ hiện ở dòng phụ phía trên) — không tràn khung
+                                    Glyph { anchors.centerIn: parent; code: modelData.icon; size: 13; color: sel ? "white" : Theme.text }
                                     MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: SysInfo.setPowerMode(modelData.mode) }
                                 }
                             }

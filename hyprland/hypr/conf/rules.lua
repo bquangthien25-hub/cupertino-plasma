@@ -7,7 +7,7 @@ local function rule(spec) return hl.window_rule(spec) end
 -- Đặt đầu tiên để các rule riêng bên dưới (size/center…) được ghi đè.
 -- Muốn một cửa sổ xếp lát lại: Cmd+Shift+F.
 rule({ name = "float-all", match = { class = ".*" }, float = true, size = "monitor_w*0.75 monitor_h*0.75", center = true })
-rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+-- Yêu cầu maximize của app (nút 🟢 / nhấp đúp thanh tiêu đề tự vẽ) → Zoom kiểu macOS: conf/windowfx.lua
 rule({ -- sửa lỗi kéo-thả XWayland
     name  = "fix-xwayland-drags",
     match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
