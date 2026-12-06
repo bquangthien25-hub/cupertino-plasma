@@ -20,7 +20,12 @@ ICON="system-software-install"
 [[ $EUID -eq 0 ]] && { echo "Đừng chạy bằng root/sudo." >&2; exit 1; }
 
 # ── Ngôn ngữ: tiếng Việt nếu hệ thống dùng tiếng Việt, còn lại tiếng Anh ────
-LNG="${CUPERTINO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}"
+# Thứ tự: CUPERTINO_LANG → ngôn ngữ đã chọn trong Cài đặt của Cupertino (shell.json) → hệ thống.
+# Trong trình cài còn có dòng "Tiếng Việt / English" để đổi ngay.
+_pref=$(sed -n 's/.*"lang"[[:space:]]*:[[:space:]]*"\([a-zA-Z_]*\)".*/\1/p' \
+  "${XDG_CONFIG_HOME:-$HOME/.config}/cupertino-plasma/shell.json" 2>/dev/null | head -1)
+[[ $_pref == auto ]] && _pref=""
+LNG="${CUPERTINO_LANG:-${_pref:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}}"
 NL=$'\n'
 t() { if [[ "$LNG" == vi* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 
@@ -59,7 +64,7 @@ ui_menu() {
   local text="$1"; shift
   if [[ $UI == zenity ]]; then
     "${Z[@]}" --list --text="$text" --hide-header --hide-column=1 --print-column=1 \
-      --column=k --column=v --width=520 --height=340 \
+      --column=k --column=v --width=600 --height=360 \
       --ok-label="$(t "Tiếp tục" "Continue")" --cancel-label="$(t Huỷ Cancel)" "$@"
   else
     "${K[@]}" --menu "$text" "$@"
@@ -176,10 +181,14 @@ other() { [[ $1 == kde ]] && echo hyprland || echo kde; }
 cur=$("$INSTALL" status --short 2>/dev/null || echo none)
 ver=$(git -C "$ROOT" describe --tags --always 2>/dev/null || true)
 
+lang_row() { echo lang; t "🌐  English" "🌐  Tiếng Việt"; }
+toggle_lang() { if [[ "$LNG" == vi* ]]; then LNG=en; else LNG=vi; fi; }
 pick_edition() {
+  local rows=(); mapfile -t rows < <(lang_row)
   ui_menu "$(t "Chọn MỘT bản để cài (mỗi máy chỉ một bản):" "Choose ONE edition (one per computer):")" \
-    kde      "$(t "KDE Plasma — ổn định, dùng hằng ngày; giữ app và cài đặt KDE" "KDE Plasma — stable, everyday use; keeps KDE apps and settings")" \
-    hyprland "$(t "Hyprland — beta; giống macOS nhất (Menu Bar, Control Center, cử chỉ 1:1)" "Hyprland — beta; closest to macOS (menu bar, Control Center, 1:1 gestures)")"
+    kde      "$(t "KDE Plasma — ổn định, giữ app và cài đặt của KDE" "KDE Plasma — stable, keeps KDE apps and settings")" \
+    hyprland "$(t "Hyprland — beta, giống macOS nhất" "Hyprland — beta, closest to macOS")" \
+    "${rows[@]}"
 }
 
 install_flow() {   # install_flow edition [--switch]
@@ -239,9 +248,12 @@ uninstall_flow() {
 }
 
 if [[ $cur == none ]]; then
-  ed=$(pick_edition) || exit 0
-  [[ -n $ed ]] && install_flow "$ed"
-  exit 0
+  while :; do
+    ed=$(pick_edition) || exit 0
+    [[ $ed == lang ]] && { toggle_lang; continue; }
+    [[ -n $ed ]] && install_flow "$ed"
+    exit 0
+  done
 fi
 
 while :; do
@@ -252,8 +264,10 @@ while :; do
     "${upd[@]}" \
     reinstall "$(t "Cài lại / cài thêm gói, theme, app" "Reinstall / add packages, themes, apps")" \
     switch    "$(t "Đổi sang bản" "Switch to") $(name "$oth")" \
-    uninstall "$(t "Gỡ" "Remove") $(name "$cur")") || exit 0
+    uninstall "$(t "Gỡ" "Remove") $(name "$cur")" \
+    lang      "$(t "🌐  English" "🌐  Tiếng Việt")") || exit 0
   case "$act" in
+    lang) toggle_lang; continue ;;
     update)
       run_job "$(t "Đang cập nhật…" "Updating…")" update
       done_dialog $? "$(t "Đã cập nhật. Đăng xuất rồi đăng nhập lại để dùng bản mới." "Updated. Log out and back in to use it.")" \
