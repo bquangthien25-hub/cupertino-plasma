@@ -74,6 +74,7 @@ hl.config({
 
     cursor = {
         hide_on_key_press = false,
+        no_warps          = true,   -- như macOS: mở / focus cửa sổ không kéo con trỏ đi chỗ khác
     },
 })
 
