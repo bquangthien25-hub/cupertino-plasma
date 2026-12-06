@@ -68,15 +68,20 @@ See [hyprland/README.md](hyprland/README.md) for the shortcut table.
 1. On GitHub click **Code → Download ZIP**, then extract it (double-click the zip).
 2. Open the extracted folder and start the setup:
    - **KDE (Dolphin):** double-click **Cupertino Plasma Setup** → *Continue* when asked to trust it.
-   - **GNOME Files / others:** right-click `setup.sh` → **Run as a Program**. (No such item? Right-click
-     an empty spot → **Open in Terminal**, type `./setup.sh`, press Enter — the rest is windows.)
+   - **GNOME (Files):** right-click `setup.sh` → **Run as a Program**. A console flashes up, the setup
+     opens in its own window, and you can close the console. (Not in the menu? Press **Ctrl+.** in the
+     folder to open a console there, type `./setup.sh`, press Enter.)
+
+   Keep the folder after installing — your desktop uses it directly. Best put it in your home folder
+   (e.g. `~/cupertino-plasma`), not Downloads; the setup warns you if it is in Downloads.
 3. Pick the edition, tick what to install (keep everything ticked the first time), click **Install**
    and type your password when asked. A progress window shows each step; a log is kept in
    `~/.local/state/cupertino-plasma/`.
 
 Later, open **Cupertino Plasma** from Launchpad / the app menu (Hyprland: also *System Settings →
 About → Update, Switch Edition or Remove…*) to **update**, **reinstall**, **switch edition** or
-**remove** it — all with windows.
+**remove** it — all with windows. (*Update* appears when you installed with `git clone`; with the ZIP,
+download the new ZIP, extract it over the same folder, then choose *Reinstall*.)
 
 #### Way B — command line (developers, IT, sysadmins)
 
@@ -262,15 +267,19 @@ Bản **KDE Plasma** là bản ổn định, nên dùng nếu bạn mới bắt 
 1. Trên GitHub bấm **Code → Download ZIP**, rồi giải nén (nhấp đúp file zip).
 2. Mở thư mục vừa giải nén và chạy trình cài đặt:
    - **KDE (Dolphin):** nhấp đúp **Cài đặt Cupertino Plasma** → bấm *Tiếp tục* khi được hỏi có tin cậy không.
-   - **GNOME Files / khác:** chuột phải `setup.sh` → **Chạy như một chương trình** (Run as a Program).
-     (Không thấy mục đó? Chuột phải chỗ trống → **Mở trong Terminal**, gõ `./setup.sh`, Enter — phần
-     còn lại đều là cửa sổ.)
+   - **GNOME (Tệp/Files):** chuột phải `setup.sh` → **Chạy như một chương trình** (Run as a Program).
+     Một cửa sổ dòng lệnh hiện thoáng qua, trình cài mở ra cửa sổ riêng, bạn đóng cửa sổ dòng lệnh được
+     luôn. (Không thấy mục đó? Trong thư mục bấm **Ctrl+.** để mở dòng lệnh tại đó, gõ `./setup.sh`, Enter.)
+
+   Cài xong thì **giữ thư mục này** — máy dùng thẳng nó. Nên để ở thư mục nhà (vd. `~/cupertino-plasma`),
+   đừng để trong Tải về; trình cài sẽ nhắc nếu thư mục đang ở Tải về.
 3. Chọn bản, đánh dấu những thứ cần cài (lần đầu: để nguyên tất cả), bấm **Cài đặt** và nhập mật khẩu
    khi được hỏi. Cửa sổ tiến trình hiện từng bước; nhật ký lưu ở `~/.local/state/cupertino-plasma/`.
 
 Về sau, mở **Cupertino Plasma** trong Launchpad / menu ứng dụng (bản Hyprland: còn có ở *Cài đặt hệ
 thống → Giới thiệu → Cập nhật, đổi bản hoặc gỡ…*) để **cập nhật**, **cài lại**, **đổi bản** hoặc **gỡ** —
-tất cả bằng cửa sổ.
+tất cả bằng cửa sổ. (Mục *Cập nhật* có khi bạn tải bằng `git clone`; tải bằng ZIP thì tải ZIP mới,
+giải nén đè lên đúng thư mục cũ, rồi chọn *Cài lại*.)
 
 #### Cách B — bằng dòng lệnh (dev, IT, quản trị hệ thống)
 

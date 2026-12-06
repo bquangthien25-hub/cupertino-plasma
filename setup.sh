@@ -43,6 +43,14 @@ if [[ $UI == none ]]; then
   echo "Không tìm thấy zenity, kdialog hay Terminal. Chạy: $INSTALL" >&2; exit 1
 fi
 
+# Mở từ Terminal (vd. GNOME: chuột phải → Mở trong Hộp lệnh → ./setup.sh): tách khỏi Terminal
+# để người dùng đóng Terminal cũng không ngắt việc cài giữa chừng.
+if [[ -t 0 && -z "${CUPERTINO_SETUP_DETACHED:-}" ]]; then
+  CUPERTINO_SETUP_DETACHED=1 setsid -f "$0" "$@" </dev/null >/dev/null 2>&1
+  echo "$(t "Trình cài đặt đã mở trong cửa sổ riêng — bạn có thể đóng Terminal này." "Setup opened in its own window — you can close this terminal.")"
+  exit 0
+fi
+
 Z=(zenity --title="$APP")
 K=(kdialog --title "$APP" --icon "$ICON")
 
@@ -196,6 +204,13 @@ install_flow() {   # install_flow edition [--switch]
     esac
   done <<<"$opts"
   [[ -n $sw ]] && args+=(--switch)
+  # Cài xong, hệ thống dùng thẳng thư mục này (qua ~/.local/share/cupertino-plasma) — nhắc đừng
+  # để nó ở thư mục Tải về rồi lỡ xoá.
+  local dl; dl=$(xdg-user-dir DOWNLOAD 2>/dev/null); [[ -z $dl || $dl == "$HOME" ]] && dl="$HOME/Downloads"
+  if [[ "$ROOT/" == "$dl/"* || "$ROOT" == /tmp/* ]]; then
+    ui_yesno "$(t "Thư mục cài đặt đang ở" "The setup folder is in") ${ROOT/#$HOME/\~}.${NL}${NL}$(t "Sau khi cài, máy sẽ dùng thẳng thư mục này — đừng xoá nó. Nên chuyển nó ra thư mục nhà (vd. ~/cupertino-plasma) trước rồi mở lại trình cài đặt." "After installing, your desktop uses this folder directly — don't delete it. Better: move it to your home folder (e.g. ~/cupertino-plasma) first and reopen setup.")" \
+      "$(t "Vẫn cài ở đây" "Install from here anyway")" || return 1
+  fi
 
   local msg
   msg="$(t "Sẽ cài bản" "This will install") $(name "$ed")."
@@ -207,7 +222,7 @@ install_flow() {   # install_flow edition [--switch]
   export CUPERTINO_KEEP_LIBREOFFICE=$keeplo
   run_job "$(t "Đang cài" "Installing") $(name "$ed")…" "$ed" "${args[@]}" -y
   done_dialog $? \
-    "$(t "Đã cài xong bản" "Installed") $(name "$ed").${NL}${NL}$(t "Đăng xuất rồi chọn phiên" "Log out and pick the") $([[ $ed == hyprland ]] && echo "“Hyprland (macOS)”" || echo "“Plasma”") $(t "ở màn hình đăng nhập." "session on the login screen.")" \
+    "$(t "Đã cài xong bản" "Installed") $(name "$ed").${NL}${NL}$(t "Đăng xuất rồi chọn phiên" "Log out and pick the") $([[ $ed == hyprland ]] && echo "“Hyprland”" || echo "“Plasma”") $(t "ở màn hình đăng nhập" "session on the login screen")$([[ $ed == hyprland ]] && t " (không chọn “Hyprland (uwsm-managed)”)." " (not “Hyprland (uwsm-managed)”)." || echo .)" \
     "$(t "Cài đặt gặp lỗi." "Installation failed.")"
 }
 
@@ -231,8 +246,10 @@ fi
 
 while :; do
   oth=$(other "$cur")
+  # "Cập nhật" cần bản tải bằng git; bản tải ZIP: tải ZIP mới rồi chọn "Cài lại"
+  upd=(); [[ -d "$ROOT/.git" ]] && upd=(update "$(t "Cập nhật lên bản mới nhất" "Update to the latest version")")
   act=$(ui_menu "$(t "Đang cài" "Installed"): <b>$(name "$cur")</b>   ${ver:+($ver)}${NL}$(t "Bạn muốn làm gì?" "What would you like to do?")" \
-    update    "$(t "Cập nhật lên bản mới nhất" "Update to the latest version")" \
+    "${upd[@]}" \
     reinstall "$(t "Cài lại / cài thêm gói, theme, app" "Reinstall / add packages, themes, apps")" \
     switch    "$(t "Đổi sang bản" "Switch to") $(name "$oth")" \
     uninstall "$(t "Gỡ" "Remove") $(name "$cur")") || exit 0

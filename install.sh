@@ -179,7 +179,7 @@ Comment=Update, switch edition or remove Cupertino Plasma
 Comment[vi]=Cập nhật, đổi bản hoặc gỡ Cupertino Plasma
 Exec=$HOME/.local/share/cupertino-plasma/setup.sh
 Icon=system-software-install
-Categories=Settings;System;
+Categories=Settings;
 Keywords=cupertino;macos;theme;uninstall;update;
 Terminal=false
 EOF
