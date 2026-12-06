@@ -6,11 +6,14 @@
 
 > [Tiếng Việt ở bên dưới](#tiếng-việt) · Not affiliated with Apple Inc. — see [CREDITS.md](CREDITS.md).
 
+> **Status:** the **KDE Plasma** flavour is the stable one. The **Hyprland** flavour is
+> **beta** — see [Hyprland beta status](#hyprland-beta-status) before installing it.
+
 Cupertino Plasma is a set of configs, scripts and small QML components that turn a
 stock Fedora install into a desktop that looks and behaves like macOS. It ships two
 independent flavours that you can install side by side and pick at the login screen:
 
-| | **KDE Plasma** (`kde/`) | **Hyprland** (`hyprland/`) |
+| | **KDE Plasma** (`kde/`) — stable | **Hyprland** (`hyprland/`) — beta |
 |---|---|---|
 | Best for | Everyday use, stability, all KDE apps & settings | Tinkerers, 1:1 gestures, a fully custom shell |
 | Menu bar | Plasma panel + global menu + System menu | Quickshell menu bar + Control Center |
@@ -32,7 +35,7 @@ independent flavours that you can install side by side and pick at the login scr
 - Vietnamese input: **IBus Unikey** (Super+Space to switch)
 - Optional **Plasma Login Manager** (done safely — the old login manager is never disabled first)
 
-**Hyprland flavour** — menu bar, Control Center (Wi-Fi, Bluetooth, VPN, power profiles,
+**Hyprland flavour (beta)** — menu bar, Control Center (Wi-Fi, Bluetooth, VPN, power profiles,
 brightness, volume), dock, Spotlight (`⌘ Space`: apps, maths, `>` shell commands), Launchpad,
 Mission Control, notification banners, macOS lock screen (hyprlock), `⌘` key layer
 (`⌘C/⌘V` in apps, still `Ctrl+C` = SIGINT in terminals), 1:1 three/four-finger gestures,
@@ -106,6 +109,23 @@ Hyprland: see [hyprland/packages.txt](hyprland/packages.txt).
 - The 3-finger gestures in KDE trigger on release; they don't follow your fingers 1:1 (the built-in 4-finger ones do).
 - Crystal Dock is started with `QT_STYLE_OVERRIDE=Breeze`, otherwise Kvantum paints a frosted box over the whole dock window.
 
+## Hyprland beta status
+
+Used daily on one machine (Fedora 45, Hyprland 0.57.2), but not yet tested on a clean install.
+
+- **Works in a real session:** menu bar, Spotlight, `⌘` key layer, screenshots, portals
+  (file dialogs, theming), Settings, dock auto-hide, hyprbars traffic lights, lock screen.
+- **Not verified yet:** dock icon magnification on hover, notification banners, polkit
+  prompts for power profiles / charge limit, and the repo's path-independent layout
+  (`~/.local/share/cupertino-plasma`) in a real login.
+- **Known limitations:** the yellow (minimize) button does nothing in GTK apps
+  (Hyprland 0.57 doesn't advertise minimize — use `⌘H` or the dock); no per-app global
+  menu; hyprbars must be rebuilt after every Hyprland upgrade
+  (`hyprland/scripts/build-hyprbars.sh`); packages come from COPR `sdegler/hyprland`.
+
+Reports from Hyprland users are very welcome — please open an issue with your Fedora and
+Hyprland versions and `hyprctl configerrors` output.
+
 ## Contributing
 
 Issues and pull requests are welcome — especially screenshots, support for other
@@ -127,8 +147,13 @@ hai phiên bản độc lập, cài song song và chọn ở màn hình đăng n
 - **KDE Plasma** (`kde/`): theme MacTahoe, dock Crystal Dock phóng to icon, Launchpad
   nền mờ, System menu ở logo góc trên trái, cử chỉ touchpad 3–4 ngón, Alt+Tab kiểu
   Cover Switch, thu nhỏ cửa sổ kiểu "thần đèn", gõ tiếng Việt bằng IBus Unikey (Super+Space).
-- **Hyprland** (`hyprland/`): shell Quickshell tự viết (menu bar, Control Center, dock,
-  Spotlight, Launchpad, Mission Control), phím ⌘, cử chỉ bám tay 1:1, Fcitx5 Unikey.
+- **Hyprland** (`hyprland/`) — **bản thử nghiệm (beta)**: shell Quickshell tự viết (menu bar,
+  Control Center, dock, Spotlight, Launchpad, Mission Control), phím ⌘, cử chỉ bám tay 1:1,
+  Fcitx5 Unikey. Mới dùng hằng ngày trên một máy, chưa thử trên máy cài mới; một số phần
+  chưa kiểm chứng (phóng to icon dock, thông báo, hộp thoại quyền). Nút vàng thu nhỏ không
+  có tác dụng với app GTK (dùng ⌘H hoặc Dock). Xem mục *Hyprland beta status* ở trên.
+
+Bản **KDE Plasma** là bản ổn định, nên dùng nếu bạn mới bắt đầu.
 
 ### Cài đặt
 

@@ -1,4 +1,7 @@
-# Cupertino Plasma — phiên Hyprland (Fedora)
+# Cupertino Plasma — phiên Hyprland (Fedora) · beta
+
+> **Bản thử nghiệm.** Xem danh sách đã/chưa kiểm chứng và giới hạn đã biết trong
+> [README chính](../README.md#hyprland-beta-status).
 
 Desktop Wayland mang trải nghiệm macOS Sonoma/Sequoia: Menu Bar, Dock nổi,
 Control Center, Spotlight, Mission Control, phím `Command`, vuốt 3 ngón 1:1.
