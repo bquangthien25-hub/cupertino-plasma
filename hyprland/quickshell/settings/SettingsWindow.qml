@@ -62,8 +62,10 @@ FloatingWindow {
 
     // Nút đèn giao thông: điều khiển chính cửa sổ này (tìm theo tiêu đề)
     readonly property string sel: 'title:^System Settings$'
-    function minimize() { Apps.dispatch(`hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "${sel}" })`) }
-    function zoom() { Apps.dispatch(`hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = "${sel}" })`) }
+    // Như mọi app khác (nút của hyprbars, Super+M, menu Cửa sổ): đi qua conf/windowfx.lua để có
+    // hiệu ứng thu vào Dock + khôi phục đúng chỗ, và Zoom vừa vùng làm việc (không che Dock)
+    function minimize() { Quickshell.execDetached(["hyprctl", "eval", `cupertino_minimize(hl.get_window("${sel}"))`]) }
+    function zoom() { Quickshell.execDetached(["hyprctl", "eval", `cupertino_zoom(hl.get_window("${sel}"))`]) }
 
     Rectangle {   // nền nội dung (đặc), sidebar phủ lên bên trái
         anchors.fill: parent

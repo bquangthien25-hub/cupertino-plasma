@@ -28,6 +28,8 @@ Scope {
     readonly property real ox: scr ? scr.x : 0
     readonly property real oy: scr ? scr.y : 0
 
+    property bool whole: false      // true = chụp cả màn hình rồi cắt (xem start())
+
     function announce() { Quickshell.execDetached(["hyprctl", "eval", "cupertino_genie_ready(true)"]) }
     Component.onCompleted: announce()
     Connections {
@@ -47,6 +49,11 @@ Scope {
         if (n.some(v => !isFinite(v)) || n[2] <= 0 || n[3] <= 0 || n[6] <= 0 || n[7] <= 0) return;
         if (busy) finish();
         mode = f[0]; addr = f[1];
+        // Thu nhỏ cửa sổ đang ở trên cùng (nút vàng, Super+M…): chụp cả màn hình rồi cắt, giữ được thanh
+        // tiêu đề, bo góc, bóng. Cửa sổ đang bị che (thu nhỏ từ Dock/menu khi đang dùng app khác):
+        // cắt màn hình sẽ ra nội dung cửa sổ phía trên → chụp chính cửa sổ đó.
+        const act = Hyprland.activeToplevel;
+        whole = mode === "min" && act !== null && ("0x" + act.address === addr || act.address === addr);
         src = n.slice(0, 4); dst = n.slice(4, 8);
         t = mode === "min" ? 0 : 1;
         shown = false;
@@ -143,12 +150,12 @@ Scope {
             id: capLoader
             active: false
             sourceComponent: ScreencopyView {
-                // thu nhỏ: chụp cả màn hình (có thanh tiêu đề, bo góc, bóng) rồi cắt vùng cửa sổ;
-                // khôi phục: cửa sổ đang ẩn → chụp chính nó
-                captureSource: root.mode === "min" ? win.screen : root.toplevelFor(root.addr)
+                // thu nhỏ cửa sổ trên cùng: chụp cả màn hình rồi cắt vùng cửa sổ (root.whole);
+                // khôi phục / cửa sổ bị che: chụp chính nó
+                captureSource: root.whole ? win.screen : root.toplevelFor(root.addr)
                 live: false
-                width: root.mode === "min" ? win.width : root.src[2]
-                height: root.mode === "min" ? win.height : root.src[3]
+                width: root.whole ? win.width : root.src[2]
+                height: root.whole ? win.height : root.src[3]
                 onHasContentChanged: if (hasContent) root.contentReady()
                 Component.onCompleted: captureFrame()
             }
@@ -169,7 +176,7 @@ Scope {
                 smooth: true
                 x: g[0]; y: g[1]; width: g[2]; height: g[3]
                 opacity: 1 - 0.5 * root.clamp01((root.t - 0.82) / 0.18)
-                sourceRect: root.mode === "min"
+                sourceRect: root.whole
                     ? Qt.rect(root.src[0] - root.ox, root.src[1] - root.oy + index * root.src[3] / root.strips,
                               root.src[2], root.src[3] / root.strips)
                     : Qt.rect(0, index * root.src[3] / root.strips, root.src[2], root.src[3] / root.strips)
