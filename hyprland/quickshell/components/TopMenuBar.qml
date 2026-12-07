@@ -14,7 +14,10 @@ PanelWindow {
     screen: modelData
 
     anchors { top: true; left: true; right: true }
-    implicitHeight: Theme.barHeight
+    // có cửa sổ toàn màn hình: thêm dải thanh tiêu đề (🔴🟡🟢 + tên) dưới Menu Bar — hyprbars bị ẩn khi
+    // toàn màn hình, như macOS đưa chuột lên mép trên thì hiện cả hai
+    implicitHeight: Theme.barHeight + (fullscreenHere ? fsTitleH : 0)
+    readonly property int fsTitleH: 30
     // Tự động ẩn và hiện (Cài đặt → Màn hình nền & Dock → Thanh menu), như macOS:
     //  never: luôn hiện · fullscreen (mặc định): ẩn khi Space có cửa sổ toàn màn hình ·
     //  always: luôn ẩn, cửa sổ dùng hết chiều cao (Zoom 🟢 lên tới mép trên).
@@ -23,7 +26,8 @@ PanelWindow {
     exclusiveZone: Prefs.menuBarAutoHide === "always" ? 0 : Theme.barHeight
     color: "transparent"
     WlrLayershell.namespace: "quickshell:bar"
-    WlrLayershell.layer: autoHide ? WlrLayer.Overlay : WlrLayer.Top
+    // Overlay khi tự ẩn hoặc có cửa sổ toàn màn hình (lớp Top nằm dưới cửa sổ toàn màn hình)
+    WlrLayershell.layer: autoHide || fullscreenHere ? WlrLayer.Overlay : WlrLayer.Top
     mask: Region { item: bar.shown ? content : hotEdge }
 
     readonly property var hMon: Hyprland.monitorFor(screen)
@@ -75,10 +79,43 @@ PanelWindow {
     Item {
     id: content
     width: parent.width
-    height: Theme.barHeight
+    height: bar.implicitHeight
     y: bar.shown ? 0 : -height
     Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Rectangle { anchors.fill: parent; color: Theme.barBg }
+    Rectangle { width: parent.width; height: Theme.barHeight; color: Theme.barBg }
+
+    // Thanh tiêu đề của cửa sổ toàn màn hình (thao tác lên cửa sổ đang focus = cửa sổ toàn màn hình)
+    Rectangle {
+        visible: bar.fullscreenHere
+        y: Theme.barHeight
+        width: parent.width
+        height: bar.fsTitleH
+        color: Theme.dark ? "#2a2a2c" : "#e8e8ea"
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline }
+        TrafficLights {
+            x: 12
+            anchors.verticalCenter: parent.verticalCenter
+            canMinimize: false
+            onCloseClicked: Quickshell.execDetached(["hyprctl", "eval", "cupertino_close(hl.get_active_window())"])
+            onZoomClicked: { bar.peek = false; Quickshell.execDetached(["hyprctl", "eval", "cupertino_fullscreen(hl.get_active_window())"]) }
+        }
+        Text {
+            textFormat: Text.PlainText
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, parent.width - 240)
+            elide: Text.ElideRight
+            text: bar.activeTop ? bar.activeTop.title : ""
+            color: Theme.textDim
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+            font.weight: Font.DemiBold
+        }
+    }
+
+    // Hàng Menu Bar (cao đúng barHeight; content cao hơn khi có dải thanh tiêu đề toàn màn hình)
+    Item {
+    width: parent.width
+    height: Theme.barHeight
 
     // ── Trái ──
     // Có tai thỏ: menu app dừng trước tai thỏ (phần thừa bị cắt, như macOS ẩn menu không vừa)
@@ -284,6 +321,7 @@ PanelWindow {
         }
     }
 
+    }   // hàng Menu Bar
     }   // content
 
     // ── Apple menu ──
