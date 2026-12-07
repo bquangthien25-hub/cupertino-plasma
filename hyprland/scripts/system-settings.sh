@@ -19,6 +19,7 @@ is_int()   { [[ $1 =~ ^[0-9]{1,5}$ ]] && (( 10#$1 >= $2 && 10#$1 <= $3 )); }
 is_num()   { [[ $1 =~ ^-?[0-9]{1,2}(\.[0-9]{1,3})?$ ]] && awk -v v="$1" -v lo="$2" -v hi="$3" 'BEGIN { exit !(v >= lo && v <= hi) }'; }
 is_combo() { [[ $1 =~ ^((SUPER|CTRL|SHIFT|ALT)\ \+\ ){1,3}[A-Za-z0-9_]{1,16}$ ]]; }
 
+GESTURE_ACTIONS="none spaces hidden_windows mission_control launchpad spotlight notifications control_center prev_space next_space close_window minimize zoom fullscreen terminal screenshot lock"
 SHORTCUTS="spotlight launchpad mission_control terminal clipboard screenshot_full screenshot_region screenshot_annotate lock force_quit"
 
 valid() {   # valid KEY VALUE
@@ -40,14 +41,17 @@ valid() {   # valid KEY VALUE
             [[ ${k:8:-6} =~ ^[A-Za-z0-9_-]{1,32}$ ]] && { [[ $v == auto ]] || is_num "$v" 0.5 3; } ;;
         shortcut.*)
             [[ " $SHORTCUTS " == *" ${k#shortcut.} "* ]] && { [[ $v == none ]] || is_combo "$v"; } ;;
+        gesture.*)
+            [[ ${k#gesture.} =~ ^[34]\.(left|right|up|down|pinchin|pinchout)$ ]] && [[ " $GESTURE_ACTIONS " == *" $v "* ]] ;;
         *) return 1 ;;
     esac
 }
 
-apply() {
+apply() {   # apply [KEY] — cử chỉ chỉ đăng ký được lúc đọc cấu hình → nạp lại Hyprland
     command -v hyprctl >/dev/null 2>&1 || return 0
     [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 0
-    hyprctl eval 'cupertino_user_apply()' >/dev/null 2>&1 || true
+    if [[ ${1:-} == gesture.* ]]; then hyprctl reload >/dev/null 2>&1 || true
+    else hyprctl eval 'cupertino_user_apply()' >/dev/null 2>&1 || true; fi
 }
 
 write_kv() {   # write_kv KEY [VALUE] — không có VALUE = xoá
@@ -69,11 +73,11 @@ case $cmd in
     set)
         [[ $# -eq 3 ]] || die "dùng: set KEY VALUE"
         valid "$2" "$3" || die "khoá hoặc giá trị không hợp lệ: $2=$3"
-        write_kv "$2" "$3"; apply ;;
+        write_kv "$2" "$3"; apply "$2" ;;
     unset)
         [[ $# -eq 2 ]] || die "dùng: unset KEY"
         [[ $2 =~ ^[a-z_]+(\.[A-Za-z0-9_-]+){1,2}$ ]] || die "khoá không hợp lệ: $2"
-        write_kv "$2"; apply ;;
+        write_kv "$2"; apply "$2" ;;
     get)
         [[ $# -eq 2 ]] || die "dùng: get KEY"
         [[ -f $CONF ]] && awk -v k="$2" -F= '$1 == k { sub(/^[^=]*=/, ""); print; exit }' "$CONF" ;;

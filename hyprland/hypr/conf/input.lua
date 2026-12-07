@@ -34,30 +34,4 @@ hl.config({
     },
 })
 
--- Vuốt 3 ngón trái/phải: lướt giữa các Spaces, bám tay 1:1.
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
-
--- Vuốt 3 ngón lên: Mission Control (overview do Quickshell cung cấp, Giai đoạn 3).
-hl.gesture({
-    fingers   = 3,
-    direction = "up",
-    action    = function() hl.exec_cmd(DOTFILES .. "/scripts/mission-control.sh") end,
-})
-
--- Vuốt 3 ngón xuống: App Exposé ≈ hiện các cửa sổ đã ẩn (Cmd+H) trong special:minimized.
-hl.gesture({ fingers = 3, direction = "down", action = "special", workspace_name = "minimized" })
-
--- ── 4 ngón (Trackpad macOS mặc định dùng 3 HOẶC 4 ngón — hỗ trợ cả hai) ──────
-hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
-hl.gesture({
-    fingers   = 4,
-    direction = "up",
-    action    = function() hl.exec_cmd(DOTFILES .. "/scripts/mission-control.sh") end,
-})
-hl.gesture({ fingers = 4, direction = "down", action = "special", workspace_name = "minimized" })
--- Chụm 4 ngón (ngón cái + 3 ngón) vào: Launchpad, như macOS
-hl.gesture({
-    fingers   = 4,
-    direction = "pinchin",
-    action    = function() hl.exec_cmd("quickshell ipc call launchpad toggle") end,
-})
+-- Cử chỉ 3/4 ngón: conf/gestures.lua (người dùng tự chọn trong Cài đặt → Trackpad)

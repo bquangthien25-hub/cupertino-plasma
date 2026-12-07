@@ -62,11 +62,14 @@ Column {
                 required property var modelData
                 readonly property bool sel: modelData === root.current
                 width: (root.width - 36) / 4; height: width * 0.62
+                // ảnh Qt không đọc được (vd. .jxl) → ẩn ô thay vì để trống
+                visible: thumb.status !== Image.Error
                 radius: 8
                 color: Theme.controlBg
                 border.width: sel ? 3 : 0
                 border.color: Theme.accent
                 Image {
+                    id: thumb
                     anchors.fill: parent; anchors.margins: parent.sel ? 3 : 0
                     source: "file://" + modelData
                     fillMode: Image.PreserveAspectCrop

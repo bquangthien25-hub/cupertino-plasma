@@ -88,22 +88,70 @@ Column {
             }
         }
     }
-    SGroup {
-        title: Tr.t("More Gestures", "Cử chỉ khác")
-        footer: Tr.t("Gestures work with three or four fingers.", "Cử chỉ dùng được với ba hoặc bốn ngón.")
+    // ── Cử chỉ tự chọn (hypr/conf/gestures.lua) ──
+    readonly property var gestureDefaults: ({
+        "3.left": "spaces", "3.right": "spaces", "3.up": "mission_control", "3.down": "hidden_windows",
+        "3.pinchin": "none", "3.pinchout": "none",
+        "4.left": "spaces", "4.right": "spaces", "4.up": "mission_control", "4.down": "hidden_windows",
+        "4.pinchin": "launchpad", "4.pinchout": "none" })
+    readonly property var gestureActions: [
+        { value: "none", label: Tr.t("Off", "Không làm gì") },
+        { value: "spaces", label: Tr.t("Switch Space", "Chuyển Space") },
+        { value: "mission_control", label: "Mission Control" },
+        { value: "hidden_windows", label: Tr.t("Hidden windows", "Cửa sổ đã ẩn") },
+        { value: "launchpad", label: "Launchpad" },
+        { value: "spotlight", label: Tr.t("Spotlight search", "Tìm kiếm Spotlight") },
+        { value: "notifications", label: Tr.t("Notification Center", "Trung tâm thông báo") },
+        { value: "control_center", label: Tr.t("Control Center", "Trung tâm điều khiển") },
+        { value: "prev_space", label: Tr.t("Previous Space", "Space trước") },
+        { value: "next_space", label: Tr.t("Next Space", "Space sau") },
+        { value: "minimize", label: Tr.t("Minimize window", "Thu nhỏ cửa sổ") },
+        { value: "zoom", label: Tr.t("Maximize / restore window", "Phóng to / trả cỡ cửa sổ") },
+        { value: "fullscreen", label: Tr.t("Full screen", "Toàn màn hình") },
+        { value: "close_window", label: Tr.t("Close window", "Đóng cửa sổ") },
+        { value: "terminal", label: Tr.t("Open Terminal", "Mở Terminal") },
+        { value: "screenshot", label: Tr.t("Screenshot area", "Chụp vùng màn hình") },
+        { value: "lock", label: Tr.t("Lock screen", "Khoá màn hình") }
+    ]
+    readonly property var gestureDirs: [
+        { dir: "left", name: Tr.t("Swipe left", "Vuốt sang trái") },
+        { dir: "right", name: Tr.t("Swipe right", "Vuốt sang phải") },
+        { dir: "up", name: Tr.t("Swipe up", "Vuốt lên") },
+        { dir: "down", name: Tr.t("Swipe down", "Vuốt xuống") },
+        { dir: "pinchin", name: Tr.t("Pinch in", "Chụm vào") },
+        { dir: "pinchout", name: Tr.t("Spread out", "Mở rộng ra") }
+    ]
+    component GestureGroup: SGroup {
+        id: gg
+        property int fingers: 3
         Repeater {
-            model: [
-                [Tr.t("Swipe between Spaces", "Vuốt giữa các Space"), Tr.t("Swipe left or right", "Vuốt trái hoặc phải")],
-                ["Mission Control", Tr.t("Swipe up", "Vuốt lên")],
-                [Tr.t("Hidden windows", "Cửa sổ đã ẩn"), Tr.t("Swipe down", "Vuốt xuống")],
-                ["Launchpad", Tr.t("Pinch with thumb and three fingers", "Chụm ngón cái và ba ngón")]
-            ]
+            model: root.gestureDirs
             SRow {
                 required property var modelData
-                title: modelData[0]
-                Text { textFormat: Text.PlainText; text: modelData[1]; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 }
+                readonly property string slot: gg.fingers + "." + modelData.dir
+                title: modelData.name
+                SSelect {
+                    implicitWidth: 240
+                    options: root.gestureActions.filter(o => o.value !== "spaces"
+                        || modelData.dir === "left" || modelData.dir === "right")
+                    value: SystemConf.get("gesture." + slot, root.gestureDefaults[slot])
+                    onPicked: v => {
+                        if (v === root.gestureDefaults[slot]) SystemConf.unset("gesture." + slot);
+                        else SystemConf.set("gesture." + slot, v);
+                    }
+                }
             }
         }
+    }
+    GestureGroup {
+        fingers: 3
+        title: Tr.t("Three-Finger Gestures", "Cử chỉ ba ngón")
+    }
+    GestureGroup {
+        fingers: 4
+        title: Tr.t("Four-Finger Gestures", "Cử chỉ bốn ngón")
+        footer: Tr.t("When both left and right are \"Switch Space\", Spaces follow your fingers 1:1.",
+                     "Khi cả trái và phải là \"Chuyển Space\", màn hình trượt bám theo tay như macOS.")
     }
     Row {
         anchors.right: parent.right
@@ -114,6 +162,8 @@ Column {
                                  "touchpad.clickfinger_behavior", "touchpad.disable_while_typing",
                                  "touchpad.natural_scroll", "touchpad.scroll_factor"])
                     if (SystemConf.values[k] !== undefined) SystemConf.unset(k);
+                for (const g in root.gestureDefaults)
+                    if (SystemConf.values["gesture." + g] !== undefined) SystemConf.unset("gesture." + g);
             }
         }
     }
