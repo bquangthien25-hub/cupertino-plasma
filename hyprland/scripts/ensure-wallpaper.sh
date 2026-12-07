@@ -8,8 +8,11 @@ cur=$(sed -n 's/^\$wallpaper *= *//p' "$conf" 2>/dev/null | tail -1)
 cur="${cur/#\~/$HOME}"
 [[ -n "$cur" && -f "$cur" ]] && exit 0
 
-# Ảnh mặc định: bản Fedora mới nhất (night trước), rồi ảnh GNOME, rồi ảnh có sẵn của Hyprland
+# Ảnh mặc định: bộ hình nền Cupertino (wallpapers/), rồi Fedora mới nhất, ảnh GNOME, ảnh của Hyprland
 pick=""
+own="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)/wallpapers/02-ribbon-midnight.jpg"
+[[ -f "$own" ]] && pick=$own
+[[ -n "$pick" ]] || \
 for f in $(ls -d /usr/share/backgrounds/f[0-9]*/default 2>/dev/null | sort -V -r); do
   for g in "$f"/*night* "$f"/*.jxl "$f"/*.png "$f"/*.jpg; do [[ -f "$g" ]] && { pick=$g; break 2; }; done
 done
