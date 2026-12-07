@@ -65,12 +65,8 @@ def rpm_size():
         return 0
 
 
-def main():
-    dl = disks()
-    root = next((d for d in dl if d["mount"] == "/"), dl[0] if dl else None)
-    home_total = du([HOME])
-
-    groups = [   # (id, [đường dẫn trong home], thư mục mở)
+def home_groups():
+    return [   # (id, [đường dẫn trong home], thư mục mở)
         ("documents", [xdg("DOCUMENTS", "Documents"), xdg("DESKTOP", "Desktop")], xdg("DOCUMENTS", "Documents")),
         ("downloads", [xdg("DOWNLOAD", "Downloads")], xdg("DOWNLOAD", "Downloads")),
         ("photos", [xdg("PICTURES", "Pictures")], xdg("PICTURES", "Pictures")),
@@ -85,6 +81,68 @@ def main():
         ("trash", [os.path.join(HOME, ".local/share/Trash")], "trash:///"),
         ("caches", [os.path.join(HOME, ".cache")], os.path.join(HOME, ".cache")),
     ]
+
+
+FLATPAK_DATA = [os.path.join(HOME, ".var/app")]
+
+
+def list_children(dirs, skip, nested=False):
+    """Các mục con trực tiếp của dirs (kèm dung lượng). Mục chứa một đường dẫn trong `skip` (đã thuộc
+    nhóm khác) thì mở vào trong và liệt kê tiếp phần còn lại thay vì tính trùng."""
+    out = []
+    for d in dirs:
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        for n in names:
+            p = os.path.join(d, n)
+            rp = os.path.realpath(p)
+            if rp in skip or os.path.islink(p):
+                continue
+            if os.path.isdir(p) and any(x.startswith(rp + os.sep) for x in skip):
+                out += list_children([p], skip, True)
+                continue
+            try:
+                st = os.lstat(p)
+            except OSError:
+                continue
+            isdir = os.path.isdir(p)
+            out.append({"name": os.path.relpath(p, HOME) if nested else n,
+                        "path": p, "dir": isdir, "mtime": int(st.st_mtime),
+                        "size": du([p]) if isdir else st.st_size})
+    return out
+
+
+def list_category(cid):
+    """Bảng chi tiết của một nhóm (bấm nhóm trong Cài đặt → Dung lượng): mục lớn nhất trước."""
+    groups = home_groups()
+    counted = [os.path.realpath(p) for _, paths, _ in groups for p in paths] + \
+              [os.path.realpath(p) for p in FLATPAK_DATA]
+    if cid == "other":
+        items = list_children([HOME], set(counted))
+    elif cid == "trash":
+        items = list_children([os.path.join(HOME, ".local/share/Trash/files")], set())
+    else:
+        g = next((g for g in groups if g[0] == cid), None)
+        if g is None:
+            items = []
+        else:
+            dirs = [p for p in g[1] if os.path.isdir(p)]
+            # nhóm gồm nhiều thư mục (Lập trình, Máy ảo, Tài liệu + Màn hình nền): tên kèm thư mục cha
+            items = list_children(dirs, set()) if len(dirs) == 1 else \
+                [dict(it, name=os.path.relpath(it["path"], HOME)) for it in list_children(dirs, set())]
+    items = [it for it in items if it["size"] > 0]
+    items.sort(key=lambda it: it["size"], reverse=True)
+    print(json.dumps({"id": cid, "items": items[:300], "count": len(items)}))
+
+
+def main():
+    dl = disks()
+    root = next((d for d in dl if d["mount"] == "/"), dl[0] if dl else None)
+    home_total = du([HOME])
+
+    groups = home_groups()
     cats, counted = [], 0
     seen = set()
     for gid, paths, open_path in groups:
@@ -97,7 +155,7 @@ def main():
     apps = rpm_size() + du(["/var/lib/flatpak", os.path.join(HOME, ".local/share/flatpak"),
                             os.path.join(HOME, ".var/app")])
     # ~/.var/app (dữ liệu app Flatpak) nằm trong home → đã có trong home_total: trừ khỏi "khác"
-    var_app = du([os.path.join(HOME, ".var/app")])
+    var_app = du(FLATPAK_DATA)
     other_home = max(0, home_total - counted - var_app)
     cats.insert(0, {"id": "apps", "size": apps, "path": ""})
     cats.append({"id": "other", "size": other_home, "path": HOME})
@@ -108,4 +166,8 @@ def main():
     print(json.dumps({"disks": dl, "root": root["mount"] if root else "/", "categories": cats}))
 
 
-main()
+import sys
+if len(sys.argv) == 3 and sys.argv[1] == "--list":
+    list_category(sys.argv[2])
+else:
+    main()

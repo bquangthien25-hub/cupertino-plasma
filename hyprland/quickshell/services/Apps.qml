@@ -145,6 +145,16 @@ Singleton {
         return true;
     }
     function launch(entry) { if (entry) entry.execute() }
+    // Mở tệp / thư mục và đưa cửa sổ app lên trước (scripts/open-front.sh): app đang chạy mở tệp
+    // trong cửa sổ cũ mà Wayland không cho tự lên trước → trông như bấm không ăn
+    readonly property string openFrontScript: Quickshell.env("HOME") + "/.local/share/cupertino-plasma/hyprland/scripts/open-front.sh"
+    function openPath(path) { Quickshell.execDetached([openFrontScript, "--", "xdg-open", path]) }
+    function showInFinder(path) {
+        Quickshell.execDetached([openFrontScript, "--class", "org.gnome.Nautilus", "--", "nautilus", "--select", path]);
+    }
+    function openFolder(path) {
+        Quickshell.execDetached([openFrontScript, "--class", "org.gnome.Nautilus", "--", "xdg-open", path]);
+    }
     // Mở app như macOS (Launchpad, Spotlight, widget): đang chạy → đưa cửa sổ lên trước
     // (đã thu nhỏ thì khôi phục) thay vì mở thêm cửa sổ mới; chưa chạy → khởi động
     function open(entry) {

@@ -295,6 +295,7 @@ FloatingWindow {
     Loader {
         anchors.fill: parent
         active: ShellState.settingsSheet !== ""
-        source: ShellState.settingsSheet === "wifi-details" ? "WifiDetailsSheet.qml" : ""
+        source: ShellState.settingsSheet === "wifi-details" ? "WifiDetailsSheet.qml"
+              : ShellState.settingsSheet === "storage-detail" ? "StorageSheet.qml" : ""
     }
 }

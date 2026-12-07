@@ -25,6 +25,7 @@ Singleton {
     // Bảng phụ (sheet) phủ lên cửa sổ Settings, vd. "wifi-details" với arg = tên mạng
     property string settingsSheet: ""
     property string settingsSheetArg: ""
+    property bool storageDirty: false        // StorageSheet đã xoá tệp → Dung lượng tính lại khi đóng
     function openSheet(name, arg) { settingsSheetArg = arg || ""; settingsSheet = name }
     function closeSheet() { settingsSheet = ""; settingsSheetArg = "" }
     signal settingsSheetTabRequested(string tab)   // chuyển tab trong sheet (IPC, kiểm thử)

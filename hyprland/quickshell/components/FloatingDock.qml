@@ -702,7 +702,7 @@ PanelWindow {
                 font.family: Theme.font; font.pixelSize: 12
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: { downloadsPopup.visible = false; Quickshell.execDetached(["sh", "-c", "xdg-open \"$(xdg-user-dir DOWNLOAD)\""]) }
+                    onClicked: { downloadsPopup.visible = false; Quickshell.execDetached(["sh", "-c", "exec \"$0\" --class org.gnome.Nautilus -- xdg-open \"$(xdg-user-dir DOWNLOAD)\"", Apps.openFrontScript]) }
                 }
             }
             Grid {
@@ -750,7 +750,7 @@ PanelWindow {
                             id: fm
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: { downloadsPopup.visible = false; Quickshell.execDetached(["xdg-open", modelData.path]) }
+                            onClicked: { downloadsPopup.visible = false; Apps.openPath(modelData.path) }
                         }
                     }
                 }

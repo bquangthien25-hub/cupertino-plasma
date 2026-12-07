@@ -66,9 +66,9 @@ Row {
         else if (a === "launchpad") ShellState.toggleLaunchpad();
         else if (a === "about") ShellState.openSettings("about");
         else if (a === "settings") ShellState.openSettings("");
-        else if (a === "help") Quickshell.execDetached(["xdg-open", "https://github.com/bquangthien25-hub/cupertino-plasma#readme"]);
-        else if (a === "finder") Quickshell.execDetached(["nautilus", "--new-window"]);
-        else if (a.startsWith("go:")) Quickshell.execDetached(["nautilus", "--new-window", a.slice(3)]);
+        else if (a === "help") Apps.openPath("https://github.com/bquangthien25-hub/cupertino-plasma#readme");
+        else if (a === "finder") Quickshell.execDetached([Apps.openFrontScript, "--class", "org.gnome.Nautilus", "--", "nautilus", "--new-window"]);
+        else if (a.startsWith("go:")) Quickshell.execDetached([Apps.openFrontScript, "--class", "org.gnome.Nautilus", "--", "nautilus", "--new-window", a.slice(3)]);
         else if (a.startsWith("focus:")) Apps.focusAddress(a.slice(6));
     }
 

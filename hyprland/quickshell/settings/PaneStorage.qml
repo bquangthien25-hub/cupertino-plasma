@@ -18,6 +18,13 @@ Column {
     property string hoverId: ""            // nhóm đang trỏ chuột trên thanh          // id hành động dọn dẹp đang chạy
     function refresh() { if (!proc.running) { busy = true; proc.running = true } }
     Component.onCompleted: refresh()
+    // đã xoá tệp trong bảng chi tiết → tính lại khi bảng đóng
+    Connections {
+        target: ShellState
+        function onSettingsSheetChanged() {
+            if (ShellState.settingsSheet === "" && ShellState.storageDirty) { ShellState.storageDirty = false; root.refresh() }
+        }
+    }
 
     // Dung lượng kiểu macOS: hệ thập phân (1 GB = 10⁹ byte)
     function fmt(b) {
@@ -164,8 +171,12 @@ Column {
                 iconCode: m.code; iconTint: m.color
                 title: Tr.t(m.en, m.vi)
                 subtitle: root.fmt(modelData.size)
+                // như macOS: bấm nhóm → bảng tệp lớn nhất (settings/StorageSheet.qml), xoá tại chỗ.
+                // Ứng dụng và Dữ liệu hệ thống không có danh sách tệp riêng.
                 clickable: modelData.path !== ""
-                onClicked: Quickshell.execDetached(["xdg-open", modelData.path])
+                onClicked: ShellState.openSheet("storage-detail", JSON.stringify({
+                    id: modelData.id, en: m.en, vi: m.vi, color: m.color, code: m.code,
+                    path: modelData.path.startsWith("/") ? modelData.path : "" }))
             }
         }
     }
@@ -182,7 +193,7 @@ Column {
                 title: modelData.mount
                 subtitle: modelData.dev.replace("/dev/", "") + " · " + modelData.fs
                 clickable: true
-                onClicked: Quickshell.execDetached(["xdg-open", modelData.mount])
+                onClicked: Apps.openFolder(modelData.mount)
                 Text { textFormat: Text.PlainText; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12
                        text: Tr.t(root.fmt(modelData.avail) + " available of " + root.fmt(modelData.size),
                                   "Trống " + root.fmt(modelData.avail) + " / " + root.fmt(modelData.size)) }
