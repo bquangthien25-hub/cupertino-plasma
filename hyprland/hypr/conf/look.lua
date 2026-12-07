@@ -78,9 +78,11 @@ hl.config({
     },
 })
 
--- Hiệu năng (iGPU, màn hình tần số quét cao): video/game toàn màn hình đi thẳng ra
--- màn hình, bỏ qua bước compose → mượt và mát hơn.
-hl.config({ render = { direct_scanout = 1 } })
+-- Direct scanout (cửa sổ toàn màn hình đi thẳng ra màn hình, bỏ bước compose): CHỈ cho game
+-- (2 = tự bật khi app báo content-type "game"). Để 1 thì video toàn màn hình trên YouTube… làm
+-- màn hình đen, đứng hình 1–2 s rồi lỗi: buffer video khác định dạng buffer của Hyprland (Intel:
+-- XR24 CCS) nên mỗi lần bật/tắt scanout (thanh điều khiển video hiện/ẩn) phải modeset lại.
+hl.config({ render = { direct_scanout = 2 } })
 
 -- NVIDIA (conf/env.lua): con trỏ phần cứng hay nhấp nháy / biến mất → vẽ con trỏ bằng phần mềm
 if CUPERTINO_NVIDIA_ONLY then
