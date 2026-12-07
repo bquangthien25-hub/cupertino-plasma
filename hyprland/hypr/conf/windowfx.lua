@@ -240,3 +240,40 @@ function cupertino_focus(addr)
                  { timeout = 60, type = "oneshot" })
     end
 end
+
+-- Hiện màn hình nền (góc nóng / cử chỉ): như macOS, đẩy mọi cửa sổ của Space hiện tại trượt ra
+-- hai mép màn hình (chừa một mép mỏng); gọi lần nữa thì trượt về đúng chỗ cũ.
+CUPERTINO_DESKTOP = CUPERTINO_DESKTOP or nil
+function cupertino_show_desktop()
+    local ws = hl.get_active_workspace()
+    local m = hl.get_active_monitor()
+    if ws == nil or m == nil then return end
+    local st = CUPERTINO_DESKTOP
+    if st ~= nil and st.ws == ws.id then
+        for _, w in ipairs(hl.get_windows() or {}) do
+            local p = st.wins[w.address]
+            if p then hl.dispatch(hl.dsp.window.move({ x = p.x, y = p.y, window = sel(w) })) end
+        end
+        CUPERTINO_DESKTOP = nil
+        return
+    end
+    local sc = (m.scale and m.scale > 0) and m.scale or 1
+    local mx, my = m.x or 0, m.y or 0
+    local W, H = m.width / sc, m.height / sc
+    local SLIVER = 24
+    local wins, k = {}, 0
+    for _, w in ipairs(hl.get_windows() or {}) do
+        if w.workspace and w.workspace.id == ws.id and w.mapped ~= false and animatable(w) then
+            local g = geom(w)
+            wins[w.address] = { x = g.x, y = g.y }
+            local cx, cy = g.x + g.w / 2 - mx, g.y + g.h / 2 - my
+            -- cửa sổ nằm giữa: chia lần lượt sang trái / phải
+            local left = cx < W / 2
+            if math.abs(cx - W / 2) < W * 0.06 then k = k + 1; left = (k % 2 == 1) end
+            local nx = left and (mx + SLIVER - g.w) or (mx + W - SLIVER)
+            local ny = g.y + ((cy < H / 2) and -H * 0.08 or H * 0.08)
+            hl.dispatch(hl.dsp.window.move({ x = math.floor(nx), y = math.floor(ny), window = sel(w) }))
+        end
+    end
+    if next(wins) ~= nil then CUPERTINO_DESKTOP = { ws = ws.id, wins = wins } end
+end

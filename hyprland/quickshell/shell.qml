@@ -25,6 +25,10 @@ ShellRoot {
         model: Quickshell.screens
         DesktopWidgets {}
     }
+    Variants {
+        model: Quickshell.screens
+        HotCorners {}     // góc nóng (Cài đặt → Màn hình nền & Dock)
+    }
 
     // Overlay (chỉ hiện trên màn hình đang focus)
     SpotlightModal {}

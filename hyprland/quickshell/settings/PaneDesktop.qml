@@ -62,4 +62,44 @@ Column {
         SRow { title: Tr.t("Application windows", "Cửa sổ ứng dụng"); Text { textFormat: Text.PlainText; text: "Ctrl+Alt+↓ · " + Tr.t("3-finger swipe down", "vuốt 3 ngón xuống"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
         SRow { title: Tr.t("Switch Spaces", "Chuyển Space"); Text { textFormat: Text.PlainText; text: "Ctrl+Alt+← → · " + Tr.t("3-finger swipe", "vuốt 3 ngón"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 } }
     }
+
+    // ── Góc nóng (components/HotCorners.qml) ──
+    readonly property var cornerDefaults: ({ tl: "none", tr: "none", bl: "mission_control", br: "desktop" })
+    readonly property var cornerActions: [
+        { value: "none", label: "—" },
+        { value: "mission_control", label: "Mission Control" },
+        { value: "hidden_windows", label: Tr.t("Application Windows", "Cửa sổ đã ẩn") },
+        { value: "desktop", label: Tr.t("Desktop", "Màn hình nền") },
+        { value: "notifications", label: Tr.t("Notification Center", "Trung tâm thông báo") },
+        { value: "control_center", label: Tr.t("Control Center", "Trung tâm điều khiển") },
+        { value: "launchpad", label: "Launchpad" },
+        { value: "spotlight", label: "Spotlight" },
+        { value: "lock", label: Tr.t("Lock Screen", "Khoá màn hình") }
+    ]
+    SGroup {
+        title: Tr.t("Hot Corners", "Góc nóng")
+        footer: Tr.t("Move the pointer into a screen corner to start an action.",
+                     "Đưa con trỏ chạm góc màn hình để làm một việc.")
+        Repeater {
+            model: [
+                { c: "tl", name: Tr.t("Top left", "Góc trên trái") },
+                { c: "tr", name: Tr.t("Top right", "Góc trên phải") },
+                { c: "bl", name: Tr.t("Bottom left", "Góc dưới trái") },
+                { c: "br", name: Tr.t("Bottom right", "Góc dưới phải") }
+            ]
+            SRow {
+                required property var modelData
+                title: modelData.name
+                SSelect {
+                    implicitWidth: 220
+                    options: root.cornerActions
+                    value: SystemConf.get("hotcorner." + modelData.c, root.cornerDefaults[modelData.c])
+                    onPicked: v => {
+                        const k = "hotcorner." + modelData.c;
+                        if (v === root.cornerDefaults[modelData.c]) SystemConf.unset(k); else SystemConf.set(k, v);
+                    }
+                }
+            }
+        }
+    }
 }

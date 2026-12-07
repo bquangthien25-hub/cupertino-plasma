@@ -41,6 +41,9 @@ valid() {   # valid KEY VALUE
             [[ ${k:8:-6} =~ ^[A-Za-z0-9_-]{1,32}$ ]] && { [[ $v == auto ]] || is_num "$v" 0.5 3; } ;;
         shortcut.*)
             [[ " $SHORTCUTS " == *" ${k#shortcut.} "* ]] && { [[ $v == none ]] || is_combo "$v"; } ;;
+        hotcorner.*)
+            [[ ${k#hotcorner.} =~ ^(tl|tr|bl|br)$ ]] &&
+            [[ " none mission_control hidden_windows desktop notifications control_center launchpad spotlight lock " == *" $v "* ]] ;;
         gesture.*)
             [[ ${k#gesture.} =~ ^[34]\.(left|right|up|down|pinchin|pinchout)$ ]] && [[ " $GESTURE_ACTIONS " == *" $v "* ]] ;;
         *) return 1 ;;

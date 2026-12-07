@@ -190,6 +190,13 @@ dùng pin). Video đang phát sẽ chặn idle.
 - **Quick Look**: trong Finder (Nautilus) chọn tệp rồi bấm **Space** để xem nhanh ảnh, PDF, video,
   văn bản; bấm Space hoặc Esc để đóng. Cửa sổ tự vừa cỡ nội dung, nằm giữa màn hình.
 
+## Góc nóng
+
+Đưa con trỏ chạm góc màn hình để làm một việc (như macOS). Mặc định: **góc dưới trái** mở
+Mission Control, **góc dưới phải** hiện màn hình nền (cửa sổ trượt ra hai mép, chạm lần nữa để
+trả về). Đổi trong **Cài đặt → Màn hình nền & Dock → Góc nóng**: Mission Control, cửa sổ đã ẩn,
+màn hình nền, Trung tâm thông báo, Trung tâm điều khiển, Launchpad, Spotlight, khoá màn hình.
+
 ## Cập nhật Fedora an toàn
 
 Hyprland đổi nhanh: bản mới có thể đổi cách viết cấu hình Lua hoặc làm plugin thanh tiêu đề
