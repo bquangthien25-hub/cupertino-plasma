@@ -224,6 +224,17 @@ local function work_area(w)
     return left, top, right, bottom
 end
 
+-- Toàn màn hình kiểu macOS (nút 🟢, Super+F, menu Cửa sổ): cửa sổ phủ kín màn hình, Dock bị che,
+-- Menu Bar tự ẩn (chạm mép trên để hiện). Chỉ compositor phóng to (internal = 2); app vẫn ở trạng thái
+-- thường (client = 0) nên giữ nguyên giao diện — Chrome còn thanh tab, VS Code còn menu… — khác F11.
+-- Bấm lần nữa: trả về đúng chỗ và cỡ cũ.
+function cupertino_fullscreen(w)
+    w = w or hl.get_active_window()
+    if w == nil then return end
+    local on = (w.fullscreen or 0) ~= 0
+    hl.dispatch(hl.dsp.window.fullscreen_state({ internal = on and 0 or 2, client = 0, window = sel(w) }))
+end
+
 function cupertino_zoom(w)
     if w == nil then return end
     if not w.floating then   -- cửa sổ lát: dùng chế độ maximized của Hyprland

@@ -32,7 +32,7 @@ local ACTIONS = {
     close_window    = on_active(function(w) cupertino_close(w) end),
     minimize        = on_active(function(w) cupertino_minimize(w) end),
     zoom            = on_active(function(w) cupertino_zoom(w) end),
-    fullscreen      = dsp(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })),
+    fullscreen      = on_active(function(w) cupertino_fullscreen(w) end),
     terminal        = run("kitty"),
     screenshot      = run(SCRIPTS .. "/macos-screenshot.sh region"),
     lock            = run("pidof hyprlock || hyprlock"),

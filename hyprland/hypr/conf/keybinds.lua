@@ -29,7 +29,7 @@ hl.bind(super("left"),     active(function(w) cupertino_tile(w, "left") end),   
 hl.bind(super("right"),    active(function(w) cupertino_tile(w, "right") end),            { desc = "Xếp sang nửa phải màn hình" })
 hl.bind(super("H"),        active(function(w) cupertino_minimize(w) end),                 { desc = "Ẩn xuống Dock" })
 hl.bind(super("M"),        active(function(w) cupertino_minimize(w) end),                 { desc = "Thu nhỏ xuống Dock" })
-hl.bind(super("F"),        hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { desc = "Toàn màn hình" })
+hl.bind(super("F"),        active(function(w) cupertino_fullscreen(w) end),               { desc = "Toàn màn hình" })
 hl.bind(super("SHIFT + F"), hl.dsp.window.float({ action = "toggle" }),                    { desc = "Thả nổi / xếp lát" })
 hl.bind(super("mouse:272"), hl.dsp.window.drag(),   { mouse = true })                     -- Super + kéo: di chuyển
 hl.bind(super("mouse:273"), hl.dsp.window.resize(), { mouse = true })                     -- Super + chuột phải: đổi cỡ

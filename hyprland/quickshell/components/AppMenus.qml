@@ -51,6 +51,13 @@ Row {
     }
     function xdgDir(key, fallback) { return root.xdg[key] || fallback }
 
+    // cửa sổ đang dùng có đang toàn màn hình (nút 🟢 / Super+F) → menu ghi "Thoát chế độ toàn màn hình"
+    readonly property bool activeFullscreen: {
+        const t = Hyprland.activeToplevel;
+        if (!t) return false;
+        const c = Apps.clients.find(x => x.address === "0x" + t.address || x.address === t.address);
+        return !!c && (c.fullscreen || 0) !== 0;
+    }
     property string pendingAct: ""
     Timer { id: actDelay; interval: 150; onTriggered: { const a = root.pendingAct; root.pendingAct = ""; root.run(a) } }
     function act(a) {
@@ -303,7 +310,8 @@ Row {
             it("Thu nhỏ", "Zoom Out", "Ctrl+−", "m:zoom_out"),
             it("Kích thước thực", "Actual Size", "Ctrl+0", "m:actual_size"),
             sep(),
-            it("Vào chế độ toàn màn hình", "Enter Full Screen", "Super+F", "m:fullscreen")
+            activeFullscreen ? it("Thoát chế độ toàn màn hình", "Exit Full Screen", "Super+F", "m:fullscreen")
+                             : it("Vào chế độ toàn màn hình", "Enter Full Screen", "Super+F", "m:fullscreen")
         ] });
         if (isFinder) out.push({ key: "go", title: Tr.t("Go", "Đi"), items: [
             it("Gần đây", "Recents", "", "go:recent:///"),

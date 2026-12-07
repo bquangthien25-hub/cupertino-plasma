@@ -108,7 +108,7 @@ function cupertino_menu(action)
     elseif action == "tile_left" or action == "tile_right" then
         cupertino_tile(win, action == "tile_left" and "left" or "right")   -- conf/windowfx.lua
     elseif action == "fullscreen" then
-        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle", window = "address:" .. win.address }))
+        cupertino_fullscreen(win)            -- conf/windowfx.lua: như nút 🟢
     elseif action == "center" then
         hl.dispatch(hl.dsp.window.center({ window = "address:" .. win.address }))
     elseif action == "hide" then             -- ẩn mọi cửa sổ của ứng dụng
