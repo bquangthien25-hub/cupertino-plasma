@@ -93,7 +93,10 @@ cmd_test() {
   export GREETD_SOCK="$sock" CUPERTINO_GREETER_TEST=1 CUPERTINO_GREETER_DATA="$d" CUPERTINO_GREETER_STATE="$tmp/state.json"
   if [[ ${1:-} == --nested ]]; then
     shift
-    start-hyprland -- -c "$src/hyprland.lua" "$@"
+    # log (kèm logo chữ của Hyprland) vào file, không đổ ra terminal
+    local log="${XDG_RUNTIME_DIR:-/tmp}/cupertino-greeter-test.log"
+    echo "Log của Hyprland con: $log"
+    start-hyprland -- -c "$src/hyprland.lua" "$@" >"$log" 2>&1
   else
     CUPERTINO_GREETER_WINDOWED=1 quickshell -p "$src" "$@"
   fi
