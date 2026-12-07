@@ -10,6 +10,7 @@ hyprpolkitagent
 hyprland-plugins
 xdg-desktop-portal-hyprland
 satty
+hyprpicker
 
 # --- Portal & tiện ích Wayland (Fedora) ---
 xdg-desktop-portal-gtk
@@ -81,5 +82,17 @@ gnome-software
 zenity
 # AppImage (type 2) cần libfuse.so.2 để tự mount; thiếu thì scripts/appimage.sh chạy kiểu giải nén (chậm hơn)
 fuse-libs
+# Biên dịch nút 🔴🟡🟢 (hyprbars) và plugin thu nhỏ khớp bản Hyprland (scripts/build-hyprbars.sh)
+gcc-c++
+cpio
+pkgconf-pkg-config
+# Tải theme (git clone), thời tiết (curl), âm thanh chụp màn hình, tuned-adm (Pin)
+git-core
+curl
+libcanberra-gtk3
+tuned
+# Hình nền .webp / .jxl (hình nền mặc định của Fedora là .jxl) trong Cài đặt → Hình nền
+qt6-qtimageformats
+kf6-kimageformats
 loupe
 papers
