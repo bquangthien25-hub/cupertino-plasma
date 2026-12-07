@@ -372,3 +372,95 @@ function cupertino_show_desktop()
     end
     if next(wins) ~= nil then CUPERTINO_DESKTOP = { ws = ws.id, wins = wins } end
 end
+
+-- ── Hiệu ứng kiểu Compiz (Quickshell vẽ: components/FxBurn.qml, FxGlide.qml, FxCube.qml) ──
+-- Bật/tắt trong Cài đặt → Màn hình nền & Dock → Hiệu ứng (fx.burn / fx.glide / fx.cube, mặc định bật;
+-- conf/user.lua cập nhật CUPERTINO_FX). Quickshell chưa sẵn sàng thì mọi thứ chạy như bình thường.
+CUPERTINO_FX = CUPERTINO_FX or { burn = true, glide = true, cube = true }
+CUPERTINO_FX_READY = CUPERTINO_FX_READY or false
+function cupertino_fx_ready(on) CUPERTINO_FX_READY = on and true or false end
+FX_CLOSE = FX_CLOSE or {}   -- address → true: đang chờ lớp cháy chụp xong rồi mới đóng thật
+FX_GLIDE = FX_GLIDE or {}   -- address → true: cửa sổ mới đang ẩn chờ lớp lượn chạy xong
+
+local function close_now(addr)
+    hl.dispatch(hl.dsp.window.close({ window = "address:" .. addr }))
+end
+local function on_normal_space(w)
+    return w.workspace ~= nil and (w.workspace.id or 0) > 0 and (w.fullscreen or 0) == 0
+end
+
+-- Đóng cửa sổ (nút đỏ, Alt+F4): cửa sổ bốc cháy thành tro. Quickshell chụp vùng cửa sổ rồi
+-- gọi cupertino_fx_close; không chụp được trong 250 ms thì đóng thẳng. App hỏi "Lưu thay đổi?"
+-- mà không đóng thì cửa sổ vẫn còn đó khi lửa tắt.
+function cupertino_close(w)
+    w = w or hl.get_active_window()
+    if w == nil then return end
+    local addr = w.address
+    if not (CUPERTINO_FX.burn and CUPERTINO_FX_READY and on_normal_space(w)) then close_now(addr); return end
+    local g, bar = geom(w), has_titlebar(w) and TITLEBAR or 0
+    FX_CLOSE[addr] = true
+    emit("cupertino:fx:burn:" .. addr .. ":" .. n(g.x) .. ":" .. n(g.y - bar) .. ":" .. n(g.w) .. ":" .. n(g.h + bar))
+    hl.timer(function()
+        if FX_CLOSE[addr] then FX_CLOSE[addr] = nil; close_now(addr) end
+    end, { timeout = 250, type = "oneshot" })
+end
+function cupertino_fx_close(addr)
+    if not FX_CLOSE[addr] then return end
+    FX_CLOSE[addr] = nil
+    close_now(addr)
+end
+
+-- Mở cửa sổ kiểu lượn: cửa sổ mới được giấu tạm vào Space ẩn "special:fxglide" (như Genie: Hyprland
+-- vẫn cho chụp cửa sổ ở đó; cửa sổ trong suốt thì không chụp được và còn để lại vệt blur/bóng).
+-- Quickshell vẽ nó bay tới hơi nghiêng 3D rồi gọi cupertino_fx_reveal để đưa về đúng chỗ.
+-- Quá 900 ms (app chưa vẽ gì…) thì tự hiện.
+function cupertino_fx_reveal(addr)
+    local st = FX_GLIDE[addr]
+    if not st then return end
+    FX_GLIDE[addr] = nil
+    local w = hl.get_window("address:" .. addr)
+    if w == nil then return end
+    pcall(hl.config, { animations = { enabled = false } })
+    hl.dispatch(hl.dsp.window.move({ workspace = st.ws, follow = false, window = "address:" .. addr }))
+    place(w, st.g.x, st.g.y, st.g.w, st.g.h)
+    pcall(hl.config, { animations = { enabled = true } })
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. addr }))
+end
+hl.on("window.open", function(w)
+    if w == nil or not (CUPERTINO_FX.glide and CUPERTINO_FX_READY) then return end
+    if not w.floating or not on_normal_space(w) or w.size.x < 200 or w.size.y < 120 then return end
+    local addr, g, bar = w.address, geom(w), has_titlebar(w) and TITLEBAR or 0
+    FX_GLIDE[addr] = { ws = w.workspace.id, g = g }
+    pcall(hl.config, { animations = { enabled = false } })
+    hl.dispatch(hl.dsp.window.move({ workspace = "special:fxglide", follow = false, window = "address:" .. addr }))
+    pcall(hl.config, { animations = { enabled = true } })
+    emit("cupertino:fx:glide:" .. addr .. ":" .. n(g.x) .. ":" .. n(g.y - bar) .. ":" .. n(g.w) .. ":" .. n(g.h + bar) .. ":" .. bar)
+    hl.timer(function() cupertino_fx_reveal(addr) end, { timeout = 900, type = "oneshot" })
+end)
+
+-- Chuyển Space kiểu khối lập phương: Quickshell chụp Space hiện tại, ghép sẵn Space đích, che màn
+-- hình rồi gọi cupertino_fx_cube_go để chuyển thật (không animation, đang bị che) trong lúc khối xoay.
+FX_CUBE = FX_CUBE or nil
+function cupertino_space(target)
+    local cur = hl.get_active_workspace()
+    local from = cur and cur.id or 1
+    local to = tonumber(target)
+    if target == "r+1" then to = from + 1 elseif target == "r-1" then to = from - 1 end
+    local special = hl.get_active_special_workspace and hl.get_active_special_workspace()
+    if to == nil or to < 1 or to == from or from < 1 or special
+       or not (CUPERTINO_FX.cube and CUPERTINO_FX_READY) then
+        if to and to >= 1 then hl.dispatch(hl.dsp.focus({ workspace = to })) end
+        return
+    end
+    FX_CUBE = to
+    emit("cupertino:fx:cube:" .. (to > from and "next" or "prev") .. ":" .. from .. ":" .. to)
+    hl.timer(function() cupertino_fx_cube_go(to) end, { timeout = 400, type = "oneshot" })
+end
+function cupertino_fx_cube_go(to)
+    to = tonumber(to)
+    if FX_CUBE == nil or FX_CUBE ~= to then return end
+    FX_CUBE = nil
+    pcall(hl.config, { animations = { enabled = false } })
+    hl.dispatch(hl.dsp.focus({ workspace = to }))
+    pcall(hl.config, { animations = { enabled = true } })
+end

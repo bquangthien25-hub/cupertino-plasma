@@ -19,6 +19,8 @@ Singleton {
     readonly property bool desktopWidgets: data.desktopWidgets !== "" ? data.desktopWidgets === "on"
                                            : Quickshell.env("CUPERTINO_DESKTOP_WIDGETS") !== "0"
     readonly property bool dockMagnification: data.dockMagnification !== "off"
+    // Tải về trên Dock: icon thư mục (mặc định) hay Stack (chồng các tệp mới nhất)
+    readonly property bool dockDownloadsStack: data.dockDownloadsStack === "on"
     readonly property bool banners: data.banners !== "off"
     readonly property bool showKdeApps: data.showKdeApps === "on"
     // Giao diện: light | dark | auto (auto = Sáng ban ngày 7:00–19:00, Tối ban đêm — như macOS)
@@ -64,6 +66,7 @@ Singleton {
             property string weather: ""            // "" = theo IP · tên thành phố · "off"
             property string desktopWidgets: ""     // "" | on | off
             property string dockMagnification: ""  // "" | on | off
+            property string dockDownloadsStack: "" // "" (= thư mục) | on | off
             property string banners: ""            // "" | on | off  (banner thông báo)
             property string showKdeApps: ""        // "" | on | off  (hiện app KDE trùng chức năng)
             property string appearance: ""         // "" (= dark) | light | dark | auto

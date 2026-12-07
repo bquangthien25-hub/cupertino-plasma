@@ -143,8 +143,15 @@ local function apply_night(c)
     end
 end
 
+-- Hiệu ứng kiểu Compiz (conf/windowfx.lua). fx.cube còn đổi cách vuốt → system-settings.sh nạp lại.
+local function apply_fx(c)
+    CUPERTINO_FX = { burn = bool(c["fx.burn"]) ~= false, glide = bool(c["fx.glide"]) ~= false,
+                     cube = bool(c["fx.cube"]) ~= false }
+end
+
 function cupertino_user_apply()
     local c = read_conf()
+    apply_fx(c)
     apply_input(c)
     apply_monitors(c)
     apply_shortcuts(c)

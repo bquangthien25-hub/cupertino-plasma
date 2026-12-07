@@ -39,6 +39,11 @@ ShellRoot {
     OSD { id: osd }
     AppSwitcher {}
     GenieOverlay {}   // hiệu ứng Genie khi thu nhỏ / khôi phục cửa sổ (hypr/conf/windowfx.lua)
+    // Hiệu ứng kiểu Compiz (Cài đặt → Màn hình nền & Dock → Hiệu ứng): cháy khi đóng, mở cửa sổ
+    // kiểu lượn, chuyển Space bằng khối lập phương
+    FxBurn {}
+    FxGlide {}
+    FxCube {}
     InstallDialog {}
     // System Settings: chỉ tạo cửa sổ khi mở (đóng = huỷ, không tốn bộ nhớ)
     LazyLoader {

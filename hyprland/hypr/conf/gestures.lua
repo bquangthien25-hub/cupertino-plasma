@@ -27,9 +27,9 @@ local ACTIONS = {
     spotlight       = run(SCRIPTS .. "/spotlight.sh"),
     notifications   = run("quickshell ipc call notificationcenter toggle"),
     control_center  = run("quickshell ipc call controlcenter toggle"),
-    prev_space      = dsp(hl.dsp.focus({ workspace = "r-1" })),
-    next_space      = dsp(hl.dsp.focus({ workspace = "r+1" })),
-    close_window    = dsp(hl.dsp.window.close()),
+    prev_space      = function() cupertino_space("r-1") end,
+    next_space      = function() cupertino_space("r+1") end,
+    close_window    = on_active(function(w) cupertino_close(w) end),
     minimize        = on_active(function(w) cupertino_minimize(w) end),
     zoom            = on_active(function(w) cupertino_zoom(w) end),
     fullscreen      = dsp(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })),
@@ -55,6 +55,16 @@ local function read_conf()
 end
 
 local conf = read_conf()
+-- Hiệu ứng khối lập phương (Cài đặt → Hiệu ứng, mặc định bật): vuốt ngang đổi Space một lần
+-- khi nhấc tay để khối xoay; tắt thì Space trượt bám tay 1:1 như macOS.
+local CUBE = true
+do
+    local f = io.open(CONF, "r")
+    if f then
+        for line in f:lines() do if line == "fx.cube=0" then CUBE = false end end
+        f:close()
+    end
+end
 local function pick(slot)
     local v = conf[slot] or DEFAULTS[slot]
     if v ~= "none" and v ~= "spaces" and v ~= "hidden_windows" and ACTIONS[v] == nil then v = DEFAULTS[slot] end
@@ -67,7 +77,7 @@ local function bind(fingers, dir, act)
         hl.gesture({ fingers = fingers, direction = dir, action = "special", workspace_name = "minimized" })
     elseif act == "spaces" then              -- một chiều: chuyển một Space
         local d = (dir == "left") and "r+1" or "r-1"
-        hl.gesture({ fingers = fingers, direction = dir, action = dsp(hl.dsp.focus({ workspace = d })) })
+        hl.gesture({ fingers = fingers, direction = dir, action = function() cupertino_space(d) end })
     else
         hl.gesture({ fingers = fingers, direction = dir, action = ACTIONS[act] })
     end
@@ -75,7 +85,7 @@ end
 
 for _, fingers in ipairs({ 3, 4 }) do
     local l, r = pick(fingers .. ".left"), pick(fingers .. ".right")
-    if l == "spaces" and r == "spaces" then
+    if l == "spaces" and r == "spaces" and not CUBE then
         -- cả hai chiều là Space: lướt giữa các Space bám tay 1:1 như macOS
         hl.gesture({ fingers = fingers, direction = "horizontal", action = "workspace" })
     else

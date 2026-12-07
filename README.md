@@ -53,6 +53,12 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
   ba hoặc bốn ngón trong Cài đặt → Trackpad.
 - Mission Control, chuyển Space bằng ba ngón tay, góc nóng.
 
+**Thêm chút "độ" kiểu Compiz** (bật sẵn, tắt từng cái trong Cài đặt → Màn hình nền & Dock → Hiệu ứng)
+- Chuyển Space xoay như khối lập phương.
+- Bấm nút đỏ hay Alt+F4 thì cửa sổ bốc cháy thành tro.
+- Mở app thì cửa sổ lượn tới, dựng dần lên.
+- Alt+Tab kiểu Cover Flow: cửa sổ xếp nghiêng 3D có bóng phản chiếu (đổi về dải icon kiểu macOS được).
+
 **Cài đặt hệ thống tự làm, không mượn app khác**
 - Wi-Fi, Bluetooth, Mạng & VPN (nhập tệp WireGuard / OpenVPN), Pin, Âm thanh, Màn hình, Night Shift,
   Hình nền, Dock, Bàn phím & phím tắt, Chuột & touchpad, Máy in, Người dùng (đổi ảnh, đổi mật khẩu).
@@ -214,6 +220,8 @@ It goes beyond a theme pack:
 - side-by-side window tiling (`Super ←/→`);
 - 1:1 touchpad gestures;
 - traffic-light buttons that really work in every app (Chrome, Firefox, VS Code, GTK4, Qt, Electron);
+- optional Compiz-style effects, on by default: desktop cube, burning windows on close, gliding
+  windows on open and a Cover Flow Alt+Tab;
 - its own macOS-style System Settings, covering Wi-Fi, VPN import, storage, software updates, printers,
   password change, Vietnamese input and more, without opening other apps.
 

@@ -378,7 +378,7 @@ PanelWindow {
                             }
                         }
                         badge: ""
-                        stack: cell.modelData.kind === "downloads" ? dock.dlFiles : []
+                        stack: cell.modelData.kind === "downloads" && Prefs.dockDownloadsStack ? dock.dlFiles : []
                         dropHover: dock.dropIndex === cell.index
                         Connections { target: dock; function onBounceRequested(i) { if (i === cell.index) icon.bounce() } }
 

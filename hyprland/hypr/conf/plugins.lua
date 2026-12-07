@@ -95,7 +95,7 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
     -- Thứ tự thêm nút: Đỏ → Vàng → Xanh (từ trái sang phải với alignment = left).
     hl.plugin.hyprbars.add_button({ -- Đỏ: đóng
         bg_color = "rgb(ff5f57)", fg_color = "rgb(4d0000)", size = 12, icon = "×",
-        action   = "hyprctl dispatch 'hl.dsp.window.close()'",
+        action   = [[hyprctl eval 'cupertino_close(hl.get_active_window())']],   -- conf/windowfx.lua: cháy khi đóng
     })
     hl.plugin.hyprbars.add_button({ -- Vàng: thu nhỏ xuống Dock
         bg_color = "rgb(febc2e)", fg_color = "rgb(5a3d00)", size = 12, icon = "−",

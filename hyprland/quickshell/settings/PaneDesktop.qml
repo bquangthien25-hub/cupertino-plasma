@@ -19,6 +19,38 @@ Column {
             subtitle: Tr.t("Hides when a window touches it", "Ẩn khi có cửa sổ chạm vào")
             MacSwitch { checked: true; enabled: false }
         }
+        SRow {
+            title: Tr.t("Show Downloads as Stack", "Hiện Tải về dạng chồng (Stack)")
+            subtitle: Tr.t("Off: folder icon · On: the newest files stacked", "Tắt: icon thư mục · Bật: chồng các tệp mới nhất")
+            MacSwitch { checked: Prefs.dockDownloadsStack; onToggled: v => Prefs.set("dockDownloadsStack", v ? "on" : "off") }
+        }
+    }
+    // Hiệu ứng kiểu Compiz (hypr/conf/windowfx.lua + components/Fx*.qml), mặc định bật
+    SGroup {
+        title: Tr.t("Effects", "Hiệu ứng")
+        SRow {
+            title: Tr.t("Burn windows when closing", "Cửa sổ cháy khi đóng")
+            subtitle: Tr.t("Red button or Alt+F4", "Nút đỏ hoặc Alt+F4")
+            MacSwitch { checked: SystemConf.getBool("fx.burn", true); onToggled: v => SystemConf.set("fx.burn", v ? 1 : 0) }
+        }
+        SRow {
+            title: Tr.t("Glide windows when opening", "Mở cửa sổ kiểu lượn")
+            subtitle: Tr.t("New windows swing up into place", "Cửa sổ mới bay tới, dựng dần lên")
+            MacSwitch { checked: SystemConf.getBool("fx.glide", true); onToggled: v => SystemConf.set("fx.glide", v ? 1 : 0) }
+        }
+        SRow {
+            title: Tr.t("Desktop cube", "Chuyển Space kiểu khối lập phương")
+            subtitle: Tr.t("Off: Spaces slide and follow your fingers", "Tắt: Space trượt ngang, bám theo tay khi vuốt")
+            MacSwitch { checked: SystemConf.getBool("fx.cube", true); onToggled: v => SystemConf.set("fx.cube", v ? 1 : 0) }
+        }
+        SRow {
+            title: Tr.t("Alt+Tab style", "Kiểu Alt+Tab")
+            SSegmented {
+                value: SystemConf.get("switcher.style", "coverflow")
+                options: [{ value: "coverflow", label: "Cover Flow" }, { value: "icons", label: Tr.t("Icons", "Icon") }]
+                onPicked: v => SystemConf.set("switcher.style", v)
+            }
+        }
     }
     SGroup {
         title: Tr.t("Desktop & Stage Manager", "Màn hình nền")
@@ -38,8 +70,8 @@ Column {
     }
     SGroup {
         title: Tr.t("Weather", "Thời tiết")
-        footer: Tr.t("Weather comes from wttr.in. Leave the city empty to use your approximate location (from your IP address).",
-                     "Dữ liệu thời tiết lấy từ wttr.in. Để trống thành phố thì dùng vị trí ước lượng theo địa chỉ IP.")
+        footer: Tr.t("Weather comes from Open-Meteo. Leave the city empty to use your approximate location (from your IP address, via ipinfo.io).",
+                     "Dữ liệu thời tiết lấy từ Open-Meteo. Để trống thành phố thì dùng vị trí ước lượng theo địa chỉ IP (qua ipinfo.io).")
         SRow {
             title: Tr.t("Show Weather", "Hiện thời tiết")
             MacSwitch { checked: Weather.enabled; onToggled: v => Prefs.set("weather", v ? (city.text || "") : "off") }

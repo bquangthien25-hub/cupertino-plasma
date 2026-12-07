@@ -142,7 +142,7 @@ phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app l
 
 | Phím / cử chỉ | Tác dụng |
 |---|---|
-| Vuốt **3 hoặc 4 ngón trái/phải** · `Ctrl Alt ←/→` | Chuyển Space (bám tay 1:1) |
+| Vuốt **3 hoặc 4 ngón trái/phải** · `Ctrl Alt ←/→` · `Super 1..9` | Chuyển Space: xoay khối lập phương (khi nhấc tay). Tắt hiệu ứng khối thì Space trượt bám tay 1:1 |
 | Vuốt **3 hoặc 4 ngón lên** · `Super Tab` \* · `Ctrl Alt ↑` | Mission Control |
 | Vuốt **3 hoặc 4 ngón xuống** · `Ctrl Alt ↓` | Cửa sổ đã ẩn (App Exposé) |
 | **Chụm 4 ngón** (ngón cái + 3 ngón) | Launchpad |
@@ -204,6 +204,21 @@ Spotlight tìm tệp qua chỉ mục LocalSearch có sẵn của Fedora (`script
 dùng plocate): tên tệp trước, rồi nội dung tài liệu kèm đoạn trích. Enter mở, Shift Enter hiện trong
 Tệp. Đổi đơn vị/tiền tệ ở `quickshell/components/convert.js` (kiểm thử: `gjs hyprland/tests/convert.test.js`);
 tỷ giá từ open.er-api.com, lưu đệm 12 giờ ở `~/.cache/cupertino-plasma/rates.json`.
+
+### Hiệu ứng kiểu Compiz
+
+Bật sẵn; tắt từng cái trong Cài đặt → Màn hình nền & Dock → Hiệu ứng (`fx.burn`, `fx.glide`, `fx.cube`,
+`switcher.style` trong `system.conf`). Hyprland (`hypr/conf/windowfx.lua`) phát sự kiện, Quickshell vẽ
+bằng hình chụp cửa sổ (`components/FxBurn.qml`, `FxGlide.qml`, `FxCube.qml`, `AppSwitcher.qml`).
+
+| Hiệu ứng | Khi nào | Ghi chú |
+|---|---|---|
+| Cháy khi đóng | Nút đỏ, Alt F4 | Đóng từ trong app (Ctrl Q, Ctrl W) thì app tự đóng, không có lửa. App hỏi "Lưu thay đổi?" thì cửa sổ vẫn còn sau khi lửa tắt |
+| Mở kiểu lượn | Cửa sổ nổi mới (từ 200×120) | Cửa sổ được giấu tạm ở `special:fxglide` trong lúc lượn |
+| Khối lập phương | `Ctrl Alt ←/→`, `Super 1..9`, vuốt ngang | Space đích được ghép từ hình nền + hình chụp từng cửa sổ |
+| Cover Flow | Alt Tab | Cửa sổ mới nhất của mỗi app, chụp trực tiếp |
+
+Hyprland 0.57 không báo lúc bắt đầu / kết thúc kéo cửa sổ, nên chưa có cửa sổ dẻo (wobbly).
 
 ### Idle (hypridle)
 

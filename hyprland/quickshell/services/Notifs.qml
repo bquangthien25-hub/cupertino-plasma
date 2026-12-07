@@ -88,6 +88,8 @@ Singleton {
         onNotification: n => {
             n.tracked = true;
             const r = Object.assign({}, root.receivedAt); r[n.id] = new Date(); root.receivedAt = r;
+            // giữ lại từ trước khi Quickshell nạp lại (keepOnReload): đã hiện banner rồi, không hiện lại
+            if (n.lastGeneration) return;
             if ((!root.dnd && Prefs.banners) || n.urgency === NotificationUrgency.Critical)
                 root.bannerIds = root.bannerIds.concat([n.id]);
         }

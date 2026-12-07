@@ -21,7 +21,7 @@ hl.bind(super("V"),        hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh"), 
 hl.bind(super("I"),        hl.dsp.exec_cmd("quickshell ipc call settings open \"\""),   { desc = "Cài đặt hệ thống" })
 
 -- ── Cửa sổ ──────────────────────────────────────────────────────────────────
-hl.bind("ALT + F4",        hl.dsp.window.close(),                                         { desc = "Đóng cửa sổ" })
+hl.bind("ALT + F4",        function() cupertino_close(hl.get_active_window()) end,                                         { desc = "Đóng cửa sổ" })
 hl.bind("CTRL + ALT + Escape", hl.dsp.window.kill(),                                      { desc = "Buộc thoát" })
 hl.bind(super("up"),       active(function(w) cupertino_zoom(w) end),                     { desc = "Phóng to / trả cỡ cũ" })
 hl.bind(super("down"),     active(function(w) cupertino_minimize(w) end),                 { desc = "Thu nhỏ xuống Dock" })
@@ -79,13 +79,14 @@ end)
 
 -- ── Màn hình ảo (Spaces) ────────────────────────────────────────────────────
 -- Ctrl+←/→ để cho app (nhảy từng từ); đổi Space bằng Ctrl+Alt+←/→ hoặc Super+số.
-hl.bind("CTRL + ALT + left",  hl.dsp.focus({ workspace = "r-1" }), { desc = "Space trái" })
-hl.bind("CTRL + ALT + right", hl.dsp.focus({ workspace = "r+1" }), { desc = "Space phải" })
+-- cupertino_space (conf/windowfx.lua): xoay khối lập phương nếu bật hiệu ứng, không thì trượt như cũ
+hl.bind("CTRL + ALT + left",  function() cupertino_space("r-1") end, { desc = "Space trái" })
+hl.bind("CTRL + ALT + right", function() cupertino_space("r+1") end, { desc = "Space phải" })
 hl.bind(super("Tab"),         hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh"), { desc = "Mission Control" })
 hl.bind("CTRL + ALT + up",    hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh"), { desc = "Mission Control" })
 hl.bind("CTRL + ALT + down",  hl.dsp.workspace.toggle_special("minimized"),       { desc = "Cửa sổ đã ẩn" })
 for i = 1, 9 do
-    hl.bind(super(i),               hl.dsp.focus({ workspace = i }))
+    hl.bind(super(i),               function() cupertino_space(i) end)
     hl.bind(super("SHIFT + " .. i), hl.dsp.window.move({ workspace = i }))
 end
 

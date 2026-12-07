@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -6,7 +7,9 @@ import Quickshell.Hyprland
 import qs
 import qs.services
 
-// Bộ chuyển ứng dụng Alt+Tab, giao diện kiểu macOS: dải icon ứng dụng ở giữa màn hình.
+// Bộ chuyển ứng dụng Alt+Tab. Hai kiểu (Cài đặt → Màn hình nền & Dock → Hiệu ứng, switcher.style):
+//   coverflow (mặc định) — cửa sổ mới nhất của từng app xếp thành dải 3D có bóng phản chiếu;
+//   icons — dải icon ứng dụng ở giữa màn hình như macOS.
 // Giữ Alt, bấm Tab / Shift+Tab để chọn, nhả Alt để chuyển;
 // Alt+Esc = huỷ. Bấm nhanh Alt+Tab rồi nhả: chuyển qua lại hai app gần nhất (không hiện dải).
 // Hyprland gửi sự kiện "cupertino:switcher:<next|prev|commit|cancel|quit>" (keybinds.lua),
@@ -17,6 +20,7 @@ Scope {
     property bool revealed: false        // chỉ hiện dải khi giữ Alt lâu hơn một chút
     property var apps: []                // [{ cls, name, wins }]
     property int index: 0
+    readonly property bool coverflow: SystemConf.get("switcher.style", "coverflow") !== "icons"
 
     function build() {
         const order = Apps.clients
@@ -64,6 +68,13 @@ Scope {
         failsafe.restart();
     }
     function close() { active = false; revealed = false; revealTimer.stop(); failsafe.stop() }
+    function toplevelFor(a) {
+        const list = Hyprland.toplevels.values;
+        const want = String(a).replace(/^0x/, "");
+        for (let i = 0; i < list.length; i++)
+            if (list[i].address === want) return list[i].wayland;
+        return null;
+    }
 
     Timer { id: revealTimer; interval: 130; onTriggered: if (root.active) root.revealed = true }
     // Phòng khi không nhận được sự kiện nhả Alt: tự chọn sau 3 giây không thao tác
@@ -92,7 +103,7 @@ Scope {
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        mask: Region { item: panel }
+        mask: Region { item: root.coverflow ? flow : panel }
         WlrLayershell.namespace: "quickshell:appswitcher"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -105,6 +116,7 @@ Scope {
 
         Rectangle {
             id: panel
+            visible: !root.coverflow
             anchors.centerIn: parent
             width: row.width + 24
             height: win.iconSize + 24 + 34
@@ -161,5 +173,145 @@ Scope {
                 }
             }
         }
+        // ── Cover Flow ──
+        Item {
+            id: flow
+            visible: root.coverflow
+            anchors.fill: parent
+
+            readonly property real cw: Math.min(win.width * 0.40, 620)     // bề ngang bìa ở giữa
+            readonly property real ch: cw * 0.66
+            readonly property real cy: win.height * 0.42                    // tâm dọc của dải bìa
+
+            // nền tối, Hyprland làm mờ phía sau (layer rule quickshell.*)
+            Rectangle { anchors.fill: parent; color: "black"; opacity: 0.55 }
+
+            Repeater {
+                model: root.apps
+                delegate: Item {
+                    id: cover
+                    required property var modelData
+                    required property int index
+                    readonly property int off: index - root.index
+                    readonly property int dist: Math.abs(off)
+                    readonly property var w0: modelData.wins.length > 0 ? modelData.wins[0] : null
+                    readonly property real aspect: w0 && w0.size && w0.size[1] > 0
+                        ? Math.max(0.6, Math.min(2.2, w0.size[0] / w0.size[1])) : 1.5
+                    // vừa khung cw × ch, giữ tỉ lệ cửa sổ
+                    readonly property real bw: aspect >= flow.cw / flow.ch ? flow.cw : flow.ch * aspect
+                    readonly property real bh: bw / aspect
+                    visible: dist <= 5
+                    z: 100 - dist
+                    width: bw; height: bh
+                    y: flow.cy - bh / 2
+                    property real cx: off === 0 ? win.width / 2
+                        : win.width / 2 + Math.sign(off) * (flow.cw * 0.62 + (dist - 1) * flow.cw * 0.2)
+                    x: cx - width / 2
+                    property real tilt: off === 0 ? 0 : (off < 0 ? 62 : -62)
+                    property real sc: off === 0 ? 1 : 0.78
+                    Behavior on cx { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                    Behavior on tilt { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                    Behavior on sc { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                    transform: [
+                        Rotation {
+                            axis { x: 0; y: 1; z: 0 }
+                            origin.x: cover.width / 2; origin.y: cover.height / 2
+                            distanceToPlane: win.width * 1.6
+                            angle: cover.tilt
+                        },
+                        Scale { origin.x: cover.width / 2; origin.y: cover.height / 2; xScale: cover.sc; yScale: cover.sc }
+                    ]
+
+                    // bìa: hình cửa sổ (chụp trực tiếp), không chụp được thì icon app
+                    Item {
+                        id: face
+                        width: cover.width; height: cover.height
+                        layer.enabled: true
+                        Rectangle { anchors.fill: parent; radius: 10; color: Theme.dark ? "#2a2a2c" : "#e5e5ea" }
+                        IconImage {
+                            anchors.centerIn: parent
+                            implicitSize: Math.min(parent.width, parent.height) * 0.4
+                            source: Apps.iconFor(cover.modelData.cls)
+                            visible: !shot.hasContent
+                        }
+                        ScreencopyView {
+                            id: shot
+                            anchors.fill: parent
+                            live: root.revealed && cover.dist <= 3
+                            captureSource: root.revealed && cover.w0 ? root.toplevelFor(cover.w0.address) : null
+                        }
+                        Rectangle {   // viền mảnh
+                            anchors.fill: parent; radius: 10; color: "transparent"
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                        }
+                    }
+                    // bóng phản chiếu: bìa lật ngược, mờ dần xuống dưới
+                    ShaderEffectSource {
+                        id: refl
+                        sourceItem: face
+                        width: cover.width; height: cover.height * 0.45
+                        y: cover.height + 2
+                        sourceRect: Qt.rect(0, cover.height * 0.55, cover.width, cover.height * 0.45)
+                        transform: Scale { origin.y: refl.height / 2; yScale: -1 }
+                        visible: false
+                    }
+                    Rectangle {
+                        id: reflMask
+                        width: refl.width; height: refl.height; visible: false
+                        layer.enabled: true
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.38) }
+                            GradientStop { position: 0.75; color: "transparent" }
+                        }
+                    }
+                    MultiEffect {
+                        x: refl.x; y: refl.y; width: refl.width; height: refl.height
+                        source: refl
+                        maskEnabled: true
+                        maskSource: reflMask
+                    }
+                    MouseArea {
+                        anchors.fill: face
+                        onClicked: { root.index = cover.index; root.commit() }
+                    }
+                }
+            }
+
+            // tên app + tiêu đề cửa sổ đang chọn
+            Column {
+                readonly property var sel: root.apps[root.index]
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: flow.cy + flow.ch / 2 + flow.ch * 0.42
+                spacing: 4
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 8
+                    IconImage {
+                        implicitSize: 28
+                        source: parent.parent.sel ? Apps.iconFor(parent.parent.sel.cls) : ""
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Text {
+                        textFormat: Text.PlainText
+                        text: parent.parent.sel ? parent.parent.sel.name : ""
+                        color: "white"
+                        font.family: Theme.font; font.pixelSize: 18; font.weight: Font.DemiBold
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+                Text {
+                    textFormat: Text.PlainText
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(implicitWidth, win.width * 0.5)
+                    elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignHCenter
+                    readonly property var w: parent.sel && parent.sel.wins.length > 0 ? parent.sel.wins[0] : null
+                    text: w ? (w.title || "") + (parent.sel.wins.length > 1 ? "  ·  " + parent.sel.wins.length + Tr.t(" windows", " cửa sổ") : "") : ""
+                    color: Qt.rgba(1, 1, 1, 0.7)
+                    font.family: Theme.font; font.pixelSize: 13
+                }
+            }
+        }
     }
 }
+
