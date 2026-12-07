@@ -18,7 +18,8 @@ PanelWindow {
     screen: modelData
 
     readonly property bool live: Prefs.notch === "live"
-    visible: Prefs.notch !== "off"
+    // ẩn cùng Menu Bar khi thanh tự ẩn (video toàn màn hình không bị khối đen che)
+    visible: Prefs.notch !== "off" && !ShellState.barHidden[modelData ? modelData.name : ""]
 
     anchors.top: true              // chỉ neo trên → layer-shell tự căn giữa theo chiều ngang
     exclusionMode: ExclusionMode.Ignore

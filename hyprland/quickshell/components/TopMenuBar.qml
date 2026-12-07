@@ -15,10 +15,33 @@ PanelWindow {
 
     anchors { top: true; left: true; right: true }
     implicitHeight: Theme.barHeight
-    exclusiveZone: Theme.barHeight
-    color: Theme.barBg
+    // Tự động ẩn và hiện (Cài đặt → Màn hình nền & Dock → Thanh menu), như macOS:
+    //  never: luôn hiện · fullscreen (mặc định): ẩn khi Space có cửa sổ toàn màn hình ·
+    //  always: luôn ẩn, cửa sổ dùng hết chiều cao (Zoom 🟢 lên tới mép trên).
+    // Đã ẩn: chỉ giữ một dải 2 px ở mép trên nhận chuột — đưa chuột chạm mép là thanh trượt xuống
+    // (ở lớp Overlay nên hiện cả trên video/game toàn màn hình), rời đi thì ẩn lại.
+    exclusiveZone: Prefs.menuBarAutoHide === "always" ? 0 : Theme.barHeight
+    color: "transparent"
     WlrLayershell.namespace: "quickshell:bar"
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: autoHide ? WlrLayer.Overlay : WlrLayer.Top
+    mask: Region { item: bar.shown ? content : hotEdge }
+
+    readonly property var hMon: Hyprland.monitorFor(screen)
+    readonly property bool fullscreenHere: hMon !== null && hMon.activeWorkspace !== null && hMon.activeWorkspace.hasFullscreen
+    readonly property bool autoHide: Prefs.menuBarAutoHide === "always" || (Prefs.menuBarAutoHide === "fullscreen" && fullscreenHere)
+    readonly property bool menusOpen: appMenus.openMenu !== "" || appleMenu.open || wifiMenu.open || btMenu.open
+                                      || batteryMenu.open || cc.open
+    property bool peek: false
+    readonly property bool shown: !autoHide || peek || menusOpen
+    onAutoHideChanged: peek = false
+    onShownChanged: ShellState.setBarHidden(modelData ? modelData.name : "", !shown)
+    Component.onCompleted: ShellState.setBarHidden(modelData ? modelData.name : "", !shown)
+
+    // chạm mép trên ~0,1 s mới hiện (lướt chuột qua khi dùng app không bị bật lên)
+    Item { id: hotEdge; width: parent.width; height: 2 }
+    HoverHandler { id: hov }
+    Timer { interval: 120; running: bar.autoHide && !bar.peek && hov.hovered; onTriggered: bar.peek = true }
+    Timer { interval: 650; running: bar.peek && !hov.hovered && !bar.menusOpen; onTriggered: bar.peek = false }
 
     // Tên ứng dụng đang focus
     readonly property var activeTop: ToplevelManager.activeToplevel
@@ -48,6 +71,14 @@ PanelWindow {
         const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
         return days[d.getDay()] + " " + d.getDate() + " Th" + (d.getMonth() + 1) + "  " + Qt.formatTime(d, "HH:mm");
     }
+
+    Item {
+    id: content
+    width: parent.width
+    height: Theme.barHeight
+    y: bar.shown ? 0 : -height
+    Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Rectangle { anchors.fill: parent; color: Theme.barBg }
 
     // ── Trái ──
     // Có tai thỏ: menu app dừng trước tai thỏ (phần thừa bị cắt, như macOS ẩn menu không vừa)
@@ -252,6 +283,8 @@ PanelWindow {
             }
         }
     }
+
+    }   // content
 
     // ── Apple menu ──
     PopupWindow {

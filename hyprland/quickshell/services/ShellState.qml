@@ -49,6 +49,12 @@ Singleton {
     }
 
     // Menu Bar trên màn hình đang focus lắng nghe các tín hiệu này
+    // Menu Bar đang tự ẩn trên màn hình nào (TopMenuBar ghi; tai thỏ ẩn theo)
+    property var barHidden: ({})
+    function setBarHidden(name, hidden) {
+        if (!name || !!barHidden[name] === hidden) return;
+        const m = Object.assign({}, barHidden); m[name] = hidden; barHidden = m;
+    }
     property int notchWidth: 0               // bề rộng tai thỏ đang hiện (Notch ghi, TopMenuBar chừa chỗ)
     property var dockPinnedIds: ({})        // desktop id → khoá ghim trên Dock (FloatingDock ghi)
     signal toggleControlCenter()

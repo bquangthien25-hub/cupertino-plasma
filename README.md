@@ -52,6 +52,8 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
 - Vuốt hai ngón để lùi/tiến trong Firefox và Chrome. App khác thì gán "Lùi lại / Tiến tới" cho cử chỉ
   ba hoặc bốn ngón trong Cài đặt → Trackpad.
 - Mission Control, chuyển Space bằng ba ngón tay, góc nóng.
+- Thanh menu tự ẩn khi xem video/app toàn màn hình, chạm mép trên là hiện lại; hoặc ẩn luôn để app
+  dùng hết màn hình (Cài đặt → Màn hình nền & Dock → Thanh menu).
 
 **Màn hình đăng nhập, tiếng khởi động và app mặc định như macOS**
 - Màn hình đăng nhập riêng (bản Hyprland, tuỳ chọn): hình nền làm mờ, đồng hồ lớn, ảnh đại diện,

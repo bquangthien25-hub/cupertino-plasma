@@ -30,6 +30,17 @@ Column {
         footer: Tr.t("Live: the notch grows while music plays; point at it for playback controls.",
                      "Động: tai thỏ mở rộng khi đang phát nhạc; rê chuột vào để điều khiển nhạc.")
         SRow {
+            title: Tr.t("Automatically hide and show the menu bar", "Tự động ẩn và hiện thanh menu")
+            subtitle: Tr.t("Point at the top edge of the screen to show it", "Đưa chuột chạm mép trên màn hình để hiện")
+            SSegmented {
+                value: Prefs.menuBarAutoHide
+                options: [{ value: "never", label: Tr.t("Never", "Không") },
+                          { value: "fullscreen", label: Tr.t("In Full Screen", "Khi toàn màn hình") },
+                          { value: "always", label: Tr.t("Always", "Luôn luôn") }]
+                onPicked: v => Prefs.set("menuBarAutoHide", v)
+            }
+        }
+        SRow {
             title: Tr.t("Notch", "Tai thỏ")
             SSegmented {
                 value: Prefs.notch
