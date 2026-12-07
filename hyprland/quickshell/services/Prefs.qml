@@ -21,6 +21,8 @@ Singleton {
     readonly property bool dockMagnification: data.dockMagnification !== "off"
     // Tải về trên Dock: icon thư mục (mặc định) hay Stack (chồng các tệp mới nhất)
     readonly property bool dockDownloadsStack: data.dockDownloadsStack === "on"
+    // Tai thỏ kiểu MacBook giữa Menu Bar: off (mặc định) | static | live (nở ra khi phát nhạc)
+    readonly property string notch: ["static", "live"].includes(data.notch) ? data.notch : "off"
     readonly property bool banners: data.banners !== "off"
     readonly property bool showKdeApps: data.showKdeApps === "on"
     // Giao diện: light | dark | auto (auto = Sáng ban ngày 7:00–19:00, Tối ban đêm — như macOS)
@@ -67,6 +69,7 @@ Singleton {
             property string desktopWidgets: ""     // "" | on | off
             property string dockMagnification: ""  // "" | on | off
             property string dockDownloadsStack: "" // "" (= thư mục) | on | off
+            property string notch: ""              // "" (= off) | static | live
             property string banners: ""            // "" | on | off  (banner thông báo)
             property string showKdeApps: ""        // "" | on | off  (hiện app KDE trùng chức năng)
             property string appearance: ""         // "" (= dark) | light | dark | auto

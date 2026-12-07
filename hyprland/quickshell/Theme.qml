@@ -11,7 +11,9 @@ Singleton {
     // ── Font ──
     readonly property string font: "Inter"                    // thay "SF Pro Display" nếu đã cài
     readonly property string fontMono: "JetBrainsMono Nerd Font"
-    readonly property string iconFont: "JetBrainsMono Nerd Font"  // glyph Nerd Font cho status icon
+    // Bản "Propo": độ rộng mỗi icon = đúng nét vẽ. Bản thường để icon tràn sang phải ô chữ
+    // (ô 8.4 px, nét 11–13 px) nên icon trong ô màu, nút tròn… bị lệch phải tới ~4 px.
+    readonly property string iconFont: "JetBrainsMono Nerd Font Propo"
     readonly property int fontSize: 13
 
     // ── Chế độ Sáng / Tối (Cài đặt hệ thống → Giao diện) ──
@@ -51,7 +53,9 @@ Singleton {
     readonly property color hairline: dark ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.1)  // đường chia khung
 
     // ── Kích thước ──
-    readonly property int barHeight: 28
+    // Có tai thỏ: Menu Bar cao hơn như MacBook có tai thỏ (components/Notch.qml)
+    readonly property int barHeight: Prefs.notch !== "off" ? 32 : 28
+    readonly property int notchWidth: 190
     readonly property int radiusTile: 14
     readonly property int radiusPanel: 18
     readonly property int radiusMenu: 10

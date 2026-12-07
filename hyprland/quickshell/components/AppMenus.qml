@@ -16,6 +16,18 @@ Row {
     required property string appName
     required property string appClass       // class Hyprland của cửa sổ đang focus ("" = màn hình nền)
     property string openMenu: ""
+    // Có tai thỏ: chỉ hiện các menu vừa trong khoảng này (px tính từ mép trái), menu thừa ẩn hẳn
+    // như macOS, không bị cắt giữa chữ
+    property real maxRight: Infinity
+    function fitsAt(i, w) {
+        if (maxRight === Infinity) return true;
+        let x = 0;
+        for (let j = 0; j < i && j < menuRep.count; j++) {
+            const it = menuRep.itemAt(j);
+            if (it) x += it.implicitWidth + root.spacing;
+        }
+        return x + w <= maxRight;
+    }
     spacing: 0
 
     readonly property bool isFinder: appClass === "" || /nautilus/i.test(appClass)
@@ -330,10 +342,13 @@ Row {
     }
 
     Repeater {
+        id: menuRep
         model: root.menus
         delegate: BarButton {
             id: title
             required property var modelData
+            required property int index
+            visible: menuRep.count >= 0 && root.fitsAt(index, implicitWidth)
             readonly property bool isOpen: root.openMenu === modelData.key
             padding: 8
             active: isOpen

@@ -145,6 +145,12 @@ Singleton {
         return true;
     }
     function launch(entry) { if (entry) entry.execute() }
+    // Mở app như macOS (Launchpad, Spotlight, widget): đang chạy → đưa cửa sổ lên trước
+    // (đã thu nhỏ thì khôi phục) thay vì mở thêm cửa sổ mới; chưa chạy → khởi động
+    function open(entry) {
+        if (!entry) return;
+        if (!activate(windowsForEntry(entry))) entry.execute();
+    }
 
     function refresh() { if (!proc.running) proc.running = true; else pending = true }
     property bool pending: false

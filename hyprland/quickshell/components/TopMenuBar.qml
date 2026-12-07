@@ -50,9 +50,17 @@ PanelWindow {
     }
 
     // ── Trái ──
-    Row {
+    // Có tai thỏ: menu app dừng trước tai thỏ (phần thừa bị cắt, như macOS ẩn menu không vừa)
+    Item {
         anchors.left: parent.left
         anchors.leftMargin: 10
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        readonly property real limit: ShellState.notchWidth > 0 ? (bar.width - ShellState.notchWidth) / 2 - 10 - 12 : Infinity
+        width: Math.min(leftRow.implicitWidth, limit)
+        clip: ShellState.notchWidth > 0
+    Row {
+        id: leftRow
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 
@@ -67,10 +75,12 @@ PanelWindow {
         AppMenus {
             id: appMenus
             anchors.verticalCenter: parent.verticalCenter
+            maxRight: parent.parent.limit - x
             barWindow: bar
             appName: bar.appName
             appClass: bar.activeTop && bar.activeTop.appId ? bar.activeTop.appId : ""
         }
+    }
     }
 
     // ── Phải ──

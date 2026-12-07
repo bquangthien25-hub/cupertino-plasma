@@ -25,6 +25,20 @@ Column {
             MacSwitch { checked: Prefs.dockDownloadsStack; onToggled: v => Prefs.set("dockDownloadsStack", v ? "on" : "off") }
         }
     }
+    SGroup {
+        title: Tr.t("Menu Bar", "Thanh menu")
+        footer: Tr.t("Live: the notch grows while music plays; point at it for playback controls.",
+                     "Động: tai thỏ mở rộng khi đang phát nhạc; rê chuột vào để điều khiển nhạc.")
+        SRow {
+            title: Tr.t("Notch", "Tai thỏ")
+            SSegmented {
+                value: Prefs.notch
+                options: [{ value: "off", label: Tr.t("Off", "Tắt") }, { value: "static", label: Tr.t("Static", "Tĩnh") },
+                          { value: "live", label: Tr.t("Live", "Động") }]
+                onPicked: v => Prefs.set("notch", v)
+            }
+        }
+    }
     // Hiệu ứng kiểu Compiz (hypr/conf/windowfx.lua + components/Fx*.qml), mặc định bật
     SGroup {
         title: Tr.t("Effects", "Hiệu ứng")

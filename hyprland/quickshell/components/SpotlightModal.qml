@@ -109,7 +109,7 @@ PanelWindow {
             Quickshell.execDetached(["wl-copy", conv.result]);
         } else if (results.length > 0) {
             const r = results[Math.min(selected, results.length - 1)];
-            if (r.kind === "app") r.e.execute();
+            if (r.kind === "app") Apps.open(r.e);
             else if (shift) Quickshell.execDetached(["nautilus", "--select", r.f.path]);   // hiện trong Finder
             else Quickshell.execDetached(["xdg-open", r.f.path]);
         }

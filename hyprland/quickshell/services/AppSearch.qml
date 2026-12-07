@@ -38,9 +38,23 @@ Singleton {
         .filter(e => !e.noDisplay && !isKdeHidden(e))
         .slice().sort((a, b) => a.name.localeCompare(b.name))
 
+    // Tên kiểu macOS mà Dock / menu dùng (Finder, App Store…) → tìm bằng tên đó cũng ra app
+    readonly property var aliases: ({
+        "org.gnome.Nautilus": ["finder"], "org.gnome.Software": ["app store"], "kitty": ["terminal"],
+        "org.gnome.Settings": ["system settings", "system preferences", "cài đặt"],
+        "org.gnome.Loupe": ["photos", "preview", "ảnh"], "org.gnome.TextEditor": ["notes", "textedit", "ghi chú"],
+        "org.mozilla.Thunderbird": ["mail"], "net.thunderbird.Thunderbird": ["mail"], "org.gnome.Geary": ["mail"],
+        "org.gnome.Papers": ["preview", "pdf"], "org.gnome.SystemMonitor": ["activity monitor"],
+        "org.gnome.Calendar": ["lịch"], "org.gnome.Contacts": ["danh bạ"], "org.gnome.Maps": ["bản đồ"]
+    })
     function score(e, q) {
         const name = (e.name || "").toLowerCase();
         if (name === q) return 1000;
+        const al = aliases[(e.id || "").replace(/\.desktop$/, "")];
+        if (al) {
+            if (al.includes(q)) return 950;
+            if (al.some(a => a.startsWith(q))) return 750;
+        }
         if (name.startsWith(q)) return 800 - name.length;
         if (name.split(/[\s\-_.]+/).some(w => w.startsWith(q))) return 600 - name.length;
         if (name.includes(q)) return 400 - name.length;

@@ -73,7 +73,7 @@ PanelWindow {
     function showCtx(e, x, y) { ctx = e; ctxX = x; ctxY = y }
 
     function close() { ShellState.launchpadOpen = false }
-    function launch(e) { e.execute(); close() }
+    function launch(e) { close(); Apps.open(e) }
     function back() {   // Esc / bấm nền: thoát hộp thoại → thoát chế độ sửa → đóng
         if (ctx) ctx = null
         else if (confirm) { if (Installer.removing === "") confirm = null }

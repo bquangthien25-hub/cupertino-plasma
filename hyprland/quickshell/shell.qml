@@ -19,6 +19,10 @@ ShellRoot {
     }
     Variants {
         model: Quickshell.screens
+        Notch {}          // tai thỏ (Cài đặt → Màn hình nền & Dock), mặc định tắt
+    }
+    Variants {
+        model: Quickshell.screens
         FloatingDock {}
     }
     Variants {

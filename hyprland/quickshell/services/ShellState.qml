@@ -31,6 +31,11 @@ Singleton {
     function openSettings(pane) {
         closeOverlays();
         if (pane) settingsPane = pane;
+        // Đã mở (bị cửa sổ khác che, ở Space khác hay đã thu nhỏ) → đưa lên trước, như macOS
+        if (settingsOpen) {
+            const w = Apps.clients.find(c => c.class === "org.quickshell" || c.initialClass === "org.quickshell");
+            if (w) Apps.activate([w]);
+        }
         settingsOpen = true;
     }
 
@@ -43,6 +48,7 @@ Singleton {
     }
 
     // Menu Bar trên màn hình đang focus lắng nghe các tín hiệu này
+    property int notchWidth: 0               // bề rộng tai thỏ đang hiện (Notch ghi, TopMenuBar chừa chỗ)
     property var dockPinnedIds: ({})        // desktop id → khoá ghim trên Dock (FloatingDock ghi)
     signal toggleControlCenter()
     signal toggleAppleMenu()
