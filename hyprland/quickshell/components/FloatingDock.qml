@@ -302,9 +302,8 @@ PanelWindow {
                 if (!cmd || uris.length === 0) { drop.accepted = false; return; }
                 drop.acceptProposedAction();
                 Quickshell.execDetached([SysInfo.scripts + "/dock-drop.py"].concat(cmd, uris));
-                if (m.kind === "trash") trashCheckSoon.restart();
-                else if (m.kind === "downloads") dlRefreshSoon.restart();
-                else dock.bounceIndex(i);
+                // Thùng rác / Tải về tự cập nhật qua dock-watch.py; thả lên app → icon nảy
+                if (m.kind !== "trash" && m.kind !== "downloads") dock.bounceIndex(i);
             }
         }
 
@@ -393,7 +392,6 @@ PanelWindow {
                             if (m.kind === "trash") {
                                 if (mouse.button === Qt.RightButton) Quickshell.execDetached(["gio", "trash", "--empty"]);
                                 else Quickshell.execDetached(["gio", "open", "trash:///"]);
-                                trashCheck.running = true;
                                 return;
                             }
                             if (m.action === "launchpad") { ShellState.toggleLaunchpad(); return; }
@@ -637,32 +635,27 @@ PanelWindow {
         }
     }
 
-    // ── Thùng rác: đầy / rỗng ──
+    // ── Thùng rác (đầy / rỗng) + Tải về (icon Stack, lưới khi bấm) ──
+    // scripts/dock-watch.py chờ sự kiện thay đổi thư mục (inotify) và in JSON khi có gì đổi:
+    // không còn hỏi 10 giây một lần (mỗi lần ls + file cho từng tệp).
     property bool trashFull: false
-    Process {
-        id: trashCheck
-        command: ["sh", "-c", "ls -A \"$HOME/.local/share/Trash/files\" 2>/dev/null | head -n1"]
-        stdout: StdioCollector { onStreamFinished: dock.trashFull = text.trim() !== "" }
-    }
-    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: { trashCheck.running = true; if (!dlProc.running) dlProc.running = true } }
-    Timer { id: trashCheckSoon; interval: 600; onTriggered: trashCheck.running = true }
-    Timer { id: dlRefreshSoon; interval: 600; onTriggered: if (!dlProc.running) dlProc.running = true }
-
-    // Tệp mới nhất trong Tải về: icon Stack trên Dock + lưới khi bấm vào
     property var dlFiles: []
     Process {
-        id: dlProc
-        command: ["sh", "-c", "d=\"$(xdg-user-dir DOWNLOAD 2>/dev/null || echo $HOME/Downloads)\"; cd \"$d\" 2>/dev/null || exit 0; ls -t | head -n 12 | while IFS= read -r f; do printf '%s\\t%s\\t%s\\n' \"$f\" \"$(file -b --mime-type -- \"$f\")\" \"$d/$f\"; done"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = text.split("\n").filter(l => l).map(l => {
-                    const p = l.split("\t");
-                    return { name: p[0], mime: p[1], path: p[2] };
-                });
-                if (JSON.stringify(v) !== JSON.stringify(dock.dlFiles)) dock.dlFiles = v;
+        id: dockWatch
+        running: true
+        command: [SysInfo.scripts + "/dock-watch.py"]
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const j = JSON.parse(line);
+                    dock.trashFull = j.trashFull === true;
+                    if (JSON.stringify(j.dl) !== JSON.stringify(dock.dlFiles)) dock.dlFiles = j.dl || [];
+                } catch (e) { console.warn("dock-watch:", e) }
             }
         }
+        onExited: dockWatchRestart.restart()
     }
+    Timer { id: dockWatchRestart; interval: 3000; onTriggered: dockWatch.running = true }
 
     // ── Downloads (lưới các file mới nhất) ──
     PopupWindow {
@@ -671,7 +664,6 @@ PanelWindow {
         readonly property var files: dock.dlFiles
         function toggle() {
             if (visible) { visible = false; return; }
-            if (!dlProc.running) dlProc.running = true;
             visible = true;
         }
         visible: false

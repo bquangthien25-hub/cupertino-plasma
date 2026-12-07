@@ -59,7 +59,6 @@ Singleton {
     }
     function toggleIme() {
         Quickshell.execDetached(["sh", "-c", "pgrep -x fcitx5 >/dev/null && exec fcitx5-remote -t"]);
-        imeProc.running = true;
     }
 
     Timer { id: soon; interval: 1500; onTriggered: root.refresh() }
@@ -84,19 +83,15 @@ Singleton {
     // Không ghi đè slider độ sáng ngay sau khi người dùng kéo.
     Timer { id: brightnessHold; interval: 3000 }
 
-    // fcitx5-remote -n → tên bộ gõ hiện tại (keyboard-us / unikey / bamboo).
-    // Chỉ hỏi khi fcitx5 ĐANG chạy: gọi fcitx5-remote khi chưa có fcitx5 sẽ làm D-Bus tự
-    // khởi động fcitx5 — trên bus dùng chung với phiên khác (vd. KDE dùng IBus) nó sẽ
-    // chiếm bộ gõ của phiên đó.
-    Timer { interval: 1000; running: true; repeat: true; onTriggered: if (!imeProc.running) imeProc.running = true }
+    // Chỉ báo E/V: scripts/ime-watch.py chạy suốt, hỏi fcitx5 qua D-Bus trong tiến trình và chỉ in
+    // khi đổi (trước đây mỗi giây bật sh + pgrep + fcitx5-remote ≈ 2% CPU liên tục).
+    // Không tự khởi động fcitx5 (xem ghi chú trong script).
     Process {
         id: imeProc
-        command: ["sh", "-c", "pgrep -x fcitx5 >/dev/null && exec fcitx5-remote -n"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const n = text.trim();
-                root.ime = (n === "" || n.startsWith("keyboard")) ? "E" : "V";
-            }
-        }
+        running: true
+        command: [root.scripts + "/ime-watch.py"]
+        stdout: SplitParser { onRead: line => { const v = line.trim(); if (v === "E" || v === "V") root.ime = v } }
+        onExited: imeRestart.restart()
     }
+    Timer { id: imeRestart; interval: 3000; onTriggered: imeProc.running = true }
 }

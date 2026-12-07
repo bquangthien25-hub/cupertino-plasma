@@ -154,7 +154,8 @@ Singleton {
         }
     }
     Timer { id: debounce; interval: 120; onTriggered: root.refresh() }
-    Timer { interval: 4000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    // Sự kiện Hyprland (bên dưới) đã cập nhật tức thì; hỏi định kỳ chỉ để phòng sự kiện bị lỡ
+    Timer { interval: 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 
     Connections {
         target: Hyprland
