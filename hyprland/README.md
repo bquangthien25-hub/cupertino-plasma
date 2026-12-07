@@ -53,6 +53,7 @@ giấy phép của Microsoft). Font thương mại khác (bộ font của Office
 | Việc | Cách làm |
 |---|---|
 | Cài app từ kho | **App Store** trên Dock (Fedora + Flathub). File `.rpm`, `.flatpakref` tải về cũng mở bằng App Store |
+| Cập nhật hệ thống | App Store › Cập nhật › **Khởi động lại & Cập nhật** (cập nhật offline lúc khởi động). Cần `scripts/session-manager.py` (tự chạy): App Store gọi `org.gnome.SessionManager.Reboot`, Hyprland không có gnome-session |
 | Cài AppImage | Nhấp đúp file `.AppImage` → **Chuyển vào Ứng dụng** (như kéo app vào Applications): file được chuyển vào `~/Applications`, có icon trong Launchpad/Spotlight. Chọn **Mở** để chạy thử không cài |
 | Gỡ app | Launchpad → **giữ chuột** trên một icon → các icon rung → bấm **✕** → **Xoá**. App Flatpak, AppImage và app RPM đều gỡ được; app RPM hỏi mật khẩu quản trị, và không gỡ nếu phần mềm khác cần nó. App lõi (Finder, App Store, Cài đặt, Terminal…) không có ✕. Tài liệu và cài đặt của người dùng được giữ lại |
 | Gỡ AppImage trong Finder | Kéo file trong thư mục **Ứng dụng** (thanh bên Finder) vào Thùng rác: mục Launchpad tự biến mất |
@@ -90,7 +91,7 @@ Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng n
  │ conf/plugins             hyprbars: 🔴🟡🟢 bên trái                                │
  │ conf/autostart ─┬─► quickshell ─► shell.qml                                       │
  │                 │     ├─ TopMenuBar ── ControlCenter (Wi-Fi/BT/VPN/tuned/80%)     │
- │                 │     ├─ FloatingDock (ghim · đang chạy · Downloads/ẩn/Thùng rác) │
+ │                 │     ├─ FloatingDock (ghim · đang chạy · Downloads/Thùng rác) │
  │                 │     ├─ SpotlightModal · Launchpad · MissionControl              │
  │                 │     ├─ AppSwitcher (Alt+Tab) · OSD (HUD âm lượng/độ sáng)          │
  │                 │     ├─ DesktopWidgets (đồng hồ · lịch · thời tiết · pin)        │
@@ -116,7 +117,7 @@ phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app l
 
 | Phím | Tác dụng |
 |---|---|
-| `Super Space` \* | Spotlight (tìm app · tính toán · `>` lệnh shell) |
+| `Super Space` \* | Spotlight (tìm app · tệp theo tên & nội dung · tính toán · đổi đơn vị/tiền tệ · `>` lệnh shell) |
 | `Super A` \* | Launchpad |
 | `Ctrl Alt T` \* | Terminal (kitty) |
 | `Super E` | Trình quản lý tệp |
@@ -124,7 +125,8 @@ phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app l
 | `Alt Tab` / `Alt Shift Tab` | Chuyển ứng dụng (giữ Alt để chọn trong dải icon, nhả Alt để chuyển; `Alt Esc` huỷ) |
 | `Alt F4` | Đóng cửa sổ |
 | `Super ↑` | Phóng to vừa màn hình / trả cỡ cũ (như nút xanh) |
-| `Super ↓` | Thu nhỏ cửa sổ xuống Dock (hiệu ứng Genie) |
+| `Super ←` / `Super →` | Xếp cửa sổ sang nửa trái / phải màn hình; bấm lại cùng phía trả cỡ cũ (cũng có trong menu Cửa sổ) |
+| `Super ↓` / `Super H` / `Super M` | Thu nhỏ cửa sổ xuống Dock (hiệu ứng Genie) |
 | `Super F` | Toàn màn hình |
 | `Super Shift F` | Thả nổi / xếp lát |
 | `Super` + kéo chuột trái / phải | Di chuyển / đổi kích thước cửa sổ |
@@ -144,6 +146,7 @@ phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app l
 | Vuốt **3 hoặc 4 ngón lên** · `Super Tab` \* · `Ctrl Alt ↑` | Mission Control |
 | Vuốt **3 hoặc 4 ngón xuống** · `Ctrl Alt ↓` | Cửa sổ đã ẩn (App Exposé) |
 | **Chụm 4 ngón** (ngón cái + 3 ngón) | Launchpad |
+| Vuốt **2 ngón trái/phải** | Lùi / tiến trong Firefox, Chrome (app tự xử lý). Hyprland không bắt được 2 ngón (libinput gửi thành cuộn), nên với app khác hãy gán **Lùi lại / Tiến tới** (gửi `Alt ←/→`) cho cử chỉ 3–4 ngón trong Cài đặt → Trackpad |
 | `Super 1..9` | Tới Space 1..9 |
 | `Super Shift 1..9` | Chuyển cửa sổ sang Space 1..9 |
 
@@ -153,7 +156,11 @@ phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app l
 |---|---|
 | `Print` \* | Toàn màn hình |
 | `Shift Print` \* | Vùng chọn bằng chuột |
-| `Super Shift S` \* | Vùng chọn + chú thích (satty) |
+| `Super Shift S` | Vùng chọn (như `Shift Print`) |
+| `Ctrl Shift Print` \* | Vùng chọn + chú thích (satty) |
+
+Chụp xong không mở cửa sổ nào: ảnh lưu và copy sẵn; muốn vẽ chú thích thì bấm **Chú thích** trên
+thông báo (`scripts/macos-screenshot.sh`).
 
 `Ctrl Space`: bật/tắt tiếng Việt (fcitx5).
 
@@ -173,14 +180,37 @@ Terminal) và **trình duyệt** Firefox / Chrome / Brave / Edge (Tệp · Sửa
 
 ### Cửa sổ
 
-🟡 / Super ↓ thu nhỏ: cửa sổ bay vào ô của nó trên Dock; bấm ô đó để cửa sổ nở ra về đúng chỗ cũ.
+🟡 / Super ↓ / Super H / Super M thu nhỏ: cửa sổ bay vào ô của nó trên Dock; bấm ô đó để cửa sổ nở ra
+về đúng chỗ cũ, trên Space đang xem (workspace gốc được ghi lại: `cupertino_restore(addr, …, true)`).
+
+Bấm icon app trên Dock, theo số cửa sổ của app (cửa sổ được nhận theo .desktop, khớp **chính xác**
+id / StartupWMClass — Chrome không bao giờ bị tính là Firefox). Mỗi cửa sổ một chấm dưới icon (tối
+đa 4); cửa sổ thu nhỏ không có ô riêng mà nằm chung icon app (hiệu ứng Genie bay vào đúng icon đó):
+* **0** — mở app, icon nảy tới khi cửa sổ đầu tiên hiện ra.
+* **1** — đã thu nhỏ hoặc ở Space khác: kéo về Space hiện tại + focus; đang bị che: đưa lên trên;
+  đang focus sẵn: thu nhỏ xuống Dock.
+* **≥ 2** — bảng chọn cửa sổ kính mờ ngay trên icon (tiêu đề, ● đang focus, "Đã thu nhỏ",
+  "Space N", Cửa sổ mới); chọn một cửa sổ → kéo về Space hiện tại + focus đúng cửa sổ đó.
+  Từ ngoài: `quickshell ipc call dock windows <app>`.
+* Chuột phải: các cửa sổ · Cửa sổ mới · Giữ trong Dock / Xoá khỏi Dock · Thoát. Chuột giữa: cửa sổ mới.
 🟢 / nhấp đúp thanh tiêu đề: phóng vừa vùng làm việc (chừa Menu Bar và Dock, không toàn màn hình);
 bấm lần nữa trả về kích thước & vị trí cũ. Toàn màn hình thật: Super F. (`hypr/conf/windowfx.lua`)
 
+Kéo tệp từ Tệp/trình duyệt thả lên Dock (`scripts/dock-drop.py`): lên icon app → mở tệp bằng app đó
+(icon nảy); lên Thùng rác → chuyển vào thùng rác; lên Tải về → chuyển vào `~/Downloads`. Icon Tải về
+hiện chồng 3 tệp mới nhất (ảnh thì xem trước), như Stacks.
+
+Spotlight tìm tệp qua chỉ mục LocalSearch có sẵn của Fedora (`scripts/spotlight-search.py`; không có thì
+dùng plocate): tên tệp trước, rồi nội dung tài liệu kèm đoạn trích. Enter mở, Shift Enter hiện trong
+Tệp. Đổi đơn vị/tiền tệ ở `quickshell/components/convert.js` (kiểm thử: `gjs hyprland/tests/convert.test.js`);
+tỷ giá từ open.er-api.com, lưu đệm 12 giờ ở `~/.cache/cupertino-plasma/rates.json`.
+
 ### Idle (hypridle)
 
-3 phút giảm sáng → 5 phút khoá → 7 phút tắt màn hình → 15 phút ngủ (chỉ khi
-dùng pin). Video đang phát sẽ chặn idle.
+Mặc định 3 phút giảm sáng → 5 phút khoá → 7 phút tắt màn hình → 15 phút ngủ (chỉ khi
+dùng pin). Video đang phát sẽ chặn idle. Đổi trong **Cài đặt → Màn hình khoá** (từng mốc, hoặc
+"Không bao giờ"): lưu `idle.*` trong `system.conf`, `scripts/idle-config.sh` sinh
+`~/.config/cupertino-plasma/hypridle.conf` rồi khởi động lại hypridle — áp dụng ngay.
 
 ## Chữ & Quick Look
 
@@ -282,6 +312,7 @@ bên GNOME không ảnh hưởng Hyprland (và ngược lại).
 | Portal | `xdg-desktop-portal/hyprland-portals.conf` (hyprland: chia sẻ/chụp màn hình; gtk: hộp thoại file, Settings; không dùng backend gnome). `systemd/xdg-desktop-portal-gtk.service.d/` cho portal-gtk đọc keyfile **chỉ khi** phiên là Hyprland |
 | Qt | `qt6ct/`, `qt5ct/` (bảng màu `macOS-Light`/`macOS-Dark`, icon WhiteSur, font Inter, nút hộp thoại kiểu Mac). Dùng khi đã cài `qt6ct qt5ct`; chưa cài thì tự dùng cầu nối `gtk3` |
 | Phiên | `XDG_CURRENT_DESKTOP=Hyprland` (không giả GNOME). Cài đặt hệ thống là app riêng (Quickshell): Wi-Fi, Bluetooth, Mạng, Âm thanh, Màn hình, Bàn phím, Chuột, Máy in… — không cần gnome-control-center hay KDE |
+| Cài đặt tự làm, không mở app khác | **Dung lượng** (`scripts/storage-info.py`, thay baobab) · **Cập nhật phần mềm** (`scripts/software-update.py`: app Flatpak cập nhật ngay; gói hệ thống tải về rồi cài khi khởi động lại, giữ nguyên bộ Hyprland/Quickshell — thay GNOME Software) · **Báo cáo hệ thống** (`scripts/system-report.py`, thay fastfetch) · **Đổi mật khẩu** (`scripts/change-password.py`, passwd trong pty, mật khẩu qua stdin) · **Gõ tiếng Việt** (`scripts/ime-settings.py`, cấu hình fcitx5/Unikey qua D-Bus, thay fcitx5-configtool) · **VPN** (nhập .conf WireGuard / .ovpn OpenVPN bằng nmcli; bấm một kết nối để sửa TCP/IP, DNS, proxy, MTU — thay nm-connection-editor) · **Thêm máy in** (tìm bằng lpinfo / nhập IP, in không cần driver; hàng đợi in ngay trong trang) · chọn tệp qua portal chuẩn (`scripts/pick-file.py`, thay zenity) |
 
 Đổi Sáng/Tối: System Settings › Giao diện (shell đổi ngay; app GTK 4, Firefox, kitty đổi ngay;
 app GTK 3 / Qt đang mở đổi ở lần mở sau). Đổi font, cursor: sửa biến đầu `scripts/hypr-appearance.sh`,
@@ -299,8 +330,10 @@ rồi đăng nhập lại hoặc chạy `scripts/hypr-appearance.sh && systemctl
     Plugin nhỏ `plugins/cupertino-minimize` (build cùng `scripts/build-hyprbars.sh`) tự
     phân biệt hai loại theo giao thức xdg-decoration, nên không bao giờ có 2 bộ nút
     và không cần danh sách app.
-  * Plugin này cũng bật nút 🟡 cho app GTK4 (Hyprland không báo khả năng "thu nhỏ", nên
-    GTK4 vẽ nút vàng mờ): bấm 🟡 thu nhỏ cửa sổ xuống Dock như macOS.
+  * Plugin này cũng làm nút 🟡 chạy với **mọi** app Wayland: báo khả năng "thu nhỏ" (GTK4
+    mới bật nút), và vì Hyprland 0.57 nhận nhưng bỏ qua yêu cầu `set_minimized` (Chrome,
+    Firefox, Electron, Qt tưởng đã thu nhỏ, ngừng vẽ → "đơ"), plugin tự phát sự kiện
+    `window.minimize` → `cupertino_minimize()` — cùng đường với 🟡 hyprbars và Super H/M/↓.
   * Firefox: `scripts/firefox-macos.sh` (chạy mỗi lần đăng nhập) thay nút − ▢ × bằng
     🔴🟡🟢 qua `userChrome.css` của từng profile.
   * VS Code/Cursor: `install.sh` đặt `"window.titleBarStyle": "native"`.

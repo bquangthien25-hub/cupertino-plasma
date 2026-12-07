@@ -10,11 +10,25 @@ hl.on("hyprland.start", function()
     -- (hypr-appearance.sh trước: ghi giao diện macOS vào keyfile GSettings RIÊNG của
     --  Hyprland để portal-gtk đọc đúng ngay khi khởi động; restart portal-gtk phòng khi
     --  nó đã chạy từ trước với giá trị cũ.)
-    hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/hypr-appearance.sh; dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE && systemctl --user try-restart xdg-desktop-portal-gtk.service; systemctl --user start hyprland-macos-session.target'")
+    hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/hypr-appearance.sh; dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_CLASS HYPRLAND_INSTANCE_SIGNATURE && systemctl --user try-restart xdg-desktop-portal-gtk.service; systemctl --user start hyprland-macos-session.target'")
 
     hl.exec_cmd("hyprctl setcursor macOS 24")
-    hl.exec_cmd("fcitx5 -d --replace")                       -- bộ gõ tiếng Việt
+    -- bộ gõ tiếng Việt. fcitx5 có bàn phím riêng (keyboard-us trong profile): máy bàn phím khác
+    -- thì đổi theo kiểu bàn phím hệ thống trước khi chạy, không thì gõ sai ký tự.
+    local kb = CUPERTINO_KB or { layout = "us", variant = "" }
+    local fx = string.match(kb.layout, "^[%w_]+") or "us"
+    local fv = string.match(kb.variant or "", "^[%w_]+")
+    if fv then fx = fx .. "-" .. fv end
+    if fx ~= "us" then
+        hl.exec_cmd("sh -c 'p=\"$HOME/.config/fcitx5/profile\"; [ -f \"$p\" ] && sed -i -e \"s/^Default Layout=.*/Default Layout=" .. fx
+            .. "/\" -e \"s/^Name=keyboard-.*/Name=keyboard-" .. fx .. "/\" \"$p\"; exec fcitx5 -d --replace'")
+    else
+        hl.exec_cmd("fcitx5 -d --replace")
+    end
     hl.exec_cmd("systemctl --user start hyprpolkitagent")    -- hộp thoại xác thực
+    -- org.gnome.SessionManager tối giản: App Store "Cập nhật & Khởi động lại" (và app khác) gọi
+    -- Reboot/Shutdown qua đây → systemd-logind. Không có thì App Store huỷ cập nhật, im lặng.
+    hl.exec_cmd(DOTFILES .. "/scripts/session-manager.py")
     hl.exec_cmd("wl-paste --type text  --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
@@ -24,7 +38,8 @@ hl.on("hyprland.start", function()
     -- ensure-wallpaper.sh: tạo/sửa ~/.config/cupertino-plasma/wallpaper.conf nếu thiếu hoặc
     -- ảnh không còn, vì hyprpaper/hyprlock dừng hẳn khi file nguồn lỗi.
     hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/ensure-wallpaper.sh; exec hyprpaper'")
-    hl.exec_cmd("hypridle")
+    -- hypridle chạy với cấu hình sinh từ Cài đặt → Màn hình khoá (thời gian chờ), xem scripts/idle-config.sh
+    hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/idle-config.sh write && exec hypridle -c \"$HOME/.config/cupertino-plasma/hypridle.conf\" || exec hypridle'")
 end)
 
 -- Thoát Hyprland: tắt graphical-session.target để không rò sang phiên GNOME sau đó.

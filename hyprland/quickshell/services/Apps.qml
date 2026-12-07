@@ -31,6 +31,80 @@ Singleton {
         const last = cls.split(".").pop();
         return last.charAt(0).toUpperCase() + last.slice(1);
     }
+    // ── Nhận diện app CHÍNH XÁC (Dock, chấm đang chạy, bảng chọn cửa sổ) ──
+    // Một cửa sổ thuộc một .desktop khi class (hoặc initialClass) TRÙNG KHỚP — không phân biệt
+    // hoa thường — với một trong các khoá của entry: id ("google-chrome", "org.mozilla.firefox"),
+    // phần cuối id ("firefox") hoặc StartupWMClass. Không dùng regex / heuristic: "google-chrome"
+    // không bao giờ khớp Firefox, Chrome PWA ("chrome-<id>-Default") không bị gộp vào Chrome.
+    function classKeys(entry) {
+        if (!entry) return [];
+        const k = [entry.id, entry.id.split(".").pop()];
+        if (entry.startupClass) k.push(entry.startupClass);
+        return k.map(s => s.toLowerCase());
+    }
+    // class (chữ thường) → id .desktop; ưu tiên: trùng id > StartupWMClass > phần cuối id
+    readonly property var classIndex: {
+        const idx = {}, rank = {};
+        for (const e of DesktopEntries.applications.values) {
+            if (!e || !e.id || e.noDisplay) continue;
+            const put = (k, r) => {
+                if (!k) return;
+                k = k.toLowerCase();
+                if (rank[k] === undefined || r < rank[k]) { idx[k] = e.id; rank[k] = r; }
+            };
+            put(e.id, 0);
+            put(e.startupClass, 1);
+            put(e.id.split(".").pop(), 2);
+        }
+        return idx;
+    }
+    // Khoá nhóm của một cửa sổ: id .desktop nếu có, không thì "class:<class>"
+    function appKeyFor(c) {
+        const cls = (c.class || c.initialClass || "");
+        const id = classIndex[cls.toLowerCase()] || classIndex[(c.initialClass || "").toLowerCase()];
+        return id ? id : "class:" + cls;
+    }
+    // Cửa sổ thuộc Dock: ở Space thường hoặc đã thu nhỏ (special:minimized)
+    function dockWindow(c) {
+        return c.workspace && (c.workspace.id > 0 || c.workspace.name === "special:minimized") && c.mapped !== false;
+    }
+    function isMinimized(c) { return c.workspace && c.workspace.name === "special:minimized" }
+    // Mọi cửa sổ của một .desktop (khớp chính xác theo classKeys)
+    function windowsForEntry(entry) {
+        const keys = classKeys(entry);
+        if (keys.length === 0) return [];
+        return clients.filter(c => dockWindow(c)
+            && (keys.includes((c.class || "").toLowerCase()) || keys.includes((c.initialClass || "").toLowerCase())));
+    }
+    function activeWsId() { return Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1 }
+    function activeAddress() {
+        const a = clients.find(c => c.focusHistoryID === 0);
+        return a ? a.address : "";
+    }
+    // Kéo cửa sổ về Space hiện tại (thu nhỏ → nở ra từ Dock) rồi focus
+    function bringHere(c) {
+        if (!/^0x[0-9a-fA-F]+$/.test(c.address)) return;
+        if (isMinimized(c)) { restore(c); return; }
+        Quickshell.execDetached(["hyprctl", "eval", `cupertino_bring("${c.address}")`]);
+    }
+    function minimizeAddress(addr) {
+        if (!/^0x[0-9a-fA-F]+$/.test(addr)) return;
+        Quickshell.execDetached(["hyprctl", "eval", `cupertino_minimize_addr("${addr}")`]);
+    }
+    // Bấm trái icon Dock, theo số cửa sổ của app:
+    //   0 → "launch" (Dock mở app + nảy) · ≥2 → "picker" (Dock hiện bảng chọn cửa sổ)
+    //   1 → đã thu nhỏ / ở Space khác: kéo về đây + focus; ở đây nhưng bị che: focus + đưa lên;
+    //       đang focus sẵn: thu nhỏ xuống Dock.
+    function dockClick(wins) {
+        if (!wins || wins.length === 0) return "launch";
+        if (wins.length >= 2) return "picker";
+        const w = wins[0];
+        if (isMinimized(w) || w.workspace.id !== activeWsId()) bringHere(w);
+        else if (w.address === activeAddress()) minimizeAddress(w.address);
+        else focusAddress(w.address);
+        return "done";
+    }
+
     // Cửa sổ thuộc một nhóm class (regex, không phân biệt hoa thường)
     function windowsOf(re) {
         const r = new RegExp(re, "i");

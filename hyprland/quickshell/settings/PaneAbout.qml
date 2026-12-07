@@ -39,7 +39,7 @@ Column {
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 10
-        SButton { text: Tr.t("System Report…", "Báo cáo hệ thống…"); onClicked: Quickshell.execDetached(["kitty", "--class", "about-this-mac", "--hold", "fastfetch"]) }
+        SButton { text: Tr.t("System Report…", "Báo cáo hệ thống…"); onClicked: ShellState.settingsPane = "systemreport" }
         SButton { text: "GitHub…"; onClicked: Qt.openUrlExternally("https://github.com/bquangthien25-hub/cupertino-plasma") }
     }
     // Trình cài đặt có giao diện (setup.sh): cập nhật, đổi sang bản KDE, gỡ

@@ -37,7 +37,7 @@ local SHORTCUTS = {
     clipboard           = { "SUPER + V",           hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh") },
     screenshot_full     = { "Print",               hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh full") },
     screenshot_region   = { "SHIFT + Print",       hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region") },
-    screenshot_annotate = { "SUPER + SHIFT + S",   hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate") },
+    screenshot_annotate = { "CTRL + SHIFT + Print", hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate") },
     lock                = { "SUPER + L",           hl.dsp.exec_cmd("pidof hyprlock || hyprlock") },
     force_quit          = { "CTRL + ALT + Escape", hl.dsp.window.kill() },
 }

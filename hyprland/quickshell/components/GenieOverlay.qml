@@ -60,13 +60,26 @@ Scope {
         if (!busy || shown) return;
         noContent.stop();
         shown = true;
-        if (mode === "min") Quickshell.execDetached(["hyprctl", "eval", `cupertino_genie_hide("${addr}")`]);
+        // Chỉ giấu cửa sổ thật SAU khi lớp phủ đã trình chiếu khung hình có các dải (onFrameSwapped
+        // bên dưới). Giấu ngay lúc này thì có 1 khung trống: cửa sổ đã mất mà dải chưa vẽ → nháy đen.
+        if (mode === "min") hidePending = true;
         anim.from = t;
         anim.to = mode === "min" ? 1 : 0;
         anim.duration = mode === "min" ? 560 : 500;
         anim.restart();
     }
+    property bool hidePending: false
+    function hideReal() {
+        if (!hidePending) return;
+        hidePending = false;
+        Quickshell.execDetached(["hyprctl", "eval", `cupertino_genie_hide("${addr}")`]);
+    }
+    // khung đã lên màn hình → chờ thêm 1 khung cho compositor nhận rồi mới giấu
+    Timer { id: hideAfterFrame; interval: 16; onTriggered: root.hideReal() }
+    // dự phòng: không nhận được frameSwapped
+    Timer { id: hideFallback; interval: 120; running: root.hidePending; onTriggered: root.hideReal() }
     function finish() {
+        hideReal();
         anim.stop();
         if (mode === "restore") Quickshell.execDetached(["hyprctl", "eval", `cupertino_genie_show("${addr}")`]);
         mode = "";
@@ -139,6 +152,11 @@ Scope {
                 onHasContentChanged: if (hasContent) root.contentReady()
                 Component.onCompleted: captureFrame()
             }
+        }
+
+        Connections {
+            target: win.contentItem ? win.contentItem.Window.window : null
+            function onFrameSwapped() { if (root.hidePending && root.shown) hideAfterFrame.start() }
         }
 
         Repeater {

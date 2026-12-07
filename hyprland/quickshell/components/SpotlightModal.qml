@@ -2,12 +2,17 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import Quickshell.Io
 import qs
 import qs.services
+import "convert.js" as Convert
 
 // Spotlight (Cmd+Space): ô tìm kiếm kính mờ giữa màn hình.
 //   tên app  → mở app        |  2*(3+4)  → máy tính nhanh (Enter = copy kết quả)
 //   > lệnh   → chạy lệnh shell (Enter: chạy nền, Shift+Enter: chạy trong kitty và giữ cửa sổ)
+//   5 km to mi · 100 usd · 37 c → đổi đơn vị / tiền tệ (convert.js; tỷ giá cache 12 giờ)
+//   tên / nội dung tệp → mục "Tài liệu" (LocalSearch, scripts/spotlight-search.py).
+//     Enter: mở tệp · Shift+Enter: hiện trong Finder
 PanelWindow {
     id: win
     visible: ShellState.spotlightOpen
@@ -31,16 +36,63 @@ PanelWindow {
             return String(Math.round(v * 1e10) / 1e10);
         } catch (e) { return ""; }
     }
-    readonly property var results: isCmd || mathResult !== "" ? [] : AppSearch.query(q, 8)
+    // Đổi đơn vị / tiền tệ
+    property var rates: null
+    readonly property var conv: isCmd || mathResult !== "" ? null : Convert.convert(q, rates)
+    readonly property bool hasConv: conv !== null && conv.pending !== true
+    FileView {
+        path: Quickshell.env("HOME") + "/.cache/cupertino-plasma/rates.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: { try { win.rates = JSON.parse(text()).rates } catch (e) {} }
+    }
+    Process { id: ratesProc; command: [SysInfo.scripts + "/spotlight-search.py", "rates"] }
+
+    readonly property var apps: isCmd || mathResult !== "" || hasConv ? [] : AppSearch.query(q, 5)
+    // Tài liệu: tìm sau khi ngừng gõ 180 ms
+    property var files: []
+    property string filesFor: ""
+    Timer {
+        id: fileDelay
+        interval: 180
+        onTriggered: {
+            const t = win.q.trim();
+            if (t.length < 2 || win.isCmd || win.mathResult !== "" || win.hasConv) { win.files = []; return; }
+            if (fileProc.running) { fileDelay.restart(); return; }
+            fileProc.query = t;
+            fileProc.command = [SysInfo.scripts + "/spotlight-search.py", "files", t];
+            fileProc.running = true;
+        }
+    }
+    onQChanged: { if (q.trim().length < 2) files = []; fileDelay.restart() }
+    Process {
+        id: fileProc
+        property string query: ""
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (fileProc.query !== win.q.trim()) return;   // đã gõ tiếp
+                try { win.files = JSON.parse(text) } catch (e) { win.files = [] }
+            }
+        }
+    }
+    function fileIcon(f) {
+        if (f.mime === "inode/directory") return "folder";
+        if (f.mime === "") return "text-x-generic";
+        return f.mime.replace("/", "-");
+    }
+    // Một danh sách để di chuyển bằng phím: app trước, tài liệu sau
+    readonly property var results: apps.map(e => ({ kind: "app", e: e })).concat(files.map(f => ({ kind: "file", f: f })))
 
     onVisibleChanged: {
-        if (visible) { input.text = ShellState.spotlightPrefill; ShellState.spotlightPrefill = ""; selected = 0; input.forceActiveFocus(); }
+        if (visible) { ratesProc.running = true; input.text = ShellState.spotlightPrefill; ShellState.spotlightPrefill = ""; selected = 0; input.forceActiveFocus(); }
     }
-    onResultsChanged: selected = 0
+    onAppsChanged: selected = 0   // tài liệu đến sau không làm mất chỗ đang chọn
     onTopNameChanged: ShellState.spotlightTop = topName
     readonly property string topName: isCmd ? "> " + q.slice(1).trim()
         : mathResult !== "" ? "= " + mathResult
-        : results.length > 0 ? results[Math.min(selected, results.length - 1)].name : ""
+        : hasConv ? conv.text
+        : results.length > 0 ? (r => r.kind === "app" ? r.e.name : r.f.name)(results[Math.min(selected, results.length - 1)]) : ""
     Connections {
         target: ShellState
         function onSpotlightAcceptRequested() { if (win.visible) win.accept(false) }
@@ -53,8 +105,13 @@ PanelWindow {
             if (cmd !== "") Quickshell.execDetached(shift ? ["kitty", "--hold", "sh", "-c", cmd] : ["sh", "-c", cmd]);
         } else if (mathResult !== "") {
             Quickshell.execDetached(["wl-copy", mathResult]);
+        } else if (hasConv) {
+            Quickshell.execDetached(["wl-copy", conv.result]);
         } else if (results.length > 0) {
-            results[Math.min(selected, results.length - 1)].execute();
+            const r = results[Math.min(selected, results.length - 1)];
+            if (r.kind === "app") r.e.execute();
+            else if (shift) Quickshell.execDetached(["nautilus", "--select", r.f.path]);   // hiện trong Finder
+            else Quickshell.execDetached(["xdg-open", r.f.path]);
         }
         close();
     }
@@ -126,7 +183,7 @@ PanelWindow {
             Item {
                 id: extra
                 width: parent.width
-                height: win.mathResult !== "" || win.isCmd ? 64 : list.height > 0 ? list.height + 12 : 0
+                height: win.mathResult !== "" || win.isCmd || win.hasConv ? 64 : list.height > 0 ? list.height + 12 : 0
 
                 // Máy tính
                 Row {
@@ -143,6 +200,25 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         Text { textFormat: Text.PlainText; text: "= " + win.mathResult; color: Theme.text; font.family: Theme.font; font.pixelSize: 22 }
                         Text { textFormat: Text.PlainText; text: Tr.t("Press Enter to copy the result", "Enter để copy kết quả"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
+                    }
+                }
+                // Đổi đơn vị / tiền tệ
+                Row {
+                    visible: win.hasConv
+                    x: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 14
+                    Rectangle {
+                        width: 36; height: 36; radius: 9; color: win.hasConv && win.conv.currency ? Theme.green : Theme.accent
+                        anchors.verticalCenter: parent.verticalCenter
+                        Glyph { anchors.centerIn: parent; code: win.hasConv && win.conv.currency ? 0xF01C1 : 0xF04E1; size: 18; color: "white" }
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text { textFormat: Text.PlainText; text: win.hasConv ? win.conv.text : ""; color: Theme.text; font.family: Theme.font; font.pixelSize: 22 }
+                        Text { textFormat: Text.PlainText; text: Tr.t("Press Enter to copy the result", "Enter để copy kết quả")
+                                                                + (win.hasConv && win.conv.currency ? Tr.t(" · approximate rate", " · tỷ giá tham khảo") : "")
+                               color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                 }
                 // Lệnh shell
@@ -162,61 +238,84 @@ PanelWindow {
                         Text { textFormat: Text.PlainText; text: Tr.t("Enter: run in background  ·  Shift+Enter: run in Terminal", "Enter: chạy nền  ·  Shift+Enter: chạy trong Terminal"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11 }
                     }
                 }
-                // Ứng dụng
+                // Ứng dụng + Tài liệu
                 Column {
                     id: list
                     y: 6
                     width: parent.width
-                    visible: !win.isCmd && win.mathResult === ""
-                    Text {
-                        textFormat: Text.PlainText
-                        visible: win.results.length > 0
-                        x: 18
-                        height: 22
-                        text: Tr.t("Applications", "Ứng dụng")
-                        color: Theme.textDim
-                        font.family: Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
-                        verticalAlignment: Text.AlignVCenter
-                    }
+                    visible: !win.isCmd && win.mathResult === "" && !win.hasConv
                     Repeater {
                         model: win.results
-                        delegate: Rectangle {
+                        delegate: Column {
+                            id: rowItem
                             required property var modelData
                             required property int index
-                            x: 8
-                            width: list.width - 16
-                            height: 42
-                            radius: 8
-                            color: index === win.selected ? Theme.accent : "transparent"
-                            IconImage {
-                                id: ic
-                                x: 10
-                                width: 30; height: 30
-                                anchors.verticalCenter: parent.verticalCenter
-                                source: Quickshell.iconPath(modelData.icon, "application-x-executable")
-                                asynchronous: true
-                            }
+                            readonly property bool isApp: modelData.kind === "app"
+                            readonly property bool header: index === 0 || win.results[index - 1].kind !== modelData.kind
+                            width: list.width
                             Text {
                                 textFormat: Text.PlainText
-                                anchors.left: ic.right; anchors.leftMargin: 12
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData.name
-                                color: Theme.text
-                                font.family: Theme.font; font.pixelSize: 14
+                                visible: rowItem.header
+                                x: 18
+                                height: 24
+                                text: rowItem.isApp ? Tr.t("Applications", "Ứng dụng") : Tr.t("Documents", "Tài liệu")
+                                color: Theme.textDim
+                                font.family: Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
+                                verticalAlignment: Text.AlignVCenter
                             }
-                            Text {
-                                textFormat: Text.PlainText
-                                anchors.right: parent.right; anchors.rightMargin: 12
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData.genericName || ""
-                                color: index === win.selected ? Qt.rgba(1, 1, 1, 0.75) : Theme.textFaint
-                                font.family: Theme.font; font.pixelSize: 12
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onEntered: win.selected = index
-                                onClicked: { win.selected = index; win.accept(false) }
+                            Rectangle {
+                                x: 8
+                                width: list.width - 16
+                                height: rowItem.isApp ? 42 : 46
+                                radius: 8
+                                color: rowItem.index === win.selected ? Theme.accent : "transparent"
+                                readonly property bool sel: rowItem.index === win.selected
+                                IconImage {
+                                    id: ic
+                                    x: 10
+                                    width: 30; height: 30
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    source: rowItem.isApp ? Quickshell.iconPath(rowItem.modelData.e.icon, "application-x-executable")
+                                                          : Quickshell.iconPath(win.fileIcon(rowItem.modelData.f), "text-x-generic")
+                                    asynchronous: true
+                                }
+                                Column {
+                                    anchors.left: ic.right; anchors.leftMargin: 12
+                                    anchors.right: side.left; anchors.rightMargin: 10
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    Text {
+                                        textFormat: Text.PlainText
+                                        width: parent.width; elide: Text.ElideMiddle
+                                        text: rowItem.isApp ? rowItem.modelData.e.name : rowItem.modelData.f.name
+                                        color: Theme.text
+                                        font.family: Theme.font; font.pixelSize: 14
+                                    }
+                                    Text {   // tài liệu: đoạn trích nội dung, hoặc thư mục chứa
+                                        textFormat: Text.PlainText
+                                        visible: !rowItem.isApp
+                                        width: parent.width; elide: Text.ElideRight
+                                        text: rowItem.isApp ? "" : (rowItem.modelData.f.snippet || rowItem.modelData.f.dir)
+                                        color: parent.parent.sel ? Qt.rgba(1, 1, 1, 0.75) : Theme.textDim
+                                        font.family: Theme.font; font.pixelSize: 11
+                                    }
+                                }
+                                Text {
+                                    id: side
+                                    textFormat: Text.PlainText
+                                    anchors.right: parent.right; anchors.rightMargin: 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.min(implicitWidth, 200); elide: Text.ElideLeft
+                                    text: rowItem.isApp ? (rowItem.modelData.e.genericName || "")
+                                                        : (rowItem.modelData.f.snippet ? rowItem.modelData.f.dir : "")
+                                    color: parent.sel ? Qt.rgba(1, 1, 1, 0.75) : Theme.textFaint
+                                    font.family: Theme.font; font.pixelSize: 12
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onEntered: win.selected = rowItem.index
+                                    onClicked: mouse => { win.selected = rowItem.index; win.accept(mouse.modifiers & Qt.ShiftModifier) }
+                                }
                             }
                         }
                     }

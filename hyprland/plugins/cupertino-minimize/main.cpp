@@ -8,14 +8,21 @@
 //
 // Cách làm: khi một cửa sổ Wayland mở, gửi lại wm_capabilities có thêm MINIMIZE và
 // WINDOW_MENU, rồi xếp một configure (wm_capabilities được áp dụng ở configure kế tiếp).
-// Khi người dùng bấm 🟡, app gửi set_minimized → Hyprland phát sự kiện "window.minimize"
-// → hypr/conf/rules.lua chuyển cửa sổ xuống Dock (special:minimized).
+// Khi người dùng bấm 🟡, app gửi xdg_toplevel.set_minimized. Hyprland 0.57 NHẬN nhưng BỎ yêu
+// cầu đó (XDGShell đặt requestsMinimize rồi phát stateChanged; CWindow::onUpdateState chỉ đọc
+// fullscreen/maximized, CWaylandBackend::setMinimized rỗng) và không phát "window.minimize".
+// Hậu quả: Chrome/Firefox/Electron/Qt tưởng mình đã thu nhỏ, ngừng vẽ → cửa sổ "đơ" tại chỗ.
+// Vì vậy plugin nghe stateChanged của từng toplevel và tự phát window.minimize →
+// hypr/conf/rules.lua → cupertino_minimize() (cùng đường với 🟡 hyprbars, Super+H/M/↓).
 //
 // Ngoài ra: gắn tag "cupertino_csd" cho cửa sổ tự vẽ thanh tiêu đề (xem wantsServerSide).
 //
 // Build: hyprland/scripts/build-hyprbars.sh (dùng chung cây header khớp phiên bản).
 
 #include <any>
+#include <algorithm>
+#include <unordered_map>
+#include <vector>
 #include <cstdio>
 #include <cstdlib>
 #include <hyprland/src/plugins/PluginAPI.hpp>
@@ -62,26 +69,75 @@ static void advertise(CXDGToplevelResource* tl) {
 // titleBarStyle native…) thì cần thanh hyprbars; còn lại (GTK3/4, libadwaita, Firefox,
 // Chrome, Electron khung tự vẽ…) đã có nút riêng → gắn tag "cupertino_csd", và
 // hypr/conf/plugins.lua tắt hyprbars cho tag này. Nhờ vậy không cần danh sách app.
-static bool wantsServerSide(CXDGToplevelResource* tl) {
+// 1 = server-side (cần hyprbars), 0 = client-side (app tự vẽ), -1 = chưa biết (chưa thương lượng)
+static int decorationMode(CXDGToplevelResource* tl) {
     if (PROTO::xdgDecoration) {
         auto it = PROTO::xdgDecoration->m_decorations.find(tl->m_resource->resource());
-        if (it != PROTO::xdgDecoration->m_decorations.end() && it->second)
-            return it->second->mostRecentlySent == ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE;
+        if (it != PROTO::xdgDecoration->m_decorations.end() && it->second && it->second->mostRecentlySent != 0)
+            return it->second->mostRecentlySent == ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE ? 1 : 0;
     }
     if (PROTO::serverDecorationKDE) {
         auto owner = tl->m_owner.lock();
         auto surf  = owner ? owner->m_surface.lock() : nullptr;
         for (auto& d : PROTO::serverDecorationKDE->m_decos)
-            if (d && surf && d->m_surf == surf)
-                return d->m_mostRecentlySent == ORG_KDE_KWIN_SERVER_DECORATION_MODE_SERVER;
+            if (d && surf && d->m_surf == surf && d->m_mostRecentlySent != 0)
+                return d->m_mostRecentlySent == ORG_KDE_KWIN_SERVER_DECORATION_MODE_SERVER ? 1 : 0;
     }
-    return false;
+    return -1;
+}
+static bool wantsServerSide(CXDGToplevelResource* tl) {
+    return decorationMode(tl) == 1;
 }
 
-static void tagCSD(PHLWINDOW w) {
+// toplevel → listener stateChanged (để phát window.minimize khi app xin thu nhỏ)
+struct SMinHook {
+    WP<CXDGToplevelResource> toplevel;
+    CHyprSignalListener      listener;
+};
+static std::unordered_map<CXDGToplevelResource*, SMinHook> g_minHooks;
+
+static void hookMinimize(SP<CXDGToplevelResource> tl) {
+    std::erase_if(g_minHooks, [](const auto& kv) { return kv.second.toplevel.expired(); });
+    if (!tl || g_minHooks.contains(tl.get()))
+        return;
+    WP<CXDGToplevelResource> weak = tl;
+    g_minHooks[tl.get()]          = {weak, tl->m_events.stateChanged.listen([weak] {
+        const auto TL = weak.lock();
+        // requestsMinimize chỉ có giá trị trong lúc stateChanged đang phát (bị reset ngay sau)
+        if (!TL || !TL->m_state.requestsMinimize.value_or(false))
+            return;
+        const auto W = TL->m_window.lock();
+        if (!W)
+            return;
+        if (getenv("CUPERTINO_MINIMIZE_DEBUG"))
+            fprintf(stderr, "[cupertino-minimize] set_minimized from %p\n", (void*)W.get());
+        Event::bus()->m_events.window.minimize.emit(W, true);
+    })};
+}
+
+static void dispatchTag(PHLWINDOW w, const char* tag) {
     char buf[160];
-    snprintf(buf, sizeof buf, "hl.dsp.window.tag({ tag = \"+cupertino_csd\", window = \"address:0x%lx\" })", (unsigned long)(uintptr_t)w.get());
+    snprintf(buf, sizeof buf, "hl.dsp.window.tag({ tag = \"%s\", window = \"address:0x%lx\" })", tag, (unsigned long)(uintptr_t)w.get());
     HyprlandAPI::invokeHyprctlCommand("dispatch", buf);
+}
+
+// Cửa sổ đã gắn cupertino_csd. Mỗi lần đọc lại config (hyprctl reload…) Hyprland XOÁ tag động →
+// app tự vẽ nút (không có trong danh sách CSD_APPS) bị hyprbars vẽ thêm thanh = 2 bộ nút.
+// Sau reload: gắn lại tag cho các cửa sổ này.
+static std::vector<PHLWINDOWREF> g_csdWindows;
+
+static void tagCSD(PHLWINDOW w) {
+    std::erase_if(g_csdWindows, [](const auto& r) { return !r; });
+    if (std::ranges::none_of(g_csdWindows, [&](const auto& r) { return r.lock() == w; }))
+        g_csdWindows.emplace_back(w);
+    dispatchTag(w, "+cupertino_csd");
+}
+
+static void onConfigReloaded() {
+    std::erase_if(g_csdWindows, [](const auto& r) { return !r; });
+    for (auto& r : g_csdWindows)
+        if (auto w = r.lock())
+            dispatchTag(w, "+cupertino_csd");
 }
 
 static void onWindowOpen(PHLWINDOW w) {
@@ -94,6 +150,7 @@ static void onWindowOpen(PHLWINDOW w) {
         if (tl->m_window.lock() == w) {
             hit++;
             advertise(tl.get());
+            hookMinimize(tl);
             if (tl->m_resource && !wantsServerSide(tl.get()))
                 tagCSD(w);
         }
@@ -113,16 +170,23 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     }
 
     static auto P = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { onWindowOpen(w); });
+    static auto P2 = Event::bus()->m_events.config.reloaded.listen([] { onConfigReloaded(); });
 
     // Cửa sổ đã mở trước khi nạp plugin
     if (PROTO::xdgShell)
         for (auto& tl : PROTO::xdgShell->m_toplevels) {
             advertise(tl.get());
-            if (auto w = tl->m_window.lock(); w && tl->m_resource && !wantsServerSide(tl.get()))
+            hookMinimize(tl);
+            // Nạp lại plugin giữa phiên (build-hyprbars.sh): chỉ gắn tag khi CHẮC app tự vẽ viền.
+            // "Chưa biết" mà gắn tag thì hyprbars giấu thanh của app cần nó (VS Code native titlebar)
+            // và không hiện lại kể cả khi tag mất sau reload (hyprbars chỉ xét lại khi rule đổi).
+            if (auto w = tl->m_window.lock(); w && tl->m_resource && decorationMode(tl.get()) == 0)
                 tagCSD(w);
         }
 
-    return {"cupertino-minimize", "Yellow minimize button for GTK4 apps; tags client-decorated windows (cupertino_csd)", "Cupertino Plasma", "1.0"};
+    return {"cupertino-minimize", "Yellow minimize button for every Wayland app (GTK4, Chrome, Firefox…); tags client-decorated windows (cupertino_csd)", "Cupertino Plasma", "1.0"};
 }
 
-APICALL EXPORT void PLUGIN_EXIT() {}
+APICALL EXPORT void PLUGIN_EXIT() {
+    g_minHooks.clear();
+}

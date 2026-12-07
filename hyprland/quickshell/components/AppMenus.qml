@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import qs
 import qs.services
@@ -23,6 +24,21 @@ Row {
 
     // Chọn một mục: đóng menu TRƯỚC, đợi Hyprland nhả khoá focus của menu (HyprlandFocusGrab)
     // rồi mới gửi phím tắt — gửi ngay thì phím bị khoá focus nuốt mất, mục menu "chết".
+    // Thư mục Tài liệu / Màn hình nền / Tải về thật của máy (có máy đặt tên tiếng Việt, tiếng Đức…)
+    property var xdg: ({})
+    Process {
+        running: true
+        command: ["sh", "-c", "for d in DOCUMENTS DESKTOP DOWNLOAD; do printf '%s=%s\\n' $d \"$(xdg-user-dir $d 2>/dev/null)\"; done"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const o = {};
+                for (const l of text.split("\n")) { const i = l.indexOf("="); if (i > 0 && l.slice(i + 1) !== "") o[l.slice(0, i)] = l.slice(i + 1); }
+                root.xdg = o;
+            }
+        }
+    }
+    function xdgDir(key, fallback) { return root.xdg[key] || fallback }
+
     property string pendingAct: ""
     Timer { id: actDelay; interval: 150; onTriggered: { const a = root.pendingAct; root.pendingAct = ""; root.run(a) } }
     function act(a) {
@@ -279,9 +295,9 @@ Row {
         ] });
         if (isFinder) out.push({ key: "go", title: Tr.t("Go", "Đi"), items: [
             it("Gần đây", "Recents", "", "go:recent:///"),
-            it("Tài liệu", "Documents", "", "go:" + home + "/Documents"),
-            it("Màn hình nền", "Desktop", "", "go:" + home + "/Desktop"),
-            it("Tải về", "Downloads", "", "go:" + home + "/Downloads"),
+            it("Tài liệu", "Documents", "", "go:" + xdgDir("DOCUMENTS", home + "/Documents")),
+            it("Màn hình nền", "Desktop", "", "go:" + xdgDir("DESKTOP", home + "/Desktop")),
+            it("Tải về", "Downloads", "", "go:" + xdgDir("DOWNLOAD", home + "/Downloads")),
             it("Thư mục người dùng", "Home", "", "go:" + home),
             sep(),
             it("Ứng dụng", "Applications", "", "launchpad"),
@@ -291,6 +307,9 @@ Row {
             it("Thu nhỏ", "Minimize", "Super+↓", "m:minimize"),
             it("Thu phóng", "Zoom", "", "m:zoom"),
             it("Căn giữa", "Center", "", "m:center"),
+            sep(),
+            it("Xếp sang trái màn hình", "Tile Window to Left of Screen", "Super+←", "m:tile_left"),
+            it("Xếp sang phải màn hình", "Tile Window to Right of Screen", "Super+→", "m:tile_right"),
             sep(),
             it("Mission Control", "Mission Control", "Super+Tab", "mission"),
             it("Đưa tất cả ra trước", "Bring All to Front", "", "m:show_all")

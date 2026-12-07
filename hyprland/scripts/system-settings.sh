@@ -19,7 +19,7 @@ is_int()   { [[ $1 =~ ^[0-9]{1,5}$ ]] && (( 10#$1 >= $2 && 10#$1 <= $3 )); }
 is_num()   { [[ $1 =~ ^-?[0-9]{1,2}(\.[0-9]{1,3})?$ ]] && awk -v v="$1" -v lo="$2" -v hi="$3" 'BEGIN { exit !(v >= lo && v <= hi) }'; }
 is_combo() { [[ $1 =~ ^((SUPER|CTRL|SHIFT|ALT)\ \+\ ){1,3}[A-Za-z0-9_]{1,16}$ ]]; }
 
-GESTURE_ACTIONS="none spaces hidden_windows mission_control launchpad spotlight notifications control_center prev_space next_space close_window minimize zoom fullscreen terminal screenshot lock"
+GESTURE_ACTIONS="none spaces hidden_windows mission_control launchpad spotlight notifications control_center prev_space next_space close_window minimize zoom fullscreen terminal screenshot lock back forward"
 SHORTCUTS="spotlight launchpad mission_control terminal clipboard screenshot_full screenshot_region screenshot_annotate lock force_quit"
 
 valid() {   # valid KEY VALUE
@@ -34,6 +34,8 @@ valid() {   # valid KEY VALUE
         touchpad.scroll_factor)   is_num "$v" 0.2 2 ;;
         night.temperature)        is_int "$v" 2500 6500 ;;
         night.enabled)            is_bool "$v" ;;
+        idle.dim|idle.lock|idle.display|idle.sleep)
+            is_int "$v" 0 14400 ;;   # giây, 0 = không bao giờ
         monitor.*.mode)
             [[ ${k:8:-5} =~ ^[A-Za-z0-9_-]{1,32}$ ]] &&
             [[ $v == preferred || $v == highrr || $v == highres || $v =~ ^[0-9]{3,5}x[0-9]{3,5}@[0-9]{2,3}(\.[0-9]{1,3})?$ ]] ;;
@@ -53,7 +55,8 @@ valid() {   # valid KEY VALUE
 apply() {   # apply [KEY] — cử chỉ chỉ đăng ký được lúc đọc cấu hình → nạp lại Hyprland
     command -v hyprctl >/dev/null 2>&1 || return 0
     [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 0
-    if [[ ${1:-} == gesture.* ]]; then hyprctl reload >/dev/null 2>&1 || true
+    if [[ ${1:-} == idle.* ]]; then "$(dirname "$(readlink -f "$0")")/idle-config.sh" restart || true
+    elif [[ ${1:-} == gesture.* ]]; then hyprctl reload >/dev/null 2>&1 || true
     else hyprctl eval 'cupertino_user_apply()' >/dev/null 2>&1 || true; fi
 }
 

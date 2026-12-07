@@ -94,6 +94,8 @@ H=$(grep -oP 'GIT_COMMIT_HASH\s+"\K[0-9a-f]+' "$ROOT/usr/include/hyprland/src/ve
 log "Xong: $OUT (header commit ${H:0:12})"
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
   [[ "$HYPRLAND_INSTANCE_SIGNATURE" == "$H"* ]] || echo "  ! Hyprland đang chạy là commit khác — đăng xuất/đăng nhập lại sau khi nâng cấp."
-  hyprctl plugin load "$OUT" >/dev/null 2>&1 && hyprctl reload >/dev/null && log "Đã nạp vào session hiện tại"
+  # cupertino-minimize TRƯỚC, hyprbars SAU: nạp cupertino-minimize giữa phiên làm mất thanh hyprbars
+  # của các cửa sổ đang mở; hyprbars khi nạp tự gắn lại thanh cho mọi cửa sổ.
   [[ -f "${MIN_OUT:-}" ]] && hyprctl plugin load "$MIN_OUT" >/dev/null 2>&1 || true
+  hyprctl plugin load "$OUT" >/dev/null 2>&1 && hyprctl reload >/dev/null && log "Đã nạp vào session hiện tại"
 fi

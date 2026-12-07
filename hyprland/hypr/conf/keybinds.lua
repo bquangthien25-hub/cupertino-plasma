@@ -25,6 +25,10 @@ hl.bind("ALT + F4",        hl.dsp.window.close(),                               
 hl.bind("CTRL + ALT + Escape", hl.dsp.window.kill(),                                      { desc = "Buộc thoát" })
 hl.bind(super("up"),       active(function(w) cupertino_zoom(w) end),                     { desc = "Phóng to / trả cỡ cũ" })
 hl.bind(super("down"),     active(function(w) cupertino_minimize(w) end),                 { desc = "Thu nhỏ xuống Dock" })
+hl.bind(super("left"),     active(function(w) cupertino_tile(w, "left") end),             { desc = "Xếp sang nửa trái màn hình" })
+hl.bind(super("right"),    active(function(w) cupertino_tile(w, "right") end),            { desc = "Xếp sang nửa phải màn hình" })
+hl.bind(super("H"),        active(function(w) cupertino_minimize(w) end),                 { desc = "Ẩn xuống Dock" })
+hl.bind(super("M"),        active(function(w) cupertino_minimize(w) end),                 { desc = "Thu nhỏ xuống Dock" })
 hl.bind(super("F"),        hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { desc = "Toàn màn hình" })
 hl.bind(super("SHIFT + F"), hl.dsp.window.float({ action = "toggle" }),                    { desc = "Thả nổi / xếp lát" })
 hl.bind(super("mouse:272"), hl.dsp.window.drag(),   { mouse = true })                     -- Super + kéo: di chuyển
@@ -88,7 +92,8 @@ end
 -- ── Chụp màn hình ───────────────────────────────────────────────────────────
 hl.bind("Print",              hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh full"),     { desc = "Chụp toàn màn hình" })
 hl.bind("SHIFT + Print",      hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region"),   { desc = "Chụp vùng" })
-hl.bind(super("SHIFT + S"),   hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate"), { desc = "Chụp vùng + chú thích" })
+hl.bind(super("SHIFT + S"),   hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region"),   { desc = "Chụp vùng" })
+hl.bind("CTRL + SHIFT + Print", hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate"), { desc = "Chụp vùng + chú thích" })
 
 -- ── Phiên làm việc ──────────────────────────────────────────────────────────
 hl.bind(super("L"), hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), { desc = "Khóa màn hình" })

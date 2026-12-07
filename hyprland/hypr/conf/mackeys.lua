@@ -105,6 +105,8 @@ function cupertino_menu(action)
         minimize(win)
     elseif action == "zoom" then
         cupertino_zoom(win)                  -- conf/windowfx.lua: vừa vùng làm việc, bấm lại trả cỡ cũ
+    elseif action == "tile_left" or action == "tile_right" then
+        cupertino_tile(win, action == "tile_left" and "left" or "right")   -- conf/windowfx.lua
     elseif action == "fullscreen" then
         hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle", window = "address:" .. win.address }))
     elseif action == "center" then

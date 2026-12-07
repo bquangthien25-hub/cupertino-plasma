@@ -41,8 +41,9 @@ rule({ name = "fcitx5-config", match = { class = "^(org.fcitx.fcitx5-config-qt|f
     float = true, center = true, size = "900 650" })
 
 -- ── VirtualBox ──────────────────────────────────────────────────────────────
--- Manager & máy ảo luôn ở Space 4 (không kéo focus sang).
-rule({ name = "vbox-space4", match = { class = "^([Vv]irtual[Bb]ox.*)$" }, workspace = "4 silent" })
+-- Manager & máy ảo luôn ở Space 4, và chuyển màn hình sang đó (trước đây "silent": mở xong
+-- không thấy cửa sổ đâu vì nó nằm ở Space 4 trong khi mình đang ở Space khác).
+rule({ name = "vbox-space4", match = { class = "^([Vv]irtual[Bb]ox.*)$" }, workspace = "4" })
 -- Cửa sổ máy ảo: giữ đúng tỷ lệ khung hình, không bo/viền để không cắt màn hình guest.
 rule({ name = "vbox-vm", match = { class = "^(VirtualBox Machine|VirtualBoxVM)$" },
     keep_aspect_ratio = true, rounding = 0, border_size = 0 })
@@ -90,11 +91,15 @@ hl.layer_rule({ name = "qs-blur", match = { namespace = "^(quickshell.*)$" }, bl
 hl.layer_rule({ name = "fuzzel-blur", match = { namespace = "^(launcher|fuzzel)$" }, blur = true, ignore_alpha = 0.2, animation = "popin 90%" })
 hl.layer_rule({ name = "notif-blur", match = { namespace = "^(notifications)$" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ name = "selection-noanim", match = { namespace = "^(selection|hyprpicker)$" }, no_anim = true })
+-- Lớp phủ Genie (thu nhỏ / khôi phục) phải hiện NGAY: nó thay cửa sổ thật trên màn hình. Có hiệu
+-- ứng mờ dần của layersIn thì trong ~200 ms đầu lớp phủ còn trong suốt trong khi cửa sổ thật đã
+-- bị giấu → thấy cửa sổ phía sau (thường tối) nháy lên chỗ cửa sổ. Không blur (khung toàn màn hình).
+hl.layer_rule({ name = "genie-noanim", match = { namespace = "^(quickshell:genie)$" }, no_anim = true, blur = false })
 
 -- ── Nút thu nhỏ (🟡) của app ────────────────────────────────────────────────
--- App (Chrome, VS Code, Electron, Qt…) gửi yêu cầu minimize; Hyprland mặc định bỏ qua
--- → bấm nút vàng không có tác dụng. Chuyển thành "ẩn xuống Dock" như ⌘H (Dock liệt
--- kê cửa sổ trong special:minimized ở cụm bên phải).
+-- App (Chrome, Firefox, GTK4, Electron, Qt…) bấm nút 🟡 tự vẽ → xdg set_minimized. Hyprland 0.57
+-- bỏ qua yêu cầu này (app ngừng vẽ, "đơ"); plugin cupertino-minimize biến nó thành sự kiện dưới
+-- đây (XWayland thì Hyprland phát sẵn). Cùng một đường với 🟡 hyprbars và Super+H/M/↓.
 hl.on("window.minimize", function(win, minimize)
     if win == nil or minimize == false then return end
     cupertino_minimize(win)   -- conf/windowfx.lua

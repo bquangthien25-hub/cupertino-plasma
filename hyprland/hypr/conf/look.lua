@@ -81,3 +81,8 @@ hl.config({
 -- Hiệu năng (iGPU, màn hình tần số quét cao): video/game toàn màn hình đi thẳng ra
 -- màn hình, bỏ qua bước compose → mượt và mát hơn.
 hl.config({ render = { direct_scanout = 1 } })
+
+-- NVIDIA (conf/env.lua): con trỏ phần cứng hay nhấp nháy / biến mất → vẽ con trỏ bằng phần mềm
+if CUPERTINO_NVIDIA_ONLY then
+    hl.config({ cursor = { no_hardware_cursors = 1 }, render = { direct_scanout = 0 } })
+end

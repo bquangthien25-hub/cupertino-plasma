@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs
 import qs.components
 import qs.services
@@ -13,11 +14,25 @@ Column {
     readonly property real speed: SystemConf.getNum("input.sensitivity", 0)            // -1..1
     readonly property real scroll: SystemConf.getNum("touchpad.scroll_factor", 0.8)    // 0.2..2
 
+    // Máy bàn / chỉ có chuột: ẩn các mục chỉ dành cho bàn di chuột (chạm, cử chỉ…)
+    property bool hasTouchpad: true
+    Process {
+        running: true
+        command: ["hyprctl", "-j", "devices"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { root.hasTouchpad = JSON.parse(text).mice.some(m => /touchpad|trackpad/i.test(m.name)) } catch (e) {}
+            }
+        }
+    }
+
     SHero {
         code: 0xF0741; tint: "#8e8e93"
         title: Tr.t("Trackpad & Mouse", "Chuột & Bàn di chuột")
-        text: Tr.t("Pointer speed, scrolling and clicking. Changes apply immediately.",
-                   "Tốc độ con trỏ, cuộn và bấm. Thay đổi có hiệu lực ngay.")
+        text: root.hasTouchpad ? Tr.t("Pointer speed, scrolling and clicking. Changes apply immediately.",
+                                      "Tốc độ con trỏ, cuộn và bấm. Thay đổi có hiệu lực ngay.")
+                               : Tr.t("No trackpad found: showing mouse settings only.",
+                                      "Không thấy bàn di chuột: chỉ hiện cài đặt chuột.")
     }
     SGroup {
         title: Tr.t("Point & Click", "Trỏ & Bấm")
@@ -39,6 +54,7 @@ Column {
             }
         }
         SRow {
+            visible: root.hasTouchpad
             title: Tr.t("Tap to click", "Chạm để bấm")
             MacSwitch {
                 checked: SystemConf.getBool("touchpad.tap_to_click", true)
@@ -46,6 +62,7 @@ Column {
             }
         }
         SRow {
+            visible: root.hasTouchpad
             title: Tr.t("Secondary click", "Bấm phụ")
             subtitle: Tr.t("Click or tap with two fingers", "Bấm hoặc chạm bằng hai ngón")
             MacSwitch {
@@ -54,6 +71,7 @@ Column {
             }
         }
         SRow {
+            visible: root.hasTouchpad
             title: Tr.t("Ignore trackpad while typing", "Bỏ qua bàn di chuột khi đang gõ")
             MacSwitch {
                 checked: SystemConf.getBool("touchpad.disable_while_typing", true)
@@ -64,6 +82,7 @@ Column {
     SGroup {
         title: Tr.t("Scroll & Zoom", "Cuộn & Thu phóng")
         SRow {
+            visible: root.hasTouchpad
             title: Tr.t("Natural scrolling (trackpad)", "Cuộn tự nhiên (bàn di chuột)")
             subtitle: Tr.t("Content tracks finger movement", "Nội dung chạy theo ngón tay")
             MacSwitch {
@@ -79,6 +98,7 @@ Column {
             }
         }
         SRow {
+            visible: root.hasTouchpad
             title: Tr.t("Scrolling speed", "Tốc độ cuộn")
             subtitle: root.scroll.toFixed(2) + "×"
             MacSlider {
@@ -105,6 +125,8 @@ Column {
         { value: "control_center", label: Tr.t("Control Center", "Trung tâm điều khiển") },
         { value: "prev_space", label: Tr.t("Previous Space", "Space trước") },
         { value: "next_space", label: Tr.t("Next Space", "Space sau") },
+        { value: "back", label: Tr.t("Go back (in app)", "Lùi lại (trong app)") },
+        { value: "forward", label: Tr.t("Go forward (in app)", "Tiến tới (trong app)") },
         { value: "minimize", label: Tr.t("Minimize window", "Thu nhỏ cửa sổ") },
         { value: "zoom", label: Tr.t("Maximize / restore window", "Phóng to / trả cỡ cửa sổ") },
         { value: "fullscreen", label: Tr.t("Full screen", "Toàn màn hình") },
@@ -144,10 +166,12 @@ Column {
         }
     }
     GestureGroup {
+        visible: root.hasTouchpad
         fingers: 3
         title: Tr.t("Three-Finger Gestures", "Cử chỉ ba ngón")
     }
     GestureGroup {
+        visible: root.hasTouchpad
         fingers: 4
         title: Tr.t("Four-Finger Gestures", "Cử chỉ bốn ngón")
         footer: Tr.t("When both left and right are \"Switch Space\", Spaces follow your fingers 1:1.",

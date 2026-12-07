@@ -9,14 +9,17 @@
 //   lastStep  thời điểm (ms) lần lật trang gần nhất bằng con lăn chuột
 //   vel       vận tốc gần nhất (px/ms) để vuốt nhanh cũng lật được dù quãng ngắn
 //
-// Touchpad (có pixelDelta hoặc phase): trang chạy theo ngón tay 1:1; nhấc tay (ScrollEnd hoặc
+// Touchpad (có pixelDelta hoặc phase): trang chạy theo ngón tay từng sự kiện (nhân DRAG_GAIN); nhấc tay (ScrollEnd hoặc
 // hết sự kiện ~140 ms) thì lật nếu đã kéo quá ngưỡng hoặc vuốt nhanh, không thì trượt về chỗ cũ.
 // Sự kiện kết thúc mang độ lệch 0 KHÔNG BAO GIỜ làm đổi trang (lỗi cũ: bật ngược về trang đầu).
 // Con lăn chuột (angleDelta bội số 120, không pixelDelta): mỗi nấc một trang, nghỉ 250 ms.
 
 var PHASE_NONE = 0, PHASE_BEGIN = 1, PHASE_UPDATE = 2, PHASE_END = 3, PHASE_MOMENTUM = 4;
 var WHEEL_COOLDOWN = 250;   // ms giữa hai lần lật bằng con lăn
-var FLICK_SPEED = 0.6;      // px/ms: vuốt nhanh hơn mức này là lật dù quãng ngắn
+var FLICK_SPEED = 0.45;     // px/ms (sau DRAG_GAIN): gẩy nhanh hơn mức này là lật dù quãng ngắn
+var DRAG_GAIN = 1.8;        // trang chạy xa hơn ngón tay: touchpad nhỏ hơn màn hình nhiều (như macOS)
+var SNAP_RATIO = 0.2;       // kéo quá 20% bề rộng trang (tối đa SNAP_MAX px) là lật
+var SNAP_MAX = 160;
 var EDGE_RESIST = 0.3;      // trang đầu/cuối: kéo quá mép chỉ đi 30% (dây thun)
 
 function initial(page) {
@@ -32,6 +35,14 @@ function shown(st, pages) {
     return (atStart || atEnd) ? st.drag * EDGE_RESIST : st.drag;
 }
 
+// Bắt đầu vuốt khi trang còn đang trượt (animation chốt trang chưa xong): nhận vị trí đang
+// hiển thị làm điểm xuất phát thay vì giật về trang đích. visualDrag = độ lệch thật so với trang.
+function grab(st, visualDrag) {
+    var s = copy(st);
+    s.drag = visualDrag;
+    return s;
+}
+
 function copy(st) {
     return { page: st.page, drag: st.drag, dragging: st.dragging, lastStep: st.lastStep, vel: st.vel, lastT: st.lastT };
 }
@@ -40,7 +51,7 @@ function copy(st) {
 function release(st, width, pages) {
     var s = copy(st);
     if (!s.dragging) return s;
-    var threshold = Math.min(width * 0.12, 140);
+    var threshold = Math.min(width * SNAP_RATIO, SNAP_MAX);
     var target = s.page;
     if (s.drag <= -threshold || s.vel <= -FLICK_SPEED) target = s.page + 1;
     else if (s.drag >= threshold || s.vel >= FLICK_SPEED) target = s.page - 1;
@@ -57,7 +68,7 @@ function wheel(st, ev, width, pages, now) {
     if (touch) {
         if (ev.phase === PHASE_END) return { state: release(s, width, pages), needsIdleTimer: false };
         if (ev.phase === PHASE_MOMENTUM) return { state: s, needsIdleTimer: false };  // bỏ quán tính
-        var d = Math.abs(ev.px) >= Math.abs(ev.py) ? ev.px : ev.py;
+        var d = (Math.abs(ev.px) >= Math.abs(ev.py) ? ev.px : ev.py) * DRAG_GAIN;
         if (d === 0) return { state: s, needsIdleTimer: s.dragging };
         var dt = Math.max(1, now - (s.lastT || now - 16));
         s.vel = s.dragging ? 0.6 * s.vel + 0.4 * (d / dt) : d / 16;

@@ -1,8 +1,22 @@
 -- Bàn phím + touchpad + cử chỉ 3 ngón bám tay 1:1.
 
+-- Kiểu bàn phím của hệ thống (chọn lúc cài Fedora / localectl), không ép "us":
+-- máy bàn phím Đức, Pháp, Nhật… gõ đúng ký tự in trên phím.
+local function system_keyboard()
+    local f = io.open("/etc/X11/xorg.conf.d/00-keyboard.conf", "r")
+    if not f then return "us", "" end
+    local s = f:read("a"); f:close()
+    local layout  = string.match(s, '"XkbLayout"%s+"([%w_,%-]+)"') or "us"
+    local variant = string.match(s, '"XkbVariant"%s+"([%w_,%-]*)"') or ""
+    return layout, variant
+end
+local KB_LAYOUT, KB_VARIANT = system_keyboard()
+CUPERTINO_KB = { layout = KB_LAYOUT, variant = KB_VARIANT }   -- conf/autostart.lua: bàn phím của fcitx5
+
 hl.config({
     input = {
-        kb_layout  = "us",
+        kb_layout  = KB_LAYOUT,
+        kb_variant = KB_VARIANT,
         kb_options = "",                 -- phím giữ đúng như in trên bàn phím (không đổi Alt ⇄ Win)
 
         repeat_rate  = 35,

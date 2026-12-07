@@ -15,8 +15,34 @@ Column {
     property var devices: []    // [{ device, type, state, conn, ip }]
     property string busy: ""    // uuid đang bật/tắt
     property string error: ""
-    property bool hasEditor: false
-    Process { running: true; command: ["sh", "-c", "command -v nm-connection-editor"]; onExited: code => root.hasEditor = code === 0 }
+    // Thêm VPN: nhập tệp cấu hình WireGuard (.conf) / OpenVPN (.ovpn) bằng nmcli — không cần nm-connection-editor
+    property bool adding: false
+    property string importPath: ""
+    property string importMsg: ""
+    Process {
+        id: pickProc
+        command: [SysInfo.scripts + "/pick-file.py", Tr.t("Choose a VPN configuration", "Chọn tệp cấu hình VPN"),
+                  Tr.t("VPN configuration", "Cấu hình VPN"), "*.conf", "*.ovpn"]
+        stdout: StdioCollector { onStreamFinished: if (text.trim() !== "") { root.importPath = text.trim(); root.importMsg = "" } }
+    }
+    readonly property string importType: /\.ovpn$/i.test(importPath) ? "openvpn" : /\.conf$/i.test(importPath) ? "wireguard" : ""
+    Process {
+        id: importProc
+        stdout: StdioCollector { id: importOut }
+        stderr: StdioCollector { id: importErr }
+        onExited: code => {
+            if (code === 0) { root.adding = false; root.importPath = ""; root.importMsg = "" }
+            else root.importMsg = (importErr.text.trim().split("\n").pop() || Tr.t("Import failed.", "Không nhập được."))
+                                    .replace(/^Error: /, "");
+            root.refresh();
+        }
+    }
+    function importVpn() {
+        if (importProc.running || importType === "") return;
+        importMsg = "";
+        importProc.command = ["nmcli", "connection", "import", "type", importType, "file", importPath];
+        importProc.running = true;
+    }
 
     // nmcli -t: tách theo ':' nhưng bỏ qua '\:' (dấu hai chấm trong tên)
     function fields(line) {
@@ -132,6 +158,8 @@ Column {
                 required property var modelData
                 iconCode: root.glyphFor(modelData.type); iconTint: modelData.active ? "#0a84ff" : "#8e8e93"
                 title: modelData.name
+                clickable: true
+                onClicked: ShellState.openSheet("wifi-details", modelData.name)   // TCP/IP, DNS, proxy, MTU, xoá
                 subtitle: root.typeName(modelData.type) + (modelData.active ? " · " + Tr.t("Connected", "Đã kết nối")
                                                                              + (modelData.device ? " (" + modelData.device + ")" : "") : "")
                 MacSwitch {
@@ -143,12 +171,30 @@ Column {
             }
         }
     }
+    SGroup {
+        visible: root.adding
+        title: Tr.t("Add VPN", "Thêm VPN")
+        footer: root.importMsg !== "" ? root.importMsg
+              : Tr.t("Use the configuration file from your VPN provider or server: WireGuard (.conf) or OpenVPN (.ovpn).",
+                     "Dùng tệp cấu hình do nhà cung cấp VPN / máy chủ đưa: WireGuard (.conf) hoặc OpenVPN (.ovpn).")
+        SRow {
+            title: Tr.t("Configuration file", "Tệp cấu hình")
+            subtitle: root.importPath !== "" ? root.importPath.split("/").pop() + " · " + (root.importType === "openvpn" ? "OpenVPN" : "WireGuard") : ""
+            SButton { text: Tr.t("Choose…", "Chọn…"); enabled: !pickProc.running; onClicked: pickProc.running = true }
+        }
+        SRow {
+            Row {
+                spacing: 8
+                SButton { text: Tr.t("Cancel", "Huỷ"); onClicked: { root.adding = false; root.importPath = ""; root.importMsg = "" } }
+                SButton { text: importProc.running ? Tr.t("Importing…", "Đang nhập…") : Tr.t("Add", "Thêm")
+                          enabled: root.importType !== "" && !importProc.running; onClicked: root.importVpn() }
+            }
+        }
+    }
     Row {
         anchors.right: parent.right
         spacing: 8
-        visible: root.hasEditor
-        // nm-connection-editor: công cụ của chính NetworkManager (không phải GNOME/KDE)
-        SButton { text: Tr.t("Add VPN or Connection…", "Thêm VPN hoặc kết nối…"); onClicked: Quickshell.execDetached(["nm-connection-editor", "--create"]) }
-        SButton { text: Tr.t("Advanced…", "Nâng cao…"); onClicked: Quickshell.execDetached(["nm-connection-editor"]) }
+        visible: !root.adding
+        SButton { text: Tr.t("Add VPN…", "Thêm VPN…"); onClicked: { root.adding = true; root.importMsg = "" } }
     }
 }

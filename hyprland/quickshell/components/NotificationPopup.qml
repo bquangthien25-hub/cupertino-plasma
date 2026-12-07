@@ -52,13 +52,12 @@ Scope {
                     }
                     HoverHandler { id: hover }
 
-                    IconImage {
+                    NotifIcon {   // ảnh mất (tệp đã xoá) → icon app, không hiện ô tím-đen
                         id: appIcon
                         x: 12; y: 12
                         width: 38; height: 38
-                        source: card.n.image !== "" ? card.n.image
-                            : card.n.appIcon !== "" ? Quickshell.iconPath(card.n.appIcon, "dialog-information")
-                            : Quickshell.iconPath("dialog-information")
+                        image: card.n.image
+                        appIcon: card.n.appIcon
                     }
                     Column {
                         id: content

@@ -36,6 +36,10 @@ local ACTIONS = {
     terminal        = run("kitty"),
     screenshot      = run(SCRIPTS .. "/macos-screenshot.sh region"),
     lock            = run("pidof hyprlock || hyprlock"),
+    -- Lùi / Tiến trong mọi app (trình duyệt, Tệp, Cài đặt, VS Code…): Alt+← / Alt+→ như nút Back.
+    -- Hai ngón do libinput gửi thành cuộn, không bắt được ở đây; Firefox / Chrome tự lo vuốt 2 ngón.
+    back            = on_active(function(w) hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "left", window = w })) end),
+    forward         = on_active(function(w) hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "right", window = w })) end),
 }
 
 local function read_conf()

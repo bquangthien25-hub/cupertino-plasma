@@ -37,3 +37,15 @@ if exists("/usr/lib64/qt6/plugins/platformthemes/libqt6ct.so") then
 else
     hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 end
+
+-- ── Máy chỉ có card NVIDIA (máy bàn, laptop tắt iGPU) ───────────────────────
+-- Theo hướng dẫn Hyprland: driver NVIDIA lái màn hình thì cần mấy biến này, không thì app hay
+-- đen màn / video không tăng tốc. Laptop hai card (Intel/AMD lái màn hình, NVIDIA rời) KHÔNG
+-- đặt: đặt vào sẽ đánh thức card rời, tốn pin.
+local function loaded(mod) return exists("/sys/module/" .. mod .. "/initstate") end
+CUPERTINO_NVIDIA_ONLY = loaded("nvidia_drm") and not (loaded("i915") or loaded("xe") or loaded("amdgpu"))
+if CUPERTINO_NVIDIA_ONLY then
+    hl.env("LIBVA_DRIVER_NAME", "nvidia")
+    hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+    hl.env("NVD_BACKEND", "direct")
+end

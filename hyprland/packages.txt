@@ -51,3 +51,33 @@ sushi
 # --- Qt theo giao diện macOS, độc lập GNOME (cấu hình: qt6ct/, qt5ct/) ---
 qt6ct
 qt5ct
+
+# --- Dùng bởi Cài đặt, Spotlight, Dock, chụp màn hình… ---
+# Fedora Workstation đã có sẵn gần hết; khai báo ra để máy cài tối giản (Everything, spin khác)
+# không bị thiếu tính năng mà không báo lỗi.
+python3-gobject
+xdg-user-dirs
+xdg-utils
+desktop-file-utils
+libnotify
+jq
+file
+pciutils
+ImageMagick
+localsearch
+tinysparql
+plocate
+NetworkManager-wifi
+NetworkManager-openvpn
+wireplumber
+bluez
+upower
+tuned-ppd
+cups
+cups-client
+PackageKit
+flatpak
+gnome-software
+zenity
+loupe
+papers

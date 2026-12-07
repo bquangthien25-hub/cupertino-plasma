@@ -47,7 +47,10 @@ FloatingWindow {
     // Trang con (mở từ một trang khác; sidebar vẫn tô mục cha, nút ‹ quay về)
     readonly property var subPanes: [
         { id: "datetime", parent: "general", en: "Date & Time", vi: "Ngày & Giờ" },
-        { id: "defaultapps", parent: "general", en: "Default Apps", vi: "Ứng dụng mặc định" }
+        { id: "defaultapps", parent: "general", en: "Default Apps", vi: "Ứng dụng mặc định" },
+        { id: "storage", parent: "general", en: "Storage", vi: "Dung lượng" },
+        { id: "softwareupdate", parent: "general", en: "Software Update", vi: "Cập nhật phần mềm" },
+        { id: "systemreport", parent: "about", en: "System Report", vi: "Báo cáo hệ thống" }
     ]
     function paneInfo(id) { return panes.find(p => p.id === id) || subPanes.find(p => p.id === id) || panes[0] }
     readonly property string sidebarId: (subPanes.find(p => p.id === ShellState.settingsPane) || {}).parent || ShellState.settingsPane
@@ -142,7 +145,7 @@ FloatingWindow {
                     Rectangle {
                         anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; anchors.bottomMargin: 6
                         radius: 8
-                        color: ShellState.settingsPane === "about" ? Theme.fg(0.1) : (um.containsMouse ? Theme.fg(0.05) : "transparent")
+                        color: win.sidebarId === "about" ? Theme.fg(0.1) : (um.containsMouse ? Theme.fg(0.05) : "transparent")
                     }
                     Rectangle {
                         id: avatar

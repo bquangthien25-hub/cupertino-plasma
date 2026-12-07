@@ -9,6 +9,7 @@
 CUPERTINO_DOCK = CUPERTINO_DOCK or nil   -- { x, y, w, h, top }: ô nhận cửa sổ kế tiếp + mép trên Dock
 CUPERTINO_GEOM = CUPERTINO_GEOM or {}    -- address → { x, y, w, h } trước khi thu nhỏ
 CUPERTINO_ZOOM = CUPERTINO_ZOOM or {}    -- address → { x, y, w, h } trước khi Zoom
+CUPERTINO_ORIGIN = CUPERTINO_ORIGIN or {} -- address → id workspace gốc lúc thu nhỏ (cupertino_restore(addr, …, true))
 
 local TITLEBAR = 30   -- hyprbars (conf/plugins.lua) vẽ phía trên cửa sổ
 local GAP = 10
@@ -100,12 +101,37 @@ function cupertino_dock_slot(x, y, w, h, top)
         if type(v) ~= "number" or v ~= v then return end
     end
     if w <= 0 or h <= 0 then return end
-    CUPERTINO_DOCK = { x = x, y = y, w = w, h = h, top = top or y }
+    -- reserve = Dock chiếm bao nhiêu px từ đáy màn hình của nó. Mỗi màn hình có một Dock cùng cỡ,
+    -- nên vùng làm việc của màn hình phụ (cao/thấp khác) tính theo khoảng này, không theo toạ độ.
+    local reserve
+    for _, m in ipairs(hl.get_monitors() or {}) do
+        local sc = m.scale or 1
+        if x >= m.x and x < m.x + m.width / sc and y >= m.y and y < m.y + m.height / sc then
+            reserve = m.y + m.height / sc - (top or y)
+        end
+    end
+    CUPERTINO_DOCK = { x = x, y = y, w = w, h = h, top = top or y, reserve = reserve }
+end
+
+-- Quickshell (Dock) gửi ô icon của từng app: class (chữ thường) → { x, y, w, h }. Cửa sổ thu nhỏ
+-- bay vào đúng icon app của nó (không còn ô riêng cho cửa sổ thu nhỏ).
+CUPERTINO_DOCK_APPS = CUPERTINO_DOCK_APPS or {}
+function cupertino_dock_app_slots(t)
+    if type(t) == "table" then CUPERTINO_DOCK_APPS = t end
+end
+local function dock_target(w)
+    local d = CUPERTINO_DOCK
+    local r = CUPERTINO_DOCK_APPS[string.lower(w.class or "")] or CUPERTINO_DOCK_APPS[string.lower(w.initial_class or "")]
+    if r and d and type(r[1]) == "number" and r[3] and r[3] > 0 then
+        return { x = r[1], y = r[2], w = r[3], h = r[4] or r[3], top = d.top }
+    end
+    return d
 end
 
 function cupertino_minimize(w)
     if w == nil or (w.workspace and w.workspace.name == "special:minimized") then return end
-    local d = CUPERTINO_DOCK
+    if w.workspace and w.workspace.id and w.workspace.id > 0 then CUPERTINO_ORIGIN[w.address] = w.workspace.id end
+    local d = dock_target(w)
     if d == nil or not animatable(w) then hide(w); return end
     local g = geom(w)
     CUPERTINO_GEOM[w.address] = g
@@ -136,11 +162,17 @@ function cupertino_minimize(w)
     end, { timeout = FLY_MS, type = "oneshot" })
 end
 
--- Khôi phục: sx, sy, sw, sh = ô của cửa sổ trên Dock (Quickshell biết); thiếu thì hiện tại chỗ cũ
-function cupertino_restore(addr, sx, sy, sw, sh)
+-- Khôi phục: sx, sy, sw, sh = ô của cửa sổ trên Dock (Quickshell biết); thiếu thì hiện tại chỗ cũ.
+-- Mặc định kéo về Space HIỆN TẠI (như macOS); to_origin = true → về workspace lúc thu nhỏ.
+function cupertino_restore(addr, sx, sy, sw, sh, to_origin)
     if type(addr) ~= "string" or not string.match(addr, "^0x%x+$") then return end
     local w = hl.get_window("address:" .. addr)
     if w == nil then return end
+    local origin = CUPERTINO_ORIGIN[addr]
+    CUPERTINO_ORIGIN[addr] = nil
+    if to_origin and origin then
+        hl.dispatch(hl.dsp.focus({ workspace = origin }))
+    end
     local ws = hl.get_active_workspace()
     local g = CUPERTINO_GEOM[addr] or geom(w)
     CUPERTINO_GEOM[addr] = nil
@@ -171,6 +203,27 @@ function cupertino_restore(addr, sx, sy, sw, sh)
     end
 end
 
+-- Vùng làm việc cho Zoom / xếp nửa màn hình: chừa Menu Bar, Dock (kể cả khi Dock tự ẩn), khe hở,
+-- và thanh tiêu đề hyprbars (vẽ phía trên cửa sổ).
+local function work_area(w)
+    local m = w.monitor or hl.get_active_monitor()
+    if m == nil then return nil end
+    local sc = m.scale or 1
+    local mw, mh = m.width / sc, m.height / sc
+    local r = m.reserved or {}
+    local left = m.x + (r.left or 0) + GAP
+    local right = m.x + mw - (r.right or 0) - GAP
+    local top = m.y + (r.top or 0) + GAP + (has_titlebar(w) and TITLEBAR or 0)
+    local bottom = m.y + mh - (r.bottom or 0) - GAP
+    local d = CUPERTINO_DOCK
+    if d and d.reserve and d.reserve > 0 and d.reserve < mh / 2 then
+        bottom = math.min(bottom, m.y + mh - d.reserve - GAP)
+    elseif d and d.top and d.top > top and d.top < bottom + GAP then
+        bottom = d.top - GAP
+    end
+    return left, top, right, bottom
+end
+
 function cupertino_zoom(w)
     if w == nil then return end
     if not w.floating then   -- cửa sổ lát: dùng chế độ maximized của Hyprland
@@ -183,22 +236,44 @@ function cupertino_zoom(w)
     local z = CUPERTINO_ZOOM[w.address]
     if z then
         CUPERTINO_ZOOM[w.address] = nil
+        CUPERTINO_TILE[w.address] = nil
         place(w, z.x, z.y, z.w, z.h)
         return
     end
-    local m = w.monitor or hl.get_active_monitor()
-    if m == nil then return end
-    local sc = m.scale or 1
-    local mw, mh = m.width / sc, m.height / sc
-    local r = m.reserved or {}
-    local left = m.x + (r.left or 0) + GAP
-    local right = m.x + mw - (r.right or 0) - GAP
-    local top = m.y + (r.top or 0) + GAP + (has_titlebar(w) and TITLEBAR or 0)
-    local bottom = m.y + mh - (r.bottom or 0) - GAP
-    local d = CUPERTINO_DOCK
-    if d and d.top and d.top > top and d.top < bottom + GAP then bottom = d.top - GAP end
-    CUPERTINO_ZOOM[w.address] = geom(w)
+    local left, top, right, bottom = work_area(w)
+    if left == nil then return end
+    CUPERTINO_ZOOM[w.address] = CUPERTINO_TILE[w.address] and CUPERTINO_TILE[w.address].prev or geom(w)
+    CUPERTINO_TILE[w.address] = nil
     place(w, left, top, right - left, bottom - top)
+end
+
+-- ── Xếp cửa sổ nửa màn hình (như macOS: Cửa sổ › Di chuyển & Đổi cỡ › Trái / Phải) ──
+-- Super ← / Super → hoặc menu Cửa sổ trên Menu Bar. Bấm lại đúng phía = trả cỡ & vị trí cũ;
+-- bấm phía kia = chuyển sang. Hai cửa sổ xếp hai bên = chia đôi màn hình.
+CUPERTINO_TILE = CUPERTINO_TILE or {}    -- address → { side, prev = {x,y,w,h} }
+function cupertino_tile(w, side)
+    if w == nil or (side ~= "left" and side ~= "right") then return end
+    if not w.floating then   -- cửa sổ đang lát của Hyprland: không đụng
+        return
+    end
+    if (w.fullscreen or 0) ~= 0 then
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "unset", window = sel(w) }))
+    end
+    local t = CUPERTINO_TILE[w.address]
+    if t and t.side == side then          -- bấm lại → về chỗ cũ
+        CUPERTINO_TILE[w.address] = nil
+        place(w, t.prev.x, t.prev.y, t.prev.w, t.prev.h)
+        return
+    end
+    local left, top, right, bottom = work_area(w)
+    if left == nil then return end
+    -- chỗ cũ để trả về: trước khi xếp lần đầu (hoặc trước khi Zoom)
+    local prev = (t and t.prev) or CUPERTINO_ZOOM[w.address] or geom(w)
+    CUPERTINO_ZOOM[w.address] = nil
+    CUPERTINO_TILE[w.address] = { side = side, prev = prev }
+    local half = (right - left - GAP) / 2
+    if side == "left" then place(w, left, top, half, bottom - top)
+    else place(w, left + half + GAP, top, half, bottom - top) end
 end
 
 -- App tự vẽ nút (GTK, Firefox, Chrome…) xin maximize → Hyprland phủ cả Dock. Đổi thành Zoom:
@@ -239,6 +314,26 @@ function cupertino_focus(addr)
         hl.timer(function() if not go() then hl.timer(go, { timeout = 150, type = "oneshot" }) end end,
                  { timeout = 60, type = "oneshot" })
     end
+end
+
+-- Dock / bảng chọn cửa sổ: kéo một cửa sổ đang ở Space khác về Space hiện tại rồi focus + đưa
+-- lên trên. (Cửa sổ đã thu nhỏ đi qua cupertino_restore để nở ra từ ô Dock.)
+function cupertino_bring(addr)
+    if type(addr) ~= "string" or not string.match(addr, "^0x%x+$") then return end
+    local w = hl.get_window("address:" .. addr)
+    if w == nil then return end
+    if w.workspace and w.workspace.name == "special:minimized" then cupertino_restore(addr); return end
+    local ws = hl.get_active_workspace()
+    if ws and w.workspace and (w.workspace.id or 0) > 0 and w.workspace.id ~= ws.id then
+        hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false, window = sel(w) }))
+    end
+    cupertino_focus(addr)
+end
+
+-- Dock: bấm icon của app đang focus (1 cửa sổ) → thu nhỏ đúng cửa sổ đó
+function cupertino_minimize_addr(addr)
+    if type(addr) ~= "string" or not string.match(addr, "^0x%x+$") then return end
+    cupertino_minimize(hl.get_window("address:" .. addr))
 end
 
 -- Hiện màn hình nền (góc nóng / cử chỉ): như macOS, đẩy mọi cửa sổ của Space hiện tại trượt ra

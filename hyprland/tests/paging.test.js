@@ -6,7 +6,7 @@ const [, bytes] = GLib.file_get_contents(here + "/../quickshell/components/pagin
 const src = new TextDecoder().decode(bytes).replace(".pragma library", "");
 function assert(c, m) { if (!c) throw new Error("FAIL: " + (m || "")); }
 assert.strictEqual = (a, b, m) => { if (a !== b) throw new Error("FAIL: " + (m || "") + " — got " + a + ", want " + b); };
-const P = new Function(src + "; return { initial, wheel, release, shown };")();
+const P = new Function(src + "; return { initial, wheel, release, shown, grab };")();
 const W = 1000, PAGES = 3;
 let t = 0;
 // Một lần vuốt touchpad: n sự kiện, mỗi sự kiện d px, rồi sự kiện kết thúc độ lệch 0
@@ -49,4 +49,8 @@ s = P.wheel(s, { px: 0, py: 0, ax: 0, ay: 120, phase: 0 }, W, PAGES, 11200).stat
 s = P.initial(0); s = P.wheel(s, { px: 0, py: 0, ax: 0, ay: 0, phase: 1 }, W, PAGES, t += 10).state;
 for (let i = 0; i < 12; i++) s = P.wheel(s, { px: 0, py: -20, ax: 0, ay: -40, phase: 2 }, W, PAGES, t += 16).state;
 s = P.wheel(s, { px: 0, py: 0, ax: 0, ay: 0, phase: 3 }, W, PAGES, t += 16).state; assert.strictEqual(s.page, 1, "vuốt dọc");
-print("paging: 11 nhóm kiểm thử OK");
+// 12) gẩy nhẹ: ngón tay chỉ đi ~12% bề rộng trang (chậm) vẫn lật nhờ DRAG_GAIN + ngưỡng 20%
+s = P.initial(0); s = swipe(s, -12, 10, { dt: 30 }); assert.strictEqual(s.page, 1, "gẩy nhẹ lật trang");
+// 13) vuốt khi trang còn đang trượt: tiếp tục từ vị trí đang hiển thị
+s = P.grab(P.initial(1), 300); s = swipe(s, -5, 2, { dt: 40, noEnd: true }); assert(s.drag > 250 && s.drag < 300, "giữ vị trí đang trượt");
+print("paging: 13 nhóm kiểm thử OK");

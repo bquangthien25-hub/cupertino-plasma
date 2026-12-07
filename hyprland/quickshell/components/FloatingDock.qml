@@ -68,10 +68,8 @@ PanelWindow {
             if (key.startsWith("app:")) {
                 const entry = DesktopEntries.byId(key.slice(4));
                 if (!entry || out.some(o => o.entryId === entry.id)) continue;
-                const names = [entry.id, entry.id.split(".").pop()];
-                if (entry.startupClass) names.push(entry.startupClass);
                 out.push({ kind: "app", key: "pin:" + key, pinKey: key, name: entry.name, entryId: entry.id, icon: entry.icon,
-                           match: "^(" + names.map(dock.esc).join("|") + ")$", action: "", cmd: null });
+                           match: "", action: "", cmd: null });
                 continue;
             }
             const p = pinnedSpec.find(x => x.key === key);
@@ -79,9 +77,12 @@ PanelWindow {
             let entry = null;
             for (const id of (p.ids || [])) { entry = DesktopEntries.byId(id); if (entry) break; }
             if (!entry && !p.action && !p.cmd) continue;
+            // Nhóm (browser, music…) = MỘT app đã cài (entry đầu tiên tìm thấy). Cửa sổ khớp CHÍNH XÁC
+            // theo entry đó (Apps.windowsForEntry) — regex `match` chỉ còn cho mục không có app
+            // riêng (Settings của shell): trước đây "firefox|brave|chrom" làm Chrome bị tính là Firefox.
             out.push({ kind: "app", key: "pin:" + p.key, pinKey: p.key, name: p.name || (entry ? entry.name : p.key),
                        entryId: entry ? entry.id : "", icon: p.icon || (entry ? entry.icon : ""),
-                       match: p.match || "", action: p.action || "", cmd: p.cmd || null });
+                       match: p.action ? (p.match || "") : "", action: p.action || "", cmd: p.cmd || null });
         }
         return out;
     }
@@ -93,22 +94,30 @@ PanelWindow {
         for (const p of pinned) if (p.entryId) m[p.entryId] = p.pinKey;
         ShellState.dockPinnedIds = m;
     }
+    // Cửa sổ của một ô Dock (mọi cửa sổ: đang hiện, ở Space khác, đã thu nhỏ)
+    function windowsFor(m) {
+        if (!m || m.kind !== "app") return [];
+        if (m.entryId) return Apps.windowsForEntry(DesktopEntries.byId(m.entryId));
+        if (m.match) return Apps.windowsOf(m.match).filter(c => Apps.dockWindow(c));
+        if (m.appKey) return Apps.clients.filter(c => Apps.dockWindow(c) && Apps.appKeyFor(c) === m.appKey);
+        return [];
+    }
+    // App đang chạy nhưng không ghim: nhóm cửa sổ theo app (Apps.appKeyFor — khớp chính xác)
     readonly property var running: {
-        const pins = pinned.filter(p => p.match).map(p => new RegExp(p.match, "i"));
-        const pinIds = pinned.map(p => p.entryId).filter(i => i);
+        const owned = {};
+        for (const p of pinned) for (const c of dock.windowsFor(p)) owned[c.address] = true;
         const seen = {};
         const out = [];
         for (const c of Apps.clients) {
             const cls = c.class || c.initialClass;
-            if (!cls || seen[cls]) continue;
-            if (c.workspace && c.workspace.id < 0 && c.workspace.name !== "special:minimized") continue;
-            if (pins.some(r => r.test(cls))) continue;
-            const e = Apps.entryFor(cls);
-            if (e && pinIds.includes(e.id)) continue;
-            seen[cls] = true;
-            out.push({ kind: "app", key: "run:" + cls, pinKey: e ? "app:" + e.id : "", name: Apps.nameFor(cls),
-                       entryId: e ? e.id : "", icon: "",
-                       cls: cls, match: "^" + dock.esc(cls) + "$", action: "", cmd: null });
+            if (!cls || owned[c.address] || !Apps.dockWindow(c)) continue;
+            const key = Apps.appKeyFor(c);
+            if (seen[key]) continue;
+            seen[key] = true;
+            const e = key.startsWith("class:") ? null : DesktopEntries.byId(key);
+            out.push({ kind: "app", key: "run:" + key, appKey: key, pinKey: e ? "app:" + e.id : "",
+                       name: e ? e.name : Apps.nameFor(cls), entryId: "", icon: e ? e.icon : "",
+                       cls: cls, match: "", action: "", cmd: null });
         }
         return out;
     }
@@ -118,8 +127,8 @@ PanelWindow {
         arr = arr.concat(running);
         arr.push({ kind: "sep", key: "sep2" });
         arr.push({ kind: "downloads", key: "downloads", name: "Downloads" });
-        for (const c of Apps.minimized)
-            arr.push({ kind: "min", key: "min:" + c.address, name: c.title || c.class, cls: c.class, address: c.address });
+        // Cửa sổ thu nhỏ KHÔNG có ô riêng: nằm chung icon của app (mỗi cửa sổ một chấm), bấm icon
+        // hoặc chọn trong bảng cửa sổ để khôi phục.
         arr.push({ kind: "trash", key: "trash", name: Tr.t("Trash", "Thùng rác") });
         return arr;
     }
@@ -140,7 +149,7 @@ PanelWindow {
     // lại mỗi lần chuột nhích sẽ trễ & giật). Chỉ hệ số vào/ra (magnify) được animate.
     property real lastMouseX: -10000
     readonly property real mouseBaseX: lastMouseX - (width - baseWidth) / 2
-    property real magnify: hover.hovered && Prefs.dockMagnification ? 1 : 0
+    property real magnify: (hover.hovered || dropArea.containsDrag) && Prefs.dockMagnification ? 1 : 0
     Behavior on magnify { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
     function sizeAt(index) {
@@ -164,14 +173,21 @@ PanelWindow {
     readonly property var slotInfo: {
         const scr = dock.screen;
         if (!scr || dock.width <= 0) return null;
-        // cửa sổ thu nhỏ kế tiếp chèn trước Thùng rác: ô của nó = chỗ Thùng rác, lệch nửa ô
-        // sang trái vì cả hàng giãn ra và căn giữa lại
-        const ti = items.findIndex(it => it.kind === "trash");
-        const next = slotRect(ti);
-        next[0] -= (dock.iconSize + dock.spacing) / 2;
-        const mins = {};
-        items.forEach((it, i) => { if (it.kind === "min") mins[it.address] = slotRect(i); });
-        return { next: next, top: scr.y + scr.height - Theme.dockMargin - dock.bgHeight, mins: mins };
+        // Cửa sổ thu nhỏ bay vào CHÍNH icon app của nó: class (chữ thường) → ô; address → ô
+        // (khôi phục nở ra từ đó). Dự phòng (class lạ): ô Thùng rác.
+        const next = slotRect(items.findIndex(it => it.kind === "trash"));
+        const mins = {}, classes = {};
+        items.forEach((it, i) => {
+            if (it.kind !== "app") return;
+            const r = slotRect(i);
+            for (const c of dock.windowsFor(it)) {
+                mins[c.address] = r;
+                for (const k of [c.class, c.initialClass]) if (k) classes[k.toLowerCase()] = r;
+            }
+            const e = it.entryId ? DesktopEntries.byId(it.entryId) : null;
+            for (const k of Apps.classKeys(e)) if (!classes[k]) classes[k] = r;
+        });
+        return { next: next, top: scr.y + scr.height - Theme.dockMargin - dock.bgHeight, mins: mins, classes: classes };
     }
     onSlotInfoChanged: pushSlot.restart()
     onPrimaryChanged: pushSlot.restart()
@@ -188,8 +204,38 @@ PanelWindow {
             const n = dock.slotInfo.next.map(v => Math.round(v));
             if (n.some(v => !isFinite(v)) || !isFinite(dock.slotInfo.top)) return;
             Quickshell.execDetached(["hyprctl", "eval", `cupertino_dock_slot(${n.join(", ")}, ${Math.round(dock.slotInfo.top)})`]);
+            // ô icon theo class → Lua table literal (chỉ nhận class an toàn, không cần escape)
+            const parts = [];
+            for (const k in dock.slotInfo.classes) {
+                const r = dock.slotInfo.classes[k].map(v => Math.round(v));
+                if (/^[A-Za-z0-9._-]+$/.test(k) && r.every(v => isFinite(v))) parts.push(`["${k}"]={${r.join(",")}}`);
+            }
+            Quickshell.execDetached(["hyprctl", "eval", `cupertino_dock_app_slots({${parts.join(",")}})`]);
         }
     }
+
+    // ── Kéo-thả: ô dưới con trỏ, lệnh cho từng loại ô ──
+    property int dropIndex: -1
+    function cellAt(x, y) {
+        const p = rootItem.mapToItem(row, x, y);
+        if (p.y < -40 || p.y > row.height + 20) return -1;
+        for (let i = 0; i < row.children.length; i++) {
+            const c = row.children[i];
+            if (c.modelData === undefined || c.isSep) continue;
+            if (p.x >= c.x - dock.spacing / 2 && p.x < c.x + c.width + dock.spacing / 2)
+                return dock.items.findIndex(it => it.key === c.modelData.key);
+        }
+        return -1;
+    }
+    function dropCommand(m) {
+        if (m.kind === "trash") return ["trash"];
+        if (m.kind === "downloads") return ["downloads"];
+        if (m.kind !== "app" || m.action) return null;     // Launchpad, Cài đặt: không nhận tệp
+        const id = m.entryId || (m.appKey && !m.appKey.startsWith("class:") ? m.appKey : "");
+        return id ? ["open", id] : null;
+    }
+    signal bounceRequested(int index)
+    function bounceIndex(i) { bounceRequested(i) }
 
     // ── Tự ẩn thông minh ──
     readonly property var hmon: Hyprland.monitorFor(screen)
@@ -203,7 +249,7 @@ PanelWindow {
             && c.at[1] + c.size[1] > top && c.at[0] < right && c.at[0] + c.size[0] > left);
     }
     property bool revealed: false
-    readonly property bool popupOpen: downloadsPopup.visible
+    readonly property bool popupOpen: downloadsPopup.visible || dockMenu.open || winPicker.open || dropArea.containsDrag
     readonly property bool hidden: windowTouches && !revealed && !popupOpen && !ShellState.launchpadOpen
 
     Timer { id: revealTimer; interval: 90; onTriggered: dock.revealed = true }
@@ -221,7 +267,7 @@ PanelWindow {
         id: hitArea
         x: bg.x; width: bg.width
         anchors.bottom: parent.bottom
-        height: bgHeight + Theme.dockMargin + (hover.hovered ? dock.iconMax - dock.iconSize + 40 : 0)
+        height: bgHeight + Theme.dockMargin + (hover.hovered || dropArea.containsDrag ? dock.iconMax - dock.iconSize + 40 : 0)
     }
 
     Item {
@@ -233,6 +279,32 @@ PanelWindow {
             onHoveredChanged: {
                 if (hovered) { hideTimer.stop(); if (!dock.revealed) revealTimer.restart(); }
                 else { revealTimer.stop(); hideTimer.restart(); }
+            }
+        }
+
+        // ── Kéo tệp thả lên Dock (như macOS) ──
+        //   lên icon app → mở tệp bằng app đó · Thùng rác → bỏ vào thùng rác · Tải về → chuyển vào đó.
+        // Đưa tệp xuống cạnh dưới là Dock hiện ra (dải 2px vẫn nhận kéo-thả khi Dock đang ẩn).
+        DropArea {
+            id: dropArea
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onEntered: drag => { hideTimer.stop(); dock.revealed = true; dock.lastMouseX = drag.x; dock.dropIndex = dock.cellAt(drag.x, drag.y) }
+            onPositionChanged: drag => { dock.lastMouseX = drag.x; dock.dropIndex = dock.cellAt(drag.x, drag.y) }
+            onExited: { dock.dropIndex = -1; hideTimer.restart() }
+            onDropped: drop => {
+                const i = dock.cellAt(drop.x, drop.y);
+                dock.dropIndex = -1;
+                hideTimer.restart();
+                const uris = (drop.urls || []).map(u => String(u)).filter(u => u.startsWith("file://"));
+                const m = i >= 0 ? dock.items[i] : null;
+                const cmd = m ? dock.dropCommand(m) : null;
+                if (!cmd || uris.length === 0) { drop.accepted = false; return; }
+                drop.acceptProposedAction();
+                Quickshell.execDetached([SysInfo.scripts + "/dock-drop.py"].concat(cmd, uris));
+                if (m.kind === "trash") trashCheckSoon.restart();
+                else if (m.kind === "downloads") dlRefreshSoon.restart();
+                else dock.bounceIndex(i);
             }
         }
 
@@ -283,25 +355,33 @@ PanelWindow {
                         visible: !cell.isSep
                         size: cell.isSep ? 0 : dock.sizeAt(cell.index)
 
-                        readonly property var wins: cell.modelData.kind === "app" && cell.modelData.match
-                            ? Apps.windowsOf(cell.modelData.match) : []
-                        readonly property var entry: cell.modelData.entryId ? DesktopEntries.byId(cell.modelData.entryId) : null
+                        readonly property var wins: { Apps.clients; return dock.windowsFor(cell.modelData) }
+                        readonly property var entry: {
+                            const m = cell.modelData;
+                            const id = m.entryId || (m.appKey && !m.appKey.startsWith("class:") ? m.appKey : "");
+                            return id ? DesktopEntries.byId(id) : null;
+                        }
 
                         label: cell.modelData.name || ""
                         running: wins.length > 0
-                        dimmed: cell.modelData.kind === "min"
+                        windowCount: wins.length
+                        // nảy liên tục từ lúc bấm mở tới khi app có cửa sổ (tối đa 8 s) — chỉ ô được bấm
+                        launching: launchTimer.running && wins.length === 0
+                        Timer { id: launchTimer; interval: 8000 }
                         iconSource: {
                             const m = cell.modelData;
                             switch (m.kind) {
                             case "downloads": return Quickshell.iconPath("folder-download", "folder");
                             case "trash": return Quickshell.iconPath(trashFull ? "user-trash-full" : "user-trash", "user-trash");
-                            case "min": return Apps.iconFor(m.cls);
                             default:
                                 if (m.icon) return Quickshell.iconPath(m.icon, "application-x-executable");
                                 return Apps.iconFor(m.cls);
                             }
                         }
                         badge: ""
+                        stack: cell.modelData.kind === "downloads" ? dock.dlFiles : []
+                        dropHover: dock.dropIndex === cell.index
+                        Connections { target: dock; function onBounceRequested(i) { if (i === cell.index) icon.bounce() } }
 
                         onClicked: mouse => {
                             const m = cell.modelData;
@@ -316,19 +396,19 @@ PanelWindow {
                                 trashCheck.running = true;
                                 return;
                             }
-                            if (m.kind === "min") {
-                                const c = Apps.clients.find(x => x.address === m.address);
-                                if (c) Apps.restore(c);
-                                return;
-                            }
                             if (m.action === "launchpad") { ShellState.toggleLaunchpad(); return; }
                             if (m.action === "settings") { ShellState.openSettings(""); return; }
                             const forceNew = mouse.button === Qt.MiddleButton;
-                            if (!forceNew && Apps.activate(wins)) return;
+                            if (!forceNew) {
+                                const r = Apps.dockClick(wins);
+                                if (r === "picker") { winPicker.show(icon, m, entry); return; }
+                                if (r === "done") return;
+                            }
                             if (m.cmd) Quickshell.execDetached(m.cmd);
                             else if (entry) entry.execute();
                             else if (m.cls) Quickshell.execDetached([m.cls.toLowerCase()]);
-                            icon.bounce();
+                            if (wins.length === 0) launchTimer.restart();
+                            else icon.bounce();
                         }
                     }
                 }
@@ -378,7 +458,10 @@ PanelWindow {
                     MenuItem {
                         required property var modelData
                         text: modelData.title || dockMenu.item.name || ""
-                        onTriggered: { dockMenu.open = false; Apps.focusAddress(modelData.address) }
+                        checked: modelData.focusHistoryID === 0
+                        reserveCheck: true
+                        dim: Apps.isMinimized(modelData)
+                        onTriggered: { dockMenu.open = false; Apps.bringHere(modelData) }
                     }
                 }
                 MenuItem { separator: true; visible: dockMenu.wins.length > 0 }
@@ -410,6 +493,150 @@ PanelWindow {
         }
     }
 
+    // IPC: mở bảng chọn cửa sổ của một app từ ngoài (phím tắt, kiểm thử):
+    //   quickshell ipc call dock windows google-chrome     (id .desktop hoặc một phần tên app)
+    IpcHandler {
+        target: "dock"
+        function windows(app: string): string {
+            const q = app.toLowerCase();
+            const i = dock.items.findIndex(m => m.kind === "app"
+                && ((m.entryId || m.appKey || "").toLowerCase() === q || (m.name || "").toLowerCase().includes(q)));
+            if (i < 0) return "not found";
+            const cellItem = Array.from(row.children).find(c => c.modelData && c.modelData.key === dock.items[i].key);
+            const it = cellItem ? Array.from(cellItem.children).find(c => c.wins !== undefined) : null;
+            if (!it) return "no cell";
+            if (it.wins.length < 2) return "windows: " + it.wins.length;
+            winPicker.show(it, dock.items[i], it.entry);
+            return "ok";
+        }
+    }
+
+    // ── Bảng chọn cửa sổ (bấm trái icon của app có ≥ 2 cửa sổ), kính mờ ngay trên icon ──
+    // Liệt kê mọi cửa sổ của app (kể cả ở Space khác / đã thu nhỏ). Chọn một → kéo về Space hiện
+    // tại + focus đúng cửa sổ đó (Apps.bringHere → cupertino_bring / cupertino_restore).
+    PopupWindow {
+        id: winPicker
+        property bool open: false
+        property Item anchorItem: null
+        property var item: ({})
+        property var entry: null
+        // danh sách sống: cập nhật khi cửa sổ đóng / đổi tiêu đề trong lúc bảng đang mở
+        readonly property var wins: { Apps.clients; return open ? dock.windowsFor(item) : [] }
+        function show(it, m, e) { anchorItem = it; item = m; entry = e; open = true }
+        onWinsChanged: if (open && wins.length === 0) open = false
+        visible: open
+        color: "transparent"
+        anchor.window: dock
+        anchor.item: anchorItem
+        anchor.edges: Edges.Top
+        anchor.gravity: Edges.Top
+        anchor.margins.top: -10
+        implicitWidth: 320
+        implicitHeight: wpCol.implicitHeight + 16
+
+        DeferredGrab {
+            want: winPicker.open
+            windows: [winPicker, dock]
+            onCleared: winPicker.open = false
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radiusPanel
+            color: Theme.glassStrong
+            border.width: 1
+            border.color: Theme.border
+
+            Column {
+                id: wpCol
+                x: 8; y: 8
+                width: parent.width - 16
+                spacing: 2
+
+                Text {
+                    textFormat: Text.PlainText
+                    leftPadding: 8; bottomPadding: 4; topPadding: 2
+                    text: winPicker.item.name || ""
+                    color: Theme.textDim
+                    font.family: Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
+                }
+                Repeater {
+                    model: winPicker.wins.slice(0, 12)
+                    delegate: Rectangle {
+                        id: wrow
+                        required property var modelData
+                        readonly property bool minimized: Apps.isMinimized(modelData)
+                        readonly property bool focused: modelData.focusHistoryID === 0 && !minimized
+                        width: wpCol.width
+                        height: 34
+                        radius: 8
+                        color: wma.containsMouse ? Theme.accent : "transparent"
+
+                        IconImage {
+                            x: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            implicitSize: 20
+                            source: Apps.iconFor(wrow.modelData.class)
+                            opacity: wrow.minimized ? 0.55 : 1
+                        }
+                        Text {
+                            textFormat: Text.PlainText
+                            x: 36
+                            width: parent.width - x - status.width - 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: wrow.modelData.title || winPicker.item.name || ""
+                            elide: Text.ElideRight
+                            color: wma.containsMouse ? "white" : (wrow.minimized ? Theme.textDim : Theme.text)
+                            font.family: Theme.font; font.pixelSize: 13
+                            font.weight: wrow.focused ? Font.DemiBold : Font.Normal
+                        }
+                        // trạng thái: ● đang focus · "Đã thu nhỏ" · "Space N"
+                        Text {
+                            id: status
+                            textFormat: Text.PlainText
+                            anchors.right: parent.right; anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            readonly property int wsId: wrow.modelData.workspace ? wrow.modelData.workspace.id : 0
+                            text: wrow.minimized ? Tr.t("Minimized", "Đã thu nhỏ")
+                                : wrow.focused ? "●"
+                                : wsId !== Apps.activeWsId() ? "Space " + wsId : ""
+                            color: wma.containsMouse ? "white" : Theme.textDim
+                            font.family: Theme.font; font.pixelSize: wrow.focused ? 8 : 11
+                        }
+                        MouseArea {
+                            id: wma
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: { winPicker.open = false; Apps.bringHere(wrow.modelData) }
+                        }
+                    }
+                }
+                Rectangle { width: wpCol.width; height: 1; color: Theme.separator; visible: winPicker.entry !== null }
+                Rectangle {
+                    visible: winPicker.entry !== null
+                    width: wpCol.width
+                    height: 30
+                    radius: 8
+                    color: nwma.containsMouse ? Theme.accent : "transparent"
+                    Text {
+                        textFormat: Text.PlainText
+                        x: 36
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Tr.t("New Window", "Cửa sổ mới")
+                        color: nwma.containsMouse ? "white" : Theme.text
+                        font.family: Theme.font; font.pixelSize: 13
+                    }
+                    MouseArea {
+                        id: nwma
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: { winPicker.open = false; if (winPicker.entry) winPicker.entry.execute() }
+                    }
+                }
+            }
+        }
+    }
+
     // ── Thùng rác: đầy / rỗng ──
     property bool trashFull: false
     Process {
@@ -417,16 +644,34 @@ PanelWindow {
         command: ["sh", "-c", "ls -A \"$HOME/.local/share/Trash/files\" 2>/dev/null | head -n1"]
         stdout: StdioCollector { onStreamFinished: dock.trashFull = text.trim() !== "" }
     }
-    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: trashCheck.running = true }
+    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: { trashCheck.running = true; if (!dlProc.running) dlProc.running = true } }
+    Timer { id: trashCheckSoon; interval: 600; onTriggered: trashCheck.running = true }
+    Timer { id: dlRefreshSoon; interval: 600; onTriggered: if (!dlProc.running) dlProc.running = true }
+
+    // Tệp mới nhất trong Tải về: icon Stack trên Dock + lưới khi bấm vào
+    property var dlFiles: []
+    Process {
+        id: dlProc
+        command: ["sh", "-c", "d=\"$(xdg-user-dir DOWNLOAD 2>/dev/null || echo $HOME/Downloads)\"; cd \"$d\" 2>/dev/null || exit 0; ls -t | head -n 12 | while IFS= read -r f; do printf '%s\\t%s\\t%s\\n' \"$f\" \"$(file -b --mime-type -- \"$f\")\" \"$d/$f\"; done"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const v = text.split("\n").filter(l => l).map(l => {
+                    const p = l.split("\t");
+                    return { name: p[0], mime: p[1], path: p[2] };
+                });
+                if (JSON.stringify(v) !== JSON.stringify(dock.dlFiles)) dock.dlFiles = v;
+            }
+        }
+    }
 
     // ── Downloads (lưới các file mới nhất) ──
     PopupWindow {
         id: downloadsPopup
         property Item anchorItem: null
-        property var files: []
+        readonly property var files: dock.dlFiles
         function toggle() {
             if (visible) { visible = false; return; }
-            listProc.running = true;
+            if (!dlProc.running) dlProc.running = true;
             visible = true;
         }
         visible: false
@@ -443,16 +688,6 @@ PanelWindow {
             want: downloadsPopup.visible
             windows: [downloadsPopup, dock]
             onCleared: downloadsPopup.visible = false
-        }
-        Process {
-            id: listProc
-            command: ["sh", "-c", "d=\"$(xdg-user-dir DOWNLOAD 2>/dev/null || echo $HOME/Downloads)\"; cd \"$d\" 2>/dev/null || exit 0; ls -t | head -n 12 | while IFS= read -r f; do printf '%s\\t%s\\t%s\\n' \"$f\" \"$(file -b --mime-type -- \"$f\")\" \"$d/$f\"; done"]
-            stdout: StdioCollector {
-                onStreamFinished: downloadsPopup.files = text.split("\n").filter(l => l).map(l => {
-                    const p = l.split("\t");
-                    return { name: p[0], mime: p[1], path: p[2] };
-                })
-            }
         }
         Rectangle {
             anchors.fill: parent
@@ -487,7 +722,19 @@ PanelWindow {
                         required property var modelData
                         width: 96; height: 96
                         Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 10; color: fm.containsMouse ? Theme.hover : "transparent" }
+                        Image {   // ảnh: thumbnail thật
+                            readonly property bool isImage: /^image\/(png|jpe?g|webp|gif|bmp)$/.test(modelData.mime)
+                            visible: isImage
+                            width: 54; height: 48
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 10
+                            source: isImage ? "file://" + modelData.path : ""
+                            sourceSize.width: 120; sourceSize.height: 120
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                        }
                         IconImage {
+                            visible: !/^image\/(png|jpe?g|webp|gif|bmp)$/.test(modelData.mime)
                             width: 48; height: 48
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 10

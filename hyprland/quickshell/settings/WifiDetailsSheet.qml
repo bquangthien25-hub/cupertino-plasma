@@ -8,6 +8,8 @@ import qs.services
 // Bảng "Chi tiết…" của một mạng Wi-Fi (như System Settings › Wi-Fi › Details… trên macOS):
 // Wi-Fi (tự kết nối, Chế độ dữ liệu thấp, địa chỉ Wi-Fi riêng) · TCP/IP · DNS · Proxy · Phần cứng.
 // Mọi thay đổi chỉ áp dụng khi bấm OK (nmcli con modify, rồi kết nối lại nếu đang dùng).
+// Dùng chung cho kết nối có dây / VPN (Cài đặt → Mạng → bấm một kết nối): mục đầu thành "Chung",
+// bỏ các dòng chỉ Wi-Fi mới có; MTU / địa chỉ MAC theo đúng loại kết nối.
 Item {
     id: root
     anchors.fill: parent
@@ -15,6 +17,11 @@ Item {
     readonly property var d: Wifi.detail
     readonly property bool ready: !Wifi.detailLoading && Wifi.detailsFor === net && d["connection.id"] !== undefined
     readonly property bool active: d["GENERAL.STATE"] === "activated"
+    readonly property string ctype: d["connection.type"] || ""
+    readonly property bool isWifi: ctype === "802-11-wireless"
+    readonly property int glyph: isWifi || !ready ? 0xF05A9 : ctype === "vpn" || ctype === "wireguard" ? 0xF0582 : ctype === "802-3-ethernet" ? 0xF0200 : 0xF059F
+    readonly property string devKey: isWifi ? "802-11-wireless" : ctype === "802-3-ethernet" ? "802-3-ethernet" : ""
+    readonly property string mtuKey: devKey !== "" ? devKey + ".mtu" : ctype === "wireguard" ? "wireguard.mtu" : ""
     property string tab: "wifi"
     Connections { target: ShellState; function onSettingsSheetTabRequested(t) { root.tab = t } }
     property bool confirmForget: false
@@ -59,9 +66,9 @@ Item {
 
     function loadForm() {
         const addr = (d["ipv4.method"] === "manual" ? (d["ipv4.addresses"] || "").split(",")[0] : (d["IP4.ADDRESS[1]"] || "")).trim();
-        const cm = d["802-11-wireless.cloned-mac-address"] || "";
+        const cm = devKey !== "" ? (d[devKey + ".cloned-mac-address"] || "") : "";
         const v6m = d["ipv6.method"] || "auto";
-        const mtuV = d["802-11-wireless.mtu"] || "auto";
+        const mtuV = mtuKey !== "" ? (d[mtuKey] || "auto") : "auto";
         const f = {
             autoJoin: d["connection.autoconnect"] !== "no",
             lowData: d["connection.metered"] === "yes",
@@ -92,7 +99,7 @@ Item {
         const ch = k => root[k] !== init[k];
         if (ch("autoJoin")) a.push("connection.autoconnect", autoJoin ? "yes" : "no");
         if (ch("lowData")) a.push("connection.metered", lowData ? "yes" : "unknown");
-        if (ch("macMode")) a.push("802-11-wireless.cloned-mac-address", macMode === "rotating" ? "random" : macMode === "fixed" ? "stable" : "permanent");
+        if (ch("macMode") && devKey !== "") a.push(devKey + ".cloned-mac-address", macMode === "rotating" ? "random" : macMode === "fixed" ? "stable" : "permanent");
         if (ch("v4") || ch("ip") || ch("mask") || ch("router")) {
             if (v4 === "manual")
                 a.push("ipv4.method", "manual", "ipv4.addresses", ip + "/" + maskToPrefix(mask), "ipv4.gateway", router);
@@ -103,7 +110,7 @@ Item {
         if (ch("dns")) { const l = dnsList(dns); a.push("ipv4.dns", l.join(","), "ipv4.ignore-auto-dns", l.length ? "yes" : "no"); }
         if (ch("search")) a.push("ipv4.dns-search", dnsList(search).join(","));
         if (ch("pac")) a.push("proxy.method", pac !== "" ? "auto" : "none", "proxy.pac-url", pac);
-        if (ch("mtuAuto") || ch("mtu")) a.push("802-11-wireless.mtu", mtuAuto ? "auto" : mtu);
+        if ((ch("mtuAuto") || ch("mtu")) && mtuKey !== "") a.push(mtuKey, mtuAuto ? "auto" : mtu);
         return a;
     }
     function ok() {
@@ -155,7 +162,7 @@ Item {
                     spacing: 8
                     leftPadding: 4
                     bottomPadding: 12
-                    SIcon { code: 0xF05A9; tint: "#0a84ff"; size: 26 }
+                    SIcon { code: root.glyph; tint: "#0a84ff"; size: 26 }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Text { textFormat: Text.PlainText; text: root.net; color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold; width: 118; elide: Text.ElideRight }
@@ -169,7 +176,7 @@ Item {
                 }
                 Repeater {
                     model: [
-                        { id: "wifi", label: "Wi-Fi" },
+                        { id: "wifi", label: root.isWifi || !root.ready ? "Wi-Fi" : Tr.t("General", "Chung") },
                         { id: "tcpip", label: "TCP/IP" },
                         { id: "dns", label: "DNS" },
                         { id: "proxies", label: Tr.t("Proxies", "Proxy") },
@@ -223,7 +230,8 @@ Item {
                         footer: Tr.t("Low Data Mode helps reduce data usage: apps and updates treat this network as metered.",
                                      "Chế độ dữ liệu thấp giúp giảm dung lượng sử dụng: app và cập nhật coi mạng này là mạng tính phí.")
                         SRow {
-                            title: Tr.t("Automatically join this network", "Tự động kết nối mạng này")
+                            title: root.isWifi ? Tr.t("Automatically join this network", "Tự động kết nối mạng này")
+                                               : Tr.t("Connect automatically", "Tự động kết nối")
                             MacSwitch { checked: root.autoJoin; onToggled: v => root.autoJoin = v }
                         }
                         SRow {
@@ -232,10 +240,13 @@ Item {
                         }
                     }
                     SGroup {
-                        footer: Tr.t("Using a private address helps reduce tracking of your computer across different Wi-Fi networks.",
-                                     "Dùng địa chỉ riêng giúp hạn chế việc theo dõi máy tính của bạn qua các mạng Wi-Fi khác nhau.")
+                        visible: root.devKey !== ""
+                        footer: root.isWifi ? Tr.t("Using a private address helps reduce tracking of your computer across different Wi-Fi networks.",
+                                                   "Dùng địa chỉ riêng giúp hạn chế việc theo dõi máy tính của bạn qua các mạng Wi-Fi khác nhau.")
+                                            : Tr.t("A private address hides this computer's hardware address on the network.",
+                                                   "Địa chỉ riêng giấu địa chỉ phần cứng thật của máy trên mạng.")
                         SRow {
-                            title: Tr.t("Private Wi-Fi address", "Địa chỉ Wi-Fi riêng")
+                            title: root.isWifi ? Tr.t("Private Wi-Fi address", "Địa chỉ Wi-Fi riêng") : Tr.t("Private address", "Địa chỉ MAC riêng")
                             SSegmented {
                                 value: root.macMode
                                 options: [
@@ -388,6 +399,7 @@ Item {
                             Text { textFormat: Text.PlainText; text: root.d["GENERAL.DEVICE"] || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                         }
                         SRow {
+                            visible: root.isWifi
                             title: Tr.t("Security", "Bảo mật")
                             Text {
                                 textFormat: Text.PlainText
@@ -398,6 +410,7 @@ Item {
                         }
                     }
                     SGroup {
+                        visible: root.mtuKey !== ""
                         SRow {
                             title: "MTU"
                             SSegmented {
@@ -424,9 +437,9 @@ Item {
             color: Theme.fg(0.03)
             Rectangle { width: parent.width; height: 1; color: Theme.hairline }
             SButton {
-                visible: Wifi.known.includes(root.net)
+                visible: root.ready && (!root.isWifi || Wifi.known.includes(root.net))
                 x: 16; anchors.verticalCenter: parent.verticalCenter
-                text: Tr.t("Forget This Network…", "Quên mạng này…")
+                text: root.isWifi ? Tr.t("Forget This Network…", "Quên mạng này…") : Tr.t("Delete Connection…", "Xoá kết nối…")
                 onClicked: root.confirmForget = true
             }
             Text {
@@ -461,18 +474,20 @@ Item {
                 Column {
                     id: col
                     x: 18; y: 18; width: parent.width - 36; spacing: 10
-                    SIcon { code: 0xF05A9; tint: "#0a84ff"; size: 40; anchors.horizontalCenter: parent.horizontalCenter }
+                    SIcon { code: root.glyph; tint: "#0a84ff"; size: 40; anchors.horizontalCenter: parent.horizontalCenter }
                     Text {
                         textFormat: Text.PlainText
                         width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-                        text: Tr.t("Forget Wi-Fi network “", "Quên mạng Wi-Fi “") + root.net + "”?"
+                        text: (root.isWifi ? Tr.t("Forget Wi-Fi network “", "Quên mạng Wi-Fi “") : Tr.t("Delete connection “", "Xoá kết nối “")) + root.net + "”?"
                         color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold
                     }
                     Text {
                         textFormat: Text.PlainText
                         width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-                        text: Tr.t("This computer will no longer join this network automatically, and its password will be removed.",
-                                   "Máy sẽ không tự kết nối mạng này nữa và mật khẩu đã lưu sẽ bị xoá.")
+                        text: root.isWifi ? Tr.t("This computer will no longer join this network automatically, and its password will be removed.",
+                                                 "Máy sẽ không tự kết nối mạng này nữa và mật khẩu đã lưu sẽ bị xoá.")
+                                          : Tr.t("Its settings, keys and passwords will be removed from this computer.",
+                                                 "Cấu hình, khoá và mật khẩu của kết nối sẽ bị xoá khỏi máy.")
                         color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11
                     }
                     Row {
@@ -480,7 +495,7 @@ Item {
                         spacing: 8; topPadding: 4
                         SButton { text: Tr.t("Cancel", "Huỷ"); implicitWidth: 110; onClicked: root.confirmForget = false }
                         SButton {
-                            text: Tr.t("Forget", "Quên"); primary: true; implicitWidth: 110
+                            text: root.isWifi ? Tr.t("Forget", "Quên") : Tr.t("Delete", "Xoá"); primary: true; implicitWidth: 110
                             onClicked: { Wifi.forget(root.net); root.confirmForget = false; ShellState.closeSheet() }
                         }
                     }

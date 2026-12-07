@@ -244,6 +244,15 @@ fi
   && ok "session 'Hyprland' đã đăng ký ở màn hình đăng nhập" \
   || { err "chưa có /usr/share/wayland-sessions/hyprland.desktop"; fail=1; }
 [[ -d "$HOME/.themes/WhiteSur-Dark" ]] || warn "chưa có theme WhiteSur (./install.sh --themes)"
+# Không bắt buộc nhưng thiếu thì một tính năng im lặng không chạy
+for b in notify-send xdg-user-dir jq satty nmcli pkexec flatpak lpstat upower; do
+  command -v "$b" >/dev/null || warn "thiếu lệnh $b — một số tính năng sẽ không chạy (./install.sh --packages)"
+done
+python3 -c 'import gi; gi.require_version("Gio", "2.0")' 2>/dev/null || warn "thiếu python3-gobject — Cài đặt, Dock, Spotlight cần nó"
+python3 -c 'import gi; gi.require_version("Tsparql", "3.0")' 2>/dev/null || warn "thiếu tinysparql — Spotlight chỉ tìm được tên tệp (plocate)"
+if lspci 2>/dev/null | grep -qi "vga.*nvidia\|3d.*nvidia" && ! modinfo -n nvidia >/dev/null 2>&1; then
+  warn "máy có card NVIDIA nhưng chưa cài driver NVIDIA (RPM Fusion akmod-nvidia): Hyprland chạy trên nouveau sẽ chậm"
+fi
 
 echo
 if ((fail)); then

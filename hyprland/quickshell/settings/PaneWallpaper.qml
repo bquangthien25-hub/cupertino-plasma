@@ -25,7 +25,7 @@ Column {
     }
     Process {
         running: true
-        command: ["sh", "-c", "find \"$HOME/.local/share/cupertino-plasma/hyprland/wallpapers\" /usr/share/backgrounds \"$HOME/Pictures/Wallpapers\" \"$HOME/Pictures\" -maxdepth 3 -type f "
+        command: ["sh", "-c", "P=\"$(xdg-user-dir PICTURES 2>/dev/null)\"; [ -n \"$P\" ] && [ \"$P\" != \"$HOME\" ] || P=\"$HOME/Pictures\"; find \"$HOME/.local/share/cupertino-plasma/hyprland/wallpapers\" /usr/share/backgrounds \"$P/Wallpapers\" \"$P\" -maxdepth 3 -type f "
                   + "\\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' \\) "
                   + "-not -path '*/Screenshots/*' 2>/dev/null | awk '!seen[$0]++' | head -160"]
         stdout: StdioCollector { onStreamFinished: root.images = text.trim().split("\n").filter(s => s !== "") }

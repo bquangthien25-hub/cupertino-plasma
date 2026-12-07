@@ -18,9 +18,9 @@ Column {
     SGroup {
         SRow { iconCode: 0xF02FC; iconTint: "#8e8e93"; title: Tr.t("About", "Giới thiệu"); clickable: true; onClicked: ShellState.settingsPane = "about" }
         SRow { iconCode: 0xF06B0; iconTint: "#8e8e93"; title: Tr.t("Software Update", "Cập nhật phần mềm"); clickable: true
-               onClicked: Quickshell.execDetached(["gnome-software", "--mode", "updates"]) }
+               onClicked: ShellState.settingsPane = "softwareupdate" }
         SRow { iconCode: 0xF02CA; iconTint: "#8e8e93"; title: Tr.t("Storage", "Dung lượng"); subtitle: About.disk !== "" ? About.disk + Tr.t(" available", " còn trống") : ""
-               clickable: true; onClicked: Quickshell.execDetached(["baobab"]) }
+               clickable: true; onClicked: ShellState.settingsPane = "storage" }
     }
     SGroup {
         SRow {

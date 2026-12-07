@@ -25,18 +25,39 @@ PanelWindow {
     readonly property int rows: Math.max(1, Math.min(5, Math.floor(viewport.height / 92)))
     readonly property int perPage: cols * rows
     readonly property int pages: Math.max(1, Math.ceil(apps.length / perPage))
-    // Lật trang: touchpad kéo theo ngón tay 1:1, nhấc tay thì lật/trượt về (paging.js)
+    // Lật trang: touchpad kéo theo ngón tay ngay từng sự kiện, nhấc tay thì lật/trượt về (paging.js).
+    // Vị trí dải trang (strip.x) đặt TRỰC TIẾP, không qua binding/Behavior: lúc kéo gán thẳng toạ độ,
+    // lúc nhấc tay chạy snapAnim từ đúng chỗ đang đứng → không khựng, không nhảy.
     property var swipe: Paging.initial(0)
     readonly property int page: swipe.page
-    readonly property real dragShown: Paging.shown(swipe, pages)
-    function setPage(p) { swipe = Paging.initial(Math.max(0, Math.min(pages - 1, p))) }
-    Timer { id: swipeIdle; interval: 140; onTriggered: win.swipe = Paging.release(win.swipe, viewport.width, win.pages) }
+    readonly property bool moving: swipe.dragging || snapAnim.running
+    function applySwipe(st, instant) {
+        // vuốt tiếp khi trang còn đang trượt: bắt đầu từ chỗ đang hiển thị
+        if (st.dragging && !swipe.dragging && snapAnim.running) {
+            snapAnim.stop();
+            st = Paging.grab(st, strip.x + st.page * viewport.width + (st.drag - swipe.drag));
+        }
+        swipe = st;
+        if (st.dragging) { snapAnim.stop(); strip.x = -st.page * viewport.width + Paging.shown(st, pages); }
+        else snapTo(st.page, instant);
+    }
+    function snapTo(p, instant) {
+        const to = -p * viewport.width;
+        snapAnim.stop();
+        if (instant || Math.abs(strip.x - to) < 0.5) { strip.x = to; return; }
+        snapAnim.from = strip.x;
+        snapAnim.to = to;
+        snapAnim.start();
+    }
+    function setPage(p, instant) { applySwipe(Paging.initial(Math.max(0, Math.min(pages - 1, p))), instant) }
+    Timer { id: swipeIdle; interval: 120; onTriggered: win.applySwipe(Paging.release(win.swipe, viewport.width, win.pages)) }
+    NumberAnimation { id: snapAnim; target: strip; property: "x"; duration: 260; easing.type: Easing.OutQuint }
 
     onVisibleChanged: {
-        if (visible) { search.text = ""; setPage(0); search.forceActiveFocus(); Installer.refresh(); }
+        if (visible) { search.text = ""; setPage(0, true); search.forceActiveFocus(); Installer.refresh(); }
         else { ShellState.launchpadEdit = false; confirm = null; ctx = null; }
     }
-    onPagesChanged: if (page > pages - 1) setPage(pages - 1)
+    onPagesChanged: if (page > pages - 1) setPage(pages - 1, true)
 
     // Chế độ sửa (giữ chuột trên icon): icon rung, app gỡ được có ✕ — như macOS
     readonly property bool editing: ShellState.launchpadEdit
@@ -74,7 +95,7 @@ PanelWindow {
             const r = Paging.wheel(win.swipe, { px: wheel.pixelDelta.x, py: wheel.pixelDelta.y,
                                                 ax: wheel.angleDelta.x, ay: wheel.angleDelta.y, phase: wheel.phase },
                                    viewport.width, win.pages, Date.now());
-            win.swipe = r.state;
+            win.applySwipe(r.state);
             if (r.needsIdleTimer) swipeIdle.restart(); else swipeIdle.stop();
         }
     }
@@ -113,11 +134,10 @@ PanelWindow {
         anchors.leftMargin: parent.width * 0.1
         anchors.rightMargin: parent.width * 0.1
         clip: true
+        onWidthChanged: if (!win.moving) strip.x = -win.page * width
 
         Row {
-            x: -win.page * viewport.width + win.dragShown
-            // đang kéo: bám tay tức thì; nhấc tay: trượt mượt tới trang đích
-            Behavior on x { enabled: !win.swipe.dragging; NumberAnimation { duration: Theme.animNormal + 100; easing.type: Easing.OutCubic } }
+            id: strip
             Repeater {
                 model: win.pages
                 delegate: Grid {
@@ -126,6 +146,14 @@ PanelWindow {
                     width: viewport.width
                     height: viewport.height
                     columns: win.cols
+                    // đang vuốt / đang trượt: trang (trang hiện tại ± 1) thành MỘT texture trên GPU,
+                    // chỉ dịch texture mỗi khung hình thay vì vẽ lại từng icon + nhãn. Chế độ sửa
+                    // (icon rung) cần vẽ lại liên tục nên không cache.
+                    layer.enabled: win.moving && !win.editing && Math.abs(pageIndex - win.page) <= 1
+                    layer.smooth: true
+                    // trang ngoài tầm nhìn không cần vẽ (opacity 0: scene graph bỏ qua; visible: false
+                    // sẽ làm Row xếp lại các trang)
+                    opacity: Math.abs(pageIndex - win.page) <= 1 || win.moving ? 1 : 0
                     Repeater {
                         model: win.apps.slice(pageIndex * win.perPage, (pageIndex + 1) * win.perPage)
                         delegate: Item {
