@@ -22,6 +22,8 @@ PanelWindow {
     readonly property var hmon: screen ? Hyprland.monitorFor(screen) : null
     readonly property int wsId: hmon && hmon.activeWorkspace ? hmon.activeWorkspace.id : -1
     readonly property var wins: Apps.clients.filter(c => c.workspace && c.workspace.id === wsId && c.mapped !== false)
+    // Cửa sổ đã thu nhỏ xuống Dock (special:minimized) — hiện thành hàng riêng ở cuối, như App Exposé
+    readonly property var minWins: Apps.clients.filter(c => Apps.isMinimized(c) && c.mapped !== false)
     readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > 0).sort((a, b) => a.id - b.id)
 
     onVisibleChanged: if (visible) { Apps.refresh(); keyCatcher.forceActiveFocus(); }
@@ -107,7 +109,7 @@ PanelWindow {
         id: area
         anchors.fill: parent
         anchors.topMargin: 150
-        anchors.bottomMargin: 60
+        anchors.bottomMargin: win.minWins.length > 0 ? 200 : 60
         anchors.leftMargin: 60
         anchors.rightMargin: 60
 
@@ -198,6 +200,103 @@ PanelWindow {
                         }
                         win.close();                                  // đóng lớp phủ trước, rồi mới focus
                         Apps.focusAddress(card.modelData.address);
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Đã thu nhỏ ──
+    Column {
+        visible: win.minWins.length > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24
+        spacing: 8
+        Rectangle {   // vạch ngăn cách với lưới cửa sổ
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.max(minRow.width, 240); height: 1
+            color: Theme.border
+        }
+        Text {
+            textFormat: Text.PlainText
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Tr.t("Minimized", "Đã thu nhỏ")
+            color: Theme.textDim
+            font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
+        }
+        Row {
+            id: minRow
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 18
+            Repeater {
+                model: win.minWins.slice(0, Math.max(1, Math.floor((win.width - 120) / 178)))
+                delegate: Item {
+                    id: mcard
+                    required property var modelData
+                    readonly property var tl: win.toplevelFor(modelData.address)
+                    readonly property real ar: modelData.size[0] / Math.max(1, modelData.size[1])
+                    width: 160; height: 126
+                    Rectangle {
+                        anchors.fill: thumb
+                        anchors.margins: -3
+                        radius: 10
+                        color: "transparent"
+                        border.width: 3
+                        border.color: Theme.accent
+                        visible: mm.containsMouse
+                    }
+                    ClippingRectangle {
+                        id: thumb
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.min(160, 90 * mcard.ar); height: width / mcard.ar
+                        radius: 8
+                        color: Theme.fg(0.08)
+                        border.width: 1
+                        border.color: Theme.border
+                        ScreencopyView {
+                            id: mshot
+                            anchors.fill: parent
+                            captureSource: mcard.tl && win.visible ? mcard.tl.wayland : null
+                            live: false
+                        }
+                        // không chụp được (cửa sổ ẩn không có hình) → icon app lớn
+                        IconImage {
+                            visible: !mshot.hasContent
+                            anchors.centerIn: parent
+                            width: 48; height: 48
+                            source: Apps.iconFor(mcard.modelData.class)
+                        }
+                    }
+                    IconImage {
+                        width: 28; height: 28
+                        anchors.horizontalCenter: thumb.horizontalCenter
+                        anchors.verticalCenter: thumb.bottom
+                        source: Apps.iconFor(mcard.modelData.class)
+                    }
+                    Text {
+                        textFormat: Text.PlainText
+                        anchors.bottom: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.min(implicitWidth, parent.width)
+                        text: Apps.nameFor(mcard.modelData.class)
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.font; font.pixelSize: 11
+                    }
+                    MouseArea {
+                        id: mm
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.MiddleButton) {
+                                Apps.dispatch(`hl.dsp.window.close({ window = "address:${mcard.modelData.address}" })`);
+                                return;
+                            }
+                            win.close();
+                            Apps.restore(mcard.modelData);         // nở ra từ Dock về Space hiện tại
+                        }
                     }
                 }
             }
