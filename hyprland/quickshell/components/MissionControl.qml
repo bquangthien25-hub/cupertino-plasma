@@ -196,8 +196,8 @@ PanelWindow {
                             Apps.dispatch(`hl.dsp.window.close({ window = "address:${card.modelData.address}" })`);
                             return;
                         }
+                        win.close();                                  // đóng lớp phủ trước, rồi mới focus
                         Apps.focusAddress(card.modelData.address);
-                        win.close();
                     }
                 }
             }

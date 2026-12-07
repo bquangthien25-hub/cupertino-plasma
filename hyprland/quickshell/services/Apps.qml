@@ -39,7 +39,9 @@ Singleton {
     // ── Điều khiển cửa sổ ──
     function dispatch(lua) { Hyprland.dispatch(lua) }
     function focusAddress(addr) {
-        dispatch(`hl.dsp.focus({ window = "address:${addr}" })`);
+        if (!/^0x[0-9a-fA-F]+$/.test(addr)) return;
+        // windowfx.lua: focus + đưa lên trên, tự thử lại nếu lớp phủ (Mission Control) còn giữ bàn phím
+        Quickshell.execDetached(["hyprctl", "eval", `cupertino_focus("${addr}")`]);
     }
     // Khôi phục cửa sổ đã thu nhỏ: nở ra từ ô của nó trên Dock (hypr/conf/windowfx.lua)
     function restore(c) {

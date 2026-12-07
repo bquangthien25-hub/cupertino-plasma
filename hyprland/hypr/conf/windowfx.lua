@@ -220,3 +220,23 @@ end)
 hl.on("window.active", function(w)
     if w ~= nil and w.floating then hl.dispatch(hl.dsp.window.bring_to_top()) end
 end)
+
+-- Focus + đưa lên trên cùng một cửa sổ (Dock, Mission Control, menu Cửa sổ…). Lớp phủ của shell
+-- (Mission Control) đang giữ bàn phím thì Hyprland bỏ qua lệnh focus → thử lại sau khi lớp phủ đóng.
+function cupertino_focus(addr)
+    if type(addr) ~= "string" or not string.match(addr, "^0x%x+$") then return end
+    local sel = "address:" .. addr
+    local function go()
+        hl.dispatch(hl.dsp.focus({ window = sel }))
+        local w = hl.get_active_window()
+        if w and ("0x" .. tostring(w.address):gsub("^0x", "")) == addr then
+            hl.dispatch(hl.dsp.window.bring_to_top())
+            return true
+        end
+        return false
+    end
+    if not go() then
+        hl.timer(function() if not go() then hl.timer(go, { timeout = 150, type = "oneshot" }) end end,
+                 { timeout = 60, type = "oneshot" })
+    end
+end
