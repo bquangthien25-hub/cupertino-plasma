@@ -43,6 +43,7 @@ Singleton {
     }
 
     // Menu Bar trên màn hình đang focus lắng nghe các tín hiệu này
+    property var dockPinnedIds: ({})        // desktop id → khoá ghim trên Dock (FloatingDock ghi)
     signal toggleControlCenter()
     signal toggleAppleMenu()
     signal toggleStatusMenu(string name)   // "wifi" | "bluetooth" | "battery" (IPC menubar)

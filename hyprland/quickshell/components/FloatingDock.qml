@@ -14,8 +14,8 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    // ── Ứng dụng ghim (sửa danh sách tại đây) ──
-    // ids: thử lần lượt các .desktop id; match: regex class cửa sổ Hyprland.
+    // ── Ứng dụng có sẵn để ghim (Prefs.defaultDockPins chọn mặc định; người dùng thêm / xoá bằng
+    // chuột phải). ids: thử lần lượt các .desktop id; match: regex class cửa sổ Hyprland.
     readonly property var pinnedSpec: [
         { key: "finder",    name: "Finder",      ids: ["org.gnome.Nautilus", "thunar", "org.kde.dolphin", "nemo"], match: "nautilus|thunar|dolphin|nemo", icon: "system-file-manager" },
         { key: "launchpad", name: "Launchpad",   action: "launchpad", icon: "view-app-grid" },
@@ -59,21 +59,43 @@ PanelWindow {
     readonly property int sepWidth: 17
 
     // ── Dữ liệu ──
+    // Ghim: thứ tự & danh sách do người dùng chọn (Prefs.dockPins — chuột phải icon để Giữ / Xoá)
+    function esc(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") }
     readonly property var pinned: {
         DesktopEntries.applications.values.length; // phụ thuộc: cập nhật khi .desktop thay đổi
         const out = [];
-        for (const p of pinnedSpec) {
+        for (const key of Prefs.dockPins) {
+            if (key.startsWith("app:")) {
+                const entry = DesktopEntries.byId(key.slice(4));
+                if (!entry || out.some(o => o.entryId === entry.id)) continue;
+                const names = [entry.id, entry.id.split(".").pop()];
+                if (entry.startupClass) names.push(entry.startupClass);
+                out.push({ kind: "app", key: "pin:" + key, pinKey: key, name: entry.name, entryId: entry.id, icon: entry.icon,
+                           match: "^(" + names.map(dock.esc).join("|") + ")$", action: "", cmd: null });
+                continue;
+            }
+            const p = pinnedSpec.find(x => x.key === key);
+            if (!p) continue;
             let entry = null;
             for (const id of (p.ids || [])) { entry = DesktopEntries.byId(id); if (entry) break; }
             if (!entry && !p.action && !p.cmd) continue;
-            out.push({ kind: "app", key: "pin:" + p.key, name: p.name || (entry ? entry.name : p.key),
+            out.push({ kind: "app", key: "pin:" + p.key, pinKey: p.key, name: p.name || (entry ? entry.name : p.key),
                        entryId: entry ? entry.id : "", icon: p.icon || (entry ? entry.icon : ""),
                        match: p.match || "", action: p.action || "", cmd: p.cmd || null });
         }
         return out;
     }
+    // desktop id → khoá ghim (Launchpad dùng để hiện "Thêm vào Dock" / "Xoá khỏi Dock")
+    onPinnedChanged: publishPins()
+    Component.onCompleted: publishPins()
+    function publishPins() {
+        const m = {};
+        for (const p of pinned) if (p.entryId) m[p.entryId] = p.pinKey;
+        ShellState.dockPinnedIds = m;
+    }
     readonly property var running: {
         const pins = pinned.filter(p => p.match).map(p => new RegExp(p.match, "i"));
+        const pinIds = pinned.map(p => p.entryId).filter(i => i);
         const seen = {};
         const out = [];
         for (const c of Apps.clients) {
@@ -81,9 +103,12 @@ PanelWindow {
             if (!cls || seen[cls]) continue;
             if (c.workspace && c.workspace.id < 0 && c.workspace.name !== "special:minimized") continue;
             if (pins.some(r => r.test(cls))) continue;
+            const e = Apps.entryFor(cls);
+            if (e && pinIds.includes(e.id)) continue;
             seen[cls] = true;
-            out.push({ kind: "app", key: "run:" + cls, name: Apps.nameFor(cls), entryId: "", icon: "",
-                       cls: cls, match: "^" + cls.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", action: "", cmd: null });
+            out.push({ kind: "app", key: "run:" + cls, pinKey: e ? "app:" + e.id : "", name: Apps.nameFor(cls),
+                       entryId: e ? e.id : "", icon: "",
+                       cls: cls, match: "^" + dock.esc(cls) + "$", action: "", cmd: null });
         }
         return out;
     }
@@ -280,6 +305,10 @@ PanelWindow {
 
                         onClicked: mouse => {
                             const m = cell.modelData;
+                            if (mouse.button === Qt.RightButton && m.kind === "app") {
+                                dockMenu.show(icon, m, wins, entry);
+                                return;
+                            }
                             if (m.kind === "downloads") { downloadsPopup.anchorItem = icon; downloadsPopup.toggle(); return; }
                             if (m.kind === "trash") {
                                 if (mouse.button === Qt.RightButton) Quickshell.execDetached(["gio", "trash", "--empty"]);
@@ -301,6 +330,80 @@ PanelWindow {
                             else if (m.cls) Quickshell.execDetached([m.cls.toLowerCase()]);
                             icon.bounce();
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Menu chuột phải của icon app (như macOS: Tuỳ chọn › Giữ trong Dock / Xoá khỏi Dock, Thoát) ──
+    PopupWindow {
+        id: dockMenu
+        property bool open: false
+        property Item anchorItem: null
+        property var item: ({})
+        property var wins: []
+        property var entry: null
+        readonly property bool pinnedItem: (item.key || "").startsWith("pin:")
+        function show(it, m, w, e) { anchorItem = it; item = m; wins = w; entry = e; open = true }
+        visible: open
+        color: "transparent"
+        anchor.window: dock
+        anchor.item: anchorItem
+        anchor.edges: Edges.Top
+        anchor.gravity: Edges.Top
+        anchor.margins.top: -6
+        implicitWidth: 230
+        implicitHeight: dmCol.implicitHeight + 10
+
+        DeferredGrab {
+            want: dockMenu.open
+            windows: [dockMenu, dock]
+            onCleared: dockMenu.open = false
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radiusMenu
+            color: Theme.glassStrong
+            border.width: 1
+            border.color: Theme.border
+            Column {
+                id: dmCol
+                y: 5
+                width: parent.width
+                // cửa sổ đang mở của app
+                Repeater {
+                    model: dockMenu.open ? dockMenu.wins.slice(0, 8) : []
+                    MenuItem {
+                        required property var modelData
+                        text: modelData.title || dockMenu.item.name || ""
+                        onTriggered: { dockMenu.open = false; Apps.focusAddress(modelData.address) }
+                    }
+                }
+                MenuItem { separator: true; visible: dockMenu.wins.length > 0 }
+                MenuItem {
+                    visible: dockMenu.entry !== null
+                    text: Tr.t("New Window", "Cửa sổ mới")
+                    onTriggered: { dockMenu.open = false; if (dockMenu.entry) dockMenu.entry.execute() }
+                }
+                MenuItem {
+                    visible: dockMenu.pinnedItem
+                    text: Tr.t("Remove from Dock", "Xoá khỏi Dock")
+                    onTriggered: { dockMenu.open = false; Prefs.unpinFromDock(dockMenu.item.pinKey) }
+                }
+                MenuItem {
+                    visible: !dockMenu.pinnedItem && (dockMenu.item.pinKey || "") !== ""
+                    text: Tr.t("Keep in Dock", "Giữ trong Dock")
+                    onTriggered: { dockMenu.open = false; Prefs.pinToDock(dockMenu.item.pinKey) }
+                }
+                MenuItem { separator: true; visible: dockMenu.wins.length > 0 }
+                MenuItem {
+                    visible: dockMenu.wins.length > 0
+                    text: Tr.t("Quit", "Thoát")
+                    onTriggered: {
+                        dockMenu.open = false;
+                        for (const w of dockMenu.wins) Apps.dispatch(`hl.dsp.window.close({ window = "address:${w.address}" })`);
                     }
                 }
             }

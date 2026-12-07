@@ -34,6 +34,16 @@ Singleton {
     onDarkModeChanged: applyAppearance()
     Component.onCompleted: applyAppearance()
 
+    // ── App ghim trên Dock ──
+    // Mỗi mục: khoá có sẵn trong FloatingDock.pinnedSpec ("finder", "browser"…) hoặc "app:<desktop id>".
+    readonly property var defaultDockPins: ["finder", "launchpad", "browser", "messages", "mail", "maps", "photos",
+        "calendar", "contacts", "music", "notes", "office", "appstore", "terminal", "settings"]
+    readonly property var dockPins: data.dockPins === "" ? defaultDockPins : data.dockPins.split("|").filter(s => s !== "" && s !== "-")
+    function setDockPins(arr) { data.dockPins = arr.length === 0 ? "-" : arr.join("|") }
+    function isDockPinned(key) { return dockPins.includes(key) }
+    function pinToDock(key) { if (key && !dockPins.includes(key)) setDockPins(dockPins.concat([key])) }
+    function unpinFromDock(key) { setDockPins(dockPins.filter(k => k !== key)) }
+
     // ── Ghi ──
     function set(key, value) { data[key] = value }
 
@@ -57,6 +67,7 @@ Singleton {
             property string banners: ""            // "" | on | off  (banner thông báo)
             property string showKdeApps: ""        // "" | on | off  (hiện app KDE trùng chức năng)
             property string appearance: ""         // "" (= dark) | light | dark | auto
+            property string dockPins: ""           // "" = mặc định · "a|b|app:x.desktop…" · "-" = trống
         }
     }
 }

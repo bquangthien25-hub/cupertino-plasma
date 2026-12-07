@@ -34,7 +34,7 @@ PanelWindow {
 
     onVisibleChanged: {
         if (visible) { search.text = ""; setPage(0); search.forceActiveFocus(); Installer.refresh(); }
-        else { ShellState.launchpadEdit = false; confirm = null; }
+        else { ShellState.launchpadEdit = false; confirm = null; ctx = null; }
     }
     onPagesChanged: if (page > pages - 1) setPage(pages - 1)
 
@@ -44,10 +44,18 @@ PanelWindow {
     property string failed: ""
     property int failCode: 0
 
+    // Menu chuột phải: Mở · Thêm vào Dock / Xoá khỏi Dock
+    property var ctx: null
+    property real ctxX: 0
+    property real ctxY: 0
+    readonly property string ctxPinKey: ctx ? (ShellState.dockPinnedIds[ctx.id] || "") : ""
+    function showCtx(e, x, y) { ctx = e; ctxX = x; ctxY = y }
+
     function close() { ShellState.launchpadOpen = false }
     function launch(e) { e.execute(); close() }
     function back() {   // Esc / bấm nền: thoát hộp thoại → thoát chế độ sửa → đóng
-        if (confirm) { if (Installer.removing === "") confirm = null }
+        if (ctx) ctx = null
+        else if (confirm) { if (Installer.removing === "") confirm = null }
         else if (editing) ShellState.launchpadEdit = false
         else close()
     }
@@ -172,9 +180,15 @@ PanelWindow {
                             MouseArea {
                                 id: am
                                 anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 pressAndHoldInterval: 650
                                 onPressAndHold: ShellState.launchpadEdit = true
-                                onClicked: if (!win.editing) win.launch(modelData)
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        const p = am.mapToItem(ctxLayer, mouse.x, mouse.y);
+                                        win.showCtx(modelData, p.x, p.y);
+                                    } else if (!win.editing) win.launch(modelData);
+                                }
                             }
                             // nút ✕ góc trên trái icon
                             Rectangle {
@@ -271,6 +285,43 @@ PanelWindow {
                         Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: Tr.t("Delete", "Xoá"); color: "white"; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
                         MouseArea { id: dm; anchors.fill: parent; enabled: Installer.removing === ""; onClicked: Installer.uninstall(win.confirm) }
                     }
+                }
+            }
+        }
+    }
+
+    // ── Menu chuột phải ──
+    Item {
+        id: ctxLayer
+        anchors.fill: parent
+        z: 100
+        visible: win.ctx !== null
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: win.ctx = null }
+        Rectangle {
+            x: Math.min(win.ctxX, ctxLayer.width - width - 8)
+            y: Math.min(win.ctxY, ctxLayer.height - height - 8)
+            width: 220
+            height: ctxCol.implicitHeight + 10
+            radius: Theme.radiusMenu
+            color: Theme.glassStrong
+            border.width: 1
+            border.color: Theme.border
+            MouseArea { anchors.fill: parent }
+            Column {
+                id: ctxCol
+                y: 5
+                width: parent.width
+                MenuItem { text: Tr.t("Open", "Mở"); onTriggered: { const e = win.ctx; win.ctx = null; if (e) win.launch(e) } }
+                MenuItem { separator: true }
+                MenuItem {
+                    visible: win.ctxPinKey === ""
+                    text: Tr.t("Add to Dock", "Thêm vào Dock")
+                    onTriggered: { if (win.ctx) Prefs.pinToDock("app:" + win.ctx.id); win.ctx = null }
+                }
+                MenuItem {
+                    visible: win.ctxPinKey !== ""
+                    text: Tr.t("Remove from Dock", "Xoá khỏi Dock")
+                    onTriggered: { Prefs.unpinFromDock(win.ctxPinKey); win.ctx = null }
                 }
             }
         }
