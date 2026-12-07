@@ -79,5 +79,7 @@ PackageKit
 flatpak
 gnome-software
 zenity
+# AppImage (type 2) cần libfuse.so.2 để tự mount; thiếu thì scripts/appimage.sh chạy kiểu giải nén (chậm hơn)
+fuse-libs
 loupe
 papers

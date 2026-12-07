@@ -14,8 +14,12 @@ Singleton {
     readonly property var visibleClients: clients.filter(c => c.workspace && c.workspace.id > 0 && c.mapped !== false)
 
     // ── Tra cứu ứng dụng ──
+    // Cửa sổ của chính shell (class org.quickshell) là System Settings — không phải "app Quickshell"
+    readonly property var classAlias: ({ "org.quickshell": "org.gnome.Settings" })
     function entryFor(cls) {
         if (!cls) return null;
+        const a = classAlias[cls.toLowerCase()];
+        if (a) { const e = DesktopEntries.byId(a); if (e) return e; }
         return DesktopEntries.heuristicLookup(cls);
     }
     function iconFor(cls, fallbackIcon) {
@@ -40,6 +44,7 @@ Singleton {
         if (!entry) return [];
         const k = [entry.id, entry.id.split(".").pop()];
         if (entry.startupClass) k.push(entry.startupClass);
+        for (const c in classAlias) if (classAlias[c] === entry.id) k.push(c);
         return k.map(s => s.toLowerCase());
     }
     // class (chữ thường) → id .desktop; ưu tiên: trùng id > StartupWMClass > phần cuối id
@@ -56,6 +61,7 @@ Singleton {
             put(e.startupClass, 1);
             put(e.id.split(".").pop(), 2);
         }
+        for (const c in classAlias) if (DesktopEntries.byId(classAlias[c])) idx[c] = classAlias[c];
         return idx;
     }
     // Khoá nhóm của một cửa sổ: id .desktop nếu có, không thì "class:<class>"

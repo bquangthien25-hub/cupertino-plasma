@@ -4,7 +4,7 @@
 #                                 đã nằm trong ~/Applications → chạy; chưa → hỏi
 #                                 "Chuyển vào Ứng dụng" / "Mở" (hộp thoại của Quickshell)
 #   appimage.sh install <file>    chuyển vào ~/Applications, tạo mục Launchpad/Spotlight, rồi chạy
-#   appimage.sh run <file>        chạy mà không cài
+#   appimage.sh run <file> [args] chạy mà không cài (cũng là lệnh Exec của mục Launchpad)
 #   appimage.sh uninstall <id>    xoá AppImage đã cài (id = appimage-<tên>, mục .desktop)
 #   appimage.sh cleanup           bỏ mục Launchpad của AppImage đã bị xoá trong Finder
 set -u
@@ -12,10 +12,18 @@ APPS="$HOME/Applications"
 DESK="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
 cmd="${1:-}"; arg="${2:-}"
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"   # đường dẫn tuyệt đối cho dòng Exec
 
 slug() { basename "$1" | sed -E 's/\.[Aa]pp[Ii]mage$//; s/[-_. ]?(x86_64|amd64|aarch64|arm64|linux|Linux).*$//; s/[^A-Za-z0-9]+/-/g; s/^-|-$//g' | tr 'A-Z' 'a-z'; }
 
-run() { chmod +x "$1" 2>/dev/null; setsid -f "$1" >/dev/null 2>&1 < /dev/null; }
+# AppImage type 2 tự mount bằng libfuse.so.2 (gói fuse-libs, Fedora không cài sẵn). Thiếu thì
+# chạy kiểu giải nén vào /tmp (APPIMAGE_EXTRACT_AND_RUN, chậm hơn lúc mở) thay vì im lặng không mở.
+have_fuse2() { ldconfig -p 2>/dev/null | grep -q 'libfuse\.so\.2 '; }
+run() {
+  chmod +x "$1" 2>/dev/null
+  if have_fuse2; then setsid -f "$1" "${@:2}" >/dev/null 2>&1 < /dev/null
+  else APPIMAGE_EXTRACT_AND_RUN=1 setsid -f "$1" "${@:2}" >/dev/null 2>&1 < /dev/null; fi
+}
 
 notify() { command -v notify-send >/dev/null && timeout 3 notify-send -a "Finder" -i "${3:-system-software-install}" "$1" "$2"; }
 
@@ -34,7 +42,8 @@ open)
   run "$f" ;;
 
 run)
-  run "$(realpath "$arg")" ;;
+  [[ -f "$arg" ]] || exit 1
+  run "$(realpath "$arg")" "${@:3}" ;;
 
 install)
   [[ -f "$arg" ]] || exit 1
@@ -89,7 +98,7 @@ install)
 Type=Application
 Name=$title
 Comment=$comment
-Exec="$dst" %U
+Exec="$SELF" run "$dst" %U
 TryExec=$dst
 Icon=$icon
 Categories=${cats:-Utility;}
