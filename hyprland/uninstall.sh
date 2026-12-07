@@ -121,3 +121,6 @@ run rm -f "$CONFIG/cupertino-plasma/edition" "$HOME/.local/share/applications/cu
 echo
 echo "Đã gỡ bản Hyprland. Gói, theme và app đã cài được giữ lại; AppImage của bạn vẫn ở ~/Applications."
 echo "Đăng xuất và chọn phiên khác ở màn hình đăng nhập."
+if grep -q "Cupertino Plasma" /usr/bin/libreoffice 2>/dev/null; then
+  echo "Quick Look cho tài liệu Office (/usr/bin/libreoffice, dùng ONLYOFFICE) vẫn còn — gỡ bằng: sudo rm /usr/bin/libreoffice"
+fi

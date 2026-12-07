@@ -68,6 +68,12 @@ EOF
         ok "Snapshot tự động trước/sau mỗi lần dnf đã bật"
     fi
     lock_stack
+    # Quick Look xem tài liệu Office bằng ONLYOFFICE (xem scripts/office-preview.sh)
+    if flatpak info org.onlyoffice.desktopeditors >/dev/null 2>&1 && ! rpm -q libreoffice-core >/dev/null 2>&1 \
+       && { [[ ! -e /usr/bin/libreoffice ]] || grep -q "Cupertino Plasma" /usr/bin/libreoffice; }; then
+        sudo install -m755 "$DIR/office-preview.sh" /usr/bin/libreoffice
+        ok "Quick Look xem được .docx/.xlsx/.pptx (bằng ONLYOFFICE)"
+    fi
     plugins_stale && rpm -q hyprland > "$HOME/.local/lib/hyprland/.built-for" 2>/dev/null || true
     ok "Xong. Từ giờ dùng: cupertino-update"
 }
