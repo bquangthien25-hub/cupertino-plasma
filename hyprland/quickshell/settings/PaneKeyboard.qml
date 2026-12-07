@@ -18,7 +18,7 @@ Column {
         { id: "spotlight", name: "Spotlight", def: "SUPER + space" },
         { id: "launchpad", name: "Launchpad", def: "none" },
         { id: "mission_control", name: "Mission Control", def: "CTRL + up" },
-        { id: "terminal", name: "Terminal", def: "CTRL + ALT + T" },
+        { id: "terminal", name: "Terminal", def: "CTRL + SUPER + T" },
         { id: "clipboard", name: Tr.t("Clipboard history", "Lịch sử clipboard"), def: "SUPER + SHIFT + V" },
         { id: "screenshot_full", name: Tr.t("Screenshot: whole screen", "Chụp toàn màn hình"), def: "SUPER + SHIFT + 3" },
         { id: "screenshot_region", name: Tr.t("Screenshot: selected area", "Chụp vùng đã chọn"), def: "SUPER + SHIFT + 4" },
