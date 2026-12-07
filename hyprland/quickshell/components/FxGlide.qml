@@ -64,10 +64,11 @@ Scope {
         hasShot = false;
         retry.count = 0;
         retry.restart();
-        // khung cửa sổ lượn ngay; nội dung app hiện dần vào khi chụp được
-        shown = true;
-        anim.restart();
+        // Chỉ lượn khi đã chụp được khung hình đầu của app: lượn trước thì thấy một khung đen trống
+        // (app chưa vẽ xong) rồi nội dung mới nháy vào. App vẽ chậm quá 600 ms → hiện thẳng, không lượn.
+        noShot.restart();
     }
+    Timer { id: noShot; interval: 600; onTriggered: if (root.busy && !root.hasShot && !settle.running) root.finish() }
     // toplevel của cửa sổ mới có thể chưa có trong danh sách ngay lúc sự kiện tới → thử lại vài lần
     Timer {
         id: retry
@@ -91,9 +92,27 @@ Scope {
         }
     }
     property bool hasShot: false
-    function contentReady() { if (busy) hasShot = true }
+    // Khung đầu của nhiều app (GTK4, Electron) chỉ là nền trống → chờ thêm chút cho app vẽ xong
+    // giao diện (bản chụp chạy live nên lúc lượn đã là nội dung thật)
+    function contentReady() {
+        if (!busy || hasShot || settle.running) return;
+        settle.restart();
+    }
+    Timer {
+        id: settle
+        interval: 100
+        onTriggered: {
+            if (!root.busy) return;
+            root.hasShot = true;
+            noShot.stop();
+            root.shown = true;
+            anim.restart();
+        }
+    }
     function finish() {
         anim.stop();
+        noShot.stop();
+        settle.stop();
         if (addr !== "") Quickshell.execDetached(["hyprctl", "eval", `cupertino_fx_reveal("${addr}")`]);
         addr = "";
         clearLater.restart();
@@ -111,9 +130,13 @@ Scope {
     PanelWindow {
         id: win
         screen: ShellState.focusedScreen
-        visible: root.busy
+        // Luôn giữ lớp phủ (tạo lớp phủ toàn màn hình mới mỗi lần mất ~350 ms → hiệu ứng bị trễ),
+        // lúc rảnh chỉ 1×1 px ở góc: không tốn GPU, không cản chế độ toàn màn hình của game/video
+        visible: true
         color: "transparent"
-        anchors { top: true; bottom: true; left: true; right: true }
+        anchors { top: true; left: true; bottom: root.busy; right: root.busy }
+        implicitWidth: 1
+        implicitHeight: 1
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell:fx"
@@ -166,7 +189,6 @@ Scope {
                 Loader {
                     id: capLoader
                     opacity: root.hasShot ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
                     active: false
                     y: root.bar
                     width: parent.width; height: parent.height - root.bar

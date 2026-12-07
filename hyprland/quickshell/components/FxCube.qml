@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -91,7 +92,6 @@ Scope {
     }
     Timer { id: clearLater; interval: 50; onTriggered: { root.busy = false; root.shown = false; capLoader.active = false; root.targetWins = [] } }
     // không chụp được → Hyprland tự chuyển Space sau 400 ms
-    Timer { id: noContent; interval: 350; onTriggered: { root.busy = false; capLoader.active = false } }
     NumberAnimation {
         id: anim
         target: root; property: "a"
@@ -103,17 +103,21 @@ Scope {
     PanelWindow {
         id: win
         screen: ShellState.focusedScreen
-        visible: root.busy
+        // Luôn giữ lớp phủ (tạo lớp phủ toàn màn hình mới mỗi lần mất ~350 ms → chuyển Space bị trễ),
+        // nhưng lúc rảnh chỉ 1×1 px ở góc: không tốn GPU, không cản chế độ toàn màn hình của game/video
+        visible: true
         color: "transparent"
-        anchors { top: true; bottom: true; left: true; right: true }
+        anchors { top: true; left: true; bottom: root.busy; right: root.busy }
+        implicitWidth: 1
+        implicitHeight: 1
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell:fx"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}
 
-        readonly property real ww: width
-        readonly property real hh: height
+        readonly property real ww: screen ? screen.width : width
+        readonly property real hh: screen ? screen.height : height
         readonly property real ox: screen ? screen.x : 0
         readonly property real oy: screen ? screen.y : 0
 
@@ -133,14 +137,24 @@ Scope {
             function onFrameSwapped() { if (root.goPending && root.shown) goAfterFrame.start() }
         }
 
-        // nền phía sau khối
-        Rectangle {
+        // nền phía sau khối: hình nền làm mờ, tối nhẹ (nền đen cũ làm màn hình như nháy đen giữa chừng)
+        Image {
+            id: backdropSrc
+            anchors.fill: parent
+            visible: false
+            source: root.wallpaper !== "" ? "file://" + root.wallpaper : ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize.width: 640; sourceSize.height: 400     // mờ thì không cần nét: nạp nhỏ cho nhanh
+            asynchronous: false
+            cache: true
+        }
+        Rectangle { anchors.fill: parent; visible: root.shown; color: "#1c1c22" }   // khi chưa có hình nền
+        MultiEffect {
             anchors.fill: parent
             visible: root.shown
-            gradient: Gradient {
-                GradientStop { position: 0; color: "#16161a" }
-                GradientStop { position: 1; color: "#050507" }
-            }
+            source: backdropSrc
+            blurEnabled: true; blurMax: 48; blur: 1
+            brightness: -0.18
         }
 
         // Khối: hai mặt chung một cạnh, cạnh chung ở gần người xem nhất, hai mặt ngả ra xa (phối cảnh
@@ -176,7 +190,7 @@ Scope {
                     sourceItem: capLoader.item
                     hideSource: true
                 }
-                Rectangle { anchors.fill: parent; color: "black"; opacity: 0.55 * root.sn }
+                Rectangle { anchors.fill: parent; color: "black"; opacity: 0.3 * root.sn }
             }
 
             // mặt B (Space đích)
@@ -248,7 +262,7 @@ Scope {
                     sourceItem: capLoader.item
                     sourceRect: Qt.rect(0, win.hh - dockH, win.ww, dockH)
                 }
-                Rectangle { anchors.fill: parent; color: "black"; opacity: 0.55 * root.cs }
+                Rectangle { anchors.fill: parent; color: "black"; opacity: 0.3 * root.cs }
             }
         }
     }

@@ -214,7 +214,7 @@ bằng hình chụp cửa sổ (`components/FxBurn.qml`, `FxGlide.qml`, `FxCube.
 | Hiệu ứng | Khi nào | Ghi chú |
 |---|---|---|
 | Cháy khi đóng | Nút đỏ, Alt F4 | Đóng từ trong app (Ctrl Q, Ctrl W) thì app tự đóng, không có lửa. App hỏi "Lưu thay đổi?" thì cửa sổ vẫn còn sau khi lửa tắt |
-| Mở kiểu lượn | Cửa sổ nổi mới (từ 200×120) | Cửa sổ được giấu tạm ở `special:fxglide` trong lúc lượn |
+| Mở kiểu lượn | Cửa sổ nổi mới (từ 200×120) | Cửa sổ được đẩy tạm ra ngoài mép màn hình cho tới khi app vẽ xong, rồi mới lượn vào (không còn khung đen trống) |
 | Khối lập phương | `Ctrl Alt ←/→`, `Super 1..9`, vuốt ngang | Space đích được ghép từ hình nền + hình chụp từng cửa sổ |
 | Cover Flow | Alt Tab | Cửa sổ mới nhất của mỗi app, chụp trực tiếp |
 

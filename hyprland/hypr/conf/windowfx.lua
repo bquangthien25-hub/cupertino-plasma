@@ -410,9 +410,9 @@ function cupertino_fx_close(addr)
     close_now(addr)
 end
 
--- Mở cửa sổ kiểu lượn: cửa sổ mới được giấu tạm vào Space ẩn "special:fxglide" (như Genie: Hyprland
--- vẫn cho chụp cửa sổ ở đó; cửa sổ trong suốt thì không chụp được và còn để lại vệt blur/bóng).
--- Quickshell vẽ nó bay tới hơi nghiêng 3D rồi gọi cupertino_fx_reveal để đưa về đúng chỗ.
+-- Mở cửa sổ kiểu lượn: cửa sổ mới được đẩy tạm ra ngoài mép màn hình (vẫn ở Space hiện tại nên app
+-- vẫn được vẽ; giấu vào Space ẩn thì app GTK4 không vẽ gì cho tới khi hiện ra). Quickshell chụp nó,
+-- chờ app vẽ xong rồi vẽ nó bay tới hơi nghiêng 3D, xong gọi cupertino_fx_reveal để đưa về đúng chỗ.
 -- Quá 900 ms (app chưa vẽ gì…) thì tự hiện.
 function cupertino_fx_reveal(addr)
     local st = FX_GLIDE[addr]
@@ -421,7 +421,6 @@ function cupertino_fx_reveal(addr)
     local w = hl.get_window("address:" .. addr)
     if w == nil then return end
     pcall(hl.config, { animations = { enabled = false } })
-    hl.dispatch(hl.dsp.window.move({ workspace = st.ws, follow = false, window = "address:" .. addr }))
     place(w, st.g.x, st.g.y, st.g.w, st.g.h)
     pcall(hl.config, { animations = { enabled = true } })
     hl.dispatch(hl.dsp.focus({ window = "address:" .. addr }))
@@ -431,9 +430,9 @@ hl.on("window.open", function(w)
     if not w.floating or not on_normal_space(w) or w.size.x < 200 or w.size.y < 120 then return end
     local addr, g, bar = w.address, geom(w), has_titlebar(w) and TITLEBAR or 0
     FX_GLIDE[addr] = { ws = w.workspace.id, g = g }
-    pcall(hl.config, { animations = { enabled = false } })
-    hl.dispatch(hl.dsp.window.move({ workspace = "special:fxglide", follow = false, window = "address:" .. addr }))
-    pcall(hl.config, { animations = { enabled = true } })
+    -- Đẩy tạm ra ngoài mép màn hình, vẫn ở Space hiện tại: app vẫn nhận nhịp vẽ nên vẽ xong giao diện
+    -- trong lúc chờ. (Giấu vào Space ẩn thì app GTK4 không vẽ gì → lượn một khung đen trống.)
+    warp(w, g.x + 40000, g.y, g.w, g.h)
     emit("cupertino:fx:glide:" .. addr .. ":" .. n(g.x) .. ":" .. n(g.y - bar) .. ":" .. n(g.w) .. ":" .. n(g.h + bar) .. ":" .. bar)
     hl.timer(function() cupertino_fx_reveal(addr) end, { timeout = 900, type = "oneshot" })
 end)

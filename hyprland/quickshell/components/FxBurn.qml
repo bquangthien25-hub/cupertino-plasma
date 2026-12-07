@@ -88,9 +88,13 @@ Scope {
     PanelWindow {
         id: win
         screen: ShellState.focusedScreen
-        visible: root.busy
+        // Luôn giữ lớp phủ (tạo lớp phủ toàn màn hình mới mỗi lần mất ~350 ms → hiệu ứng bị trễ),
+        // lúc rảnh chỉ 1×1 px ở góc: không tốn GPU, không cản chế độ toàn màn hình của game/video
+        visible: true
         color: "transparent"
-        anchors { top: true; bottom: true; left: true; right: true }
+        anchors { top: true; left: true; bottom: root.busy; right: root.busy }
+        implicitWidth: 1
+        implicitHeight: 1
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell:fx"
@@ -103,8 +107,8 @@ Scope {
             sourceComponent: ScreencopyView {
                 captureSource: win.screen
                 live: false
-                width: win.width
-                height: win.height
+                width: win.screen ? win.screen.width : win.width
+                height: win.screen ? win.screen.height : win.height
                 onHasContentChanged: if (hasContent) root.contentReady()
                 Component.onCompleted: captureFrame()
             }
