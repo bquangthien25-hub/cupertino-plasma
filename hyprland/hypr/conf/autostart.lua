@@ -17,6 +17,8 @@ hl.on("hyprland.start", function()
     -- (app cài sau như kitty, GIMP hay tự giành → bấm thư mục lại mở Terminal)
     hl.exec_cmd(DOTFILES .. "/scripts/startup-sound.sh")
     hl.exec_cmd(DOTFILES .. "/scripts/default-apps.sh fix")
+    -- màn hình đăng nhập Cupertino (nếu đã cài): giữ hình nền + ảnh đại diện khớp với máy
+    hl.exec_cmd(DOTFILES .. "/scripts/greeter.sh sync -q")
     -- bộ gõ tiếng Việt. fcitx5 có bàn phím riêng (keyboard-us trong profile): máy bàn phím khác
     -- thì đổi theo kiểu bàn phím hệ thống trước khi chạy, không thì gõ sai ký tự.
     local kb = CUPERTINO_KB or { layout = "us", variant = "" }

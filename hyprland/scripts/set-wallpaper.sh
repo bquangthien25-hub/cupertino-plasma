@@ -12,4 +12,6 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
   pkill -x hyprpaper || true
   setsid -f hyprpaper >/dev/null 2>&1
 fi
+# Màn hình đăng nhập Cupertino (nếu đã cài) dùng cùng hình nền
+setsid -f "$(dirname "$(readlink -f "$0")")/greeter.sh" sync -q >/dev/null 2>&1 || true
 echo "Hình nền: $img"

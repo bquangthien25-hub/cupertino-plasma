@@ -10,6 +10,8 @@
 #    ./install.sh --apps        + bộ app như macOS: App Store, Mail, Maps, ONLYOFFICE…
 #                                 và font Office (scripts/install-apps.sh, install-fonts.sh)
 #    ./install.sh --all         = --packages --themes --apps
+#    ./install.sh --login-screen + màn hình đăng nhập Cupertino thay GDM/SDDM (sudo,
+#                                 scripts/greeter.sh; gỡ: scripts/greeter.sh uninstall)
 #
 #  Không đụng tới GNOME: environment.d/envvars.conf KHÔNG được link vào
 #  ~/.config/environment.d (Hyprland tự đọc file này trong hypr/conf/env.lua).
@@ -20,7 +22,7 @@ DOTFILES="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUP="$HOME/.config_backup_$(date +%Y%m%d-%H%M%S)"
 
-DRY=0 PKGS=0 THEMES=0 APPS=0
+DRY=0 PKGS=0 THEMES=0 APPS=0 LOGIN=0
 for a in "$@"; do
   case "$a" in
     -n|--dry-run) DRY=1 ;;
@@ -28,7 +30,8 @@ for a in "$@"; do
     --themes)     THEMES=1 ;;
     --apps)       APPS=1 ;;
     --all)        PKGS=1 THEMES=1 APPS=1 ;;
-    -h|--help)    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --login-screen) LOGIN=1 ;;
+    -h|--help)    sed -n '3,/^# ───*$/{/^# ───*$/!p}' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Tuỳ chọn không hợp lệ: $a (xem --help)" >&2; exit 2 ;;
   esac
 done
@@ -254,6 +257,11 @@ python3 -c 'import gi; gi.require_version("Gio", "2.0")' 2>/dev/null || warn "th
 python3 -c 'import gi; gi.require_version("Tsparql", "3.0")' 2>/dev/null || warn "thiếu tinysparql — Spotlight chỉ tìm được tên tệp (plocate)"
 if lspci 2>/dev/null | grep -qi "vga.*nvidia\|3d.*nvidia" && ! modinfo -n nvidia >/dev/null 2>&1; then
   warn "máy có card NVIDIA nhưng chưa cài driver NVIDIA (RPM Fusion akmod-nvidia): Hyprland chạy trên nouveau sẽ chậm"
+fi
+
+if ((LOGIN)); then
+  log "Màn hình đăng nhập Cupertino (cần sudo)"
+  run bash "$DOTFILES/scripts/greeter.sh" install || { err "chưa đổi được màn hình đăng nhập"; fail=1; }
 fi
 
 echo

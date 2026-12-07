@@ -197,7 +197,8 @@ install_flow() {   # install_flow edition [--switch]
                themes   "$(t "Theme, icon, con trỏ, font macOS" "macOS themes, icons, cursors, fonts")" on)
   if [[ $ed == hyprland ]]; then
     items+=(apps "$(t "Bộ app như macOS: App Store, Mail, ONLYOFFICE…" "macOS-like app set: App Store, Mail, ONLYOFFICE…")" on
-            keeplo "$(t "Giữ LibreOffice (không gỡ khi cài ONLYOFFICE)" "Keep LibreOffice (don't remove it when ONLYOFFICE is installed)")" off)
+            keeplo "$(t "Giữ LibreOffice (không gỡ khi cài ONLYOFFICE)" "Keep LibreOffice (don't remove it when ONLYOFFICE is installed)")" off
+            login "$(t "Màn hình đăng nhập Cupertino (thay GDM)" "Cupertino login screen (replaces GDM)")" on)
   else
     items+=(login "$(t "Màn hình đăng nhập Plasma Login Manager" "Plasma Login Manager login screen")" off)
   fi
@@ -208,7 +209,7 @@ install_flow() {   # install_flow edition [--switch]
       packages) args+=(--packages); needs_sudo=1 ;;
       themes)   args+=(--themes) ;;
       apps)     args+=(--apps); needs_sudo=1 ;;
-      login)    args+=(--login-manager); needs_sudo=1 ;;
+      login)    [[ $ed == hyprland ]] && args+=(--login-screen) || args+=(--login-manager); needs_sudo=1 ;;
       keeplo)   keeplo=1 ;;
     esac
   done <<<"$opts"

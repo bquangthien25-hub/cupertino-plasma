@@ -65,6 +65,27 @@ Cấu hình cũ bị thay được chuyển vào `~/.config_backup_<thời gian>
 Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng nhập
 (không chọn "Hyprland (uwsm)").
 
+### Màn hình đăng nhập Cupertino (tuỳ chọn)
+
+Thay GDM bằng màn hình đăng nhập kiểu macOS, cùng bố cục với màn hình khoá: hình nền của bạn
+làm mờ, ngày + giờ lớn, ảnh đại diện + tên + ô mật khẩu (gõ sai thì ô rung), nút Ngủ / Khởi động
+lại / Tắt máy, chọn phiên ở góc phải (mặc định Hyprland; GNOME vẫn chọn được). Máy nhiều tài
+khoản thì hiện danh sách người dùng như macOS, kèm "Người dùng khác…".
+
+```bash
+scripts/greeter.sh test        # chạy thử ngay trong phiên này (greetd giả, mật khẩu: test)
+scripts/greeter.sh install     # cài + bật (sudo) — hoặc ./install.sh --login-screen
+scripts/greeter.sh uninstall   # trả lại GDM/SDDM như trước
+```
+
+- Chạy bằng [greetd](https://sr.ht/~kennylevinsen/greetd/) + `cage` (kiosk Wayland) + Quickshell;
+  mã ở `greeter/`, được chép vào `/usr/share/cupertino-plasma/greeter` (greetd chạy bằng tài khoản
+  riêng, không đọc được thư mục nhà).
+- Hình nền + ảnh đại diện (`~/.face`) được chép sang `/var/lib/cupertino-greeter/<bạn>/` mỗi lần
+  đăng nhập, đổi hình nền hay đổi ảnh trong Cài đặt (`greeter.sh sync`).
+- GDM không bị gỡ, chỉ thôi được dùng. Greeter lỗi thì tự rơi về đăng nhập dạng chữ (`agreety`).
+  Muốn quay lại: `Ctrl Alt F3` → đăng nhập → `scripts/greeter.sh uninstall`.
+
 | Nguồn trong `hyprland/` | Liên kết tới |
 |---|---|
 | `hypr/` | `~/.config/hypr` |
@@ -79,7 +100,7 @@ Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng n
 ## Kiến trúc
 
 ```text
- GDM ──► session "Hyprland"            (GNOME vẫn nguyên vẹn, chọn được ở GDM)
+ GDM / greeter/ (greetd) ──► session "Hyprland"   (GNOME vẫn nguyên vẹn, chọn được ở màn hình đăng nhập)
           │
           ▼
  ┌──────────────────────── Hyprland 0.57 (hypr/hyprland.lua) ────────────────────────┐

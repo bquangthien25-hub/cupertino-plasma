@@ -111,6 +111,14 @@ if ((PURGE)); then
          "$CONFIG/cupertino-plasma/appearance.applied" "$CONFIG/cupertino-plasma/hyprland.env"
 fi
 
+# Màn hình đăng nhập Cupertino (greetd) chạy mã trong /usr/share/cupertino-plasma → trả lại
+# màn hình đăng nhập cũ (GDM/SDDM…), không thì gỡ xong vẫn đăng nhập bằng giao diện của bản này
+if grep -q cupertino-plasma /etc/greetd/config.toml 2>/dev/null; then
+  say "Trả lại màn hình đăng nhập cũ (cần sudo)"
+  run bash "$REPO_ROOT/hyprland/scripts/greeter.sh" uninstall \
+    || echo "  ! chưa trả lại được — chạy sau: $REPO_ROOT/hyprland/scripts/greeter.sh uninstall"
+fi
+
 # Đường dẫn cố định dùng chung với bản KDE: chỉ xoá khi bản KDE cũng không còn
 if [[ -L "$STABLE" && ! -e "$HOME/.local/share/kwin/scripts/cupertino-gestures" ]]; then
   run rm -f "$STABLE" && ok "xoá ${STABLE/#$HOME/\~}"

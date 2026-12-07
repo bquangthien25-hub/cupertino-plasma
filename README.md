@@ -53,7 +53,9 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
   ba hoặc bốn ngón trong Cài đặt → Trackpad.
 - Mission Control, chuyển Space bằng ba ngón tay, góc nóng.
 
-**Tiếng khởi động và app mặc định như macOS**
+**Màn hình đăng nhập, tiếng khởi động và app mặc định như macOS**
+- Màn hình đăng nhập riêng (bản Hyprland, tuỳ chọn): hình nền làm mờ, đồng hồ lớn, ảnh đại diện,
+  nút Ngủ / Khởi động lại / Tắt máy, chọn được phiên khác (GNOME…). Thay GDM, gỡ là trả lại GDM.
 - Tiếng chuông ngắn khi đăng nhập (tự sáng tác, tắt được trong Cài đặt → Âm thanh).
 - Thư mục mở bằng Finder, ảnh bằng Xem ảnh, PDF bằng Papers, văn bản bằng Text Editor, kể cả
   khi cài thêm kitty, GIMP hay ONLYOFFICE (các app này hay tự giành quyền mở).
@@ -145,7 +147,8 @@ cd ~/cupertino-plasma
 | `./install.sh kde --switch` | Gỡ bản đang có, cài bản kia |
 | `./install.sh uninstall` | Gỡ |
 
-Tuỳ chọn thêm: `--packages`, `--themes`, `--apps`, `--login-manager` (KDE), `--dry-run`,
+Tuỳ chọn thêm: `--packages`, `--themes`, `--apps`, `--login-screen` (màn hình đăng nhập riêng,
+Hyprland), `--login-manager` (KDE), `--dry-run`,
 `-y` (cài không hỏi). Xem đủ bằng `./install.sh --help`.
 
 ### Cập nhật và gỡ
@@ -227,6 +230,8 @@ It goes beyond a theme pack:
 - traffic-light buttons that really work in every app (Chrome, Firefox, VS Code, GTK4, Qt, Electron);
 - optional Compiz-style effects, on by default: desktop cube, burning windows on close, gliding
   windows on open and a Cover Flow Alt+Tab;
+- an optional macOS-style login screen (Hyprland edition, `--login-screen`) that replaces GDM:
+  blurred wallpaper, big clock, user picture, Sleep/Restart/Shut Down and a session picker;
 - its own macOS-style System Settings, covering Wi-Fi, VPN import, storage, software updates, printers,
   password change, Vietnamese input and more, without opening other apps.
 

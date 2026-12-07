@@ -37,7 +37,12 @@ Column {
         id: pick
         command: ["sh", "-c", "f=$(\"$0\" \"$1\" \"$2\" '*.png' '*.jpg' '*.jpeg' '*.webp') && [ -f \"$f\" ] && cp -f -- \"$f\" \"$HOME/.face\"",
                   SysInfo.scripts + "/pick-file.py", Tr.t("Choose a picture", "Chọn ảnh"), Tr.t("Images", "Ảnh")]
-        onExited: code => { if (code === 0) root.faceRev++ }
+        onExited: code => {
+            if (code !== 0) return;
+            root.faceRev++;
+            // màn hình đăng nhập Cupertino (nếu đã cài) dùng cùng ảnh đại diện
+            Quickshell.execDetached([SysInfo.scripts + "/greeter.sh", "sync", "-q"]);
+        }
     }
 
     SGroup {

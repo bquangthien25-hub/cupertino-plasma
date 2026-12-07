@@ -19,6 +19,7 @@
 #    --themes          chỉ cài theme/icon/cursor/font (cấp user, không cần sudo)
 #    --apps            (hyprland) bộ app như macOS: App Store, Mail, ONLYOFFICE…
 #    --login-manager   (kde) đổi màn hình đăng nhập sang Plasma Login Manager
+#    --login-screen    (hyprland) màn hình đăng nhập Cupertino riêng (greetd), thay GDM/SDDM
 #    --no-apply        (kde) chỉ cài file, chưa áp dụng giao diện
 #    --dry-run         (hyprland) chỉ in ra những gì sẽ làm
 #    --switch          gỡ bản đang cài rồi cài bản này
@@ -32,7 +33,7 @@ ROOT="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 MARK="$CONFIG/cupertino-plasma/edition"
 
-usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,/^# ───*$/{/^# ───*$/!p}' "$0" | sed 's/^# \{0,1\}//'; }
 [[ $EUID -eq 0 ]] && { echo "Đừng chạy bằng root/sudo. Chạy: ./install.sh $*" >&2; exit 1; }
 
 # ── Bản nào đang được cài? ───────────────────────────────────────────────────
@@ -121,7 +122,7 @@ kde_args=() hypr_args=() SWITCH=0
 for a in "$@"; do
   case "$a" in
     --login-manager|--no-apply) kde_args+=("$a") ;;
-    --dry-run|-n|--apps)        hypr_args+=("$a") ;;
+    --dry-run|-n|--apps|--login-screen) hypr_args+=("$a") ;;
     --all|--packages|--themes)  kde_args+=("$a"); hypr_args+=("$a") ;;
     --switch)                   SWITCH=1 ;;
     -y|--yes)                   ;;
