@@ -41,8 +41,35 @@ hl.bind(cmd("SHIFT + F"), hl.dsp.window.float({ action = "toggle" }), { desc = "
 
 -- Cmd+Tab: bộ chuyển ứng dụng kiểu macOS (Quickshell, components/AppSwitcher.qml).
 -- Giữ ⌘ + Tab / ⇧Tab để chọn, nhả ⌘ để chuyển, ⌘Esc huỷ, ⌘Q thoát app đang chọn.
+-- Sự kiện nhả phím ⌘ có lúc không tới (bàn phím đi qua bộ gõ fcitx5) → bảng chuyển app treo.
+-- Nên khi bảng đang mở, cứ 40 ms hỏi ⌘ còn giữ không; chỉ tin cách này sau khi đã thấy ⌘ "đang giữ"
+-- ít nhất một lần (tránh chuyển ngay nếu máy không báo được trạng thái phím).
+local CMD_KEYS = { "Super_L", "Super_R", 133, 134, 125, 126 }
+local function cmd_down()
+    for _, k in ipairs(CMD_KEYS) do
+        local ok, down = pcall(hl.is_key_down, k)
+        if ok and down then return true end
+    end
+    return false
+end
+local seen_down, polling = false, false
+local function poll_release()
+    if not switching then polling = false; return end
+    if cmd_down() then seen_down = true
+    elseif seen_down then
+        switching = false; polling = false
+        notify_shell("switcher:commit")
+        return
+    end
+    hl.timer(poll_release, { timeout = 40, type = "oneshot" })
+end
 local function switcher(ev)
-    return function() switching = true; notify_shell("switcher:" .. ev) end
+    return function()
+        if not switching then seen_down = false end
+        switching = true
+        notify_shell("switcher:" .. ev)
+        if not polling then polling = true; poll_release() end
+    end
 end
 hl.bind(cmd("Tab"),         switcher("next"), { desc = "Chuyển ứng dụng" })
 hl.bind(cmd("SHIFT + Tab"), switcher("prev"), { desc = "Chuyển ứng dụng (lùi)" })
