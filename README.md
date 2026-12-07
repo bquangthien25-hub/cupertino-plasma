@@ -53,6 +53,11 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
   ba hoặc bốn ngón trong Cài đặt → Trackpad.
 - Mission Control, chuyển Space bằng ba ngón tay, góc nóng.
 
+**Tiếng khởi động và app mặc định như macOS**
+- Tiếng chuông ngắn khi đăng nhập (tự sáng tác, tắt được trong Cài đặt → Âm thanh).
+- Thư mục mở bằng Finder, ảnh bằng Xem ảnh, PDF bằng Papers, văn bản bằng Text Editor, kể cả
+  khi cài thêm kitty, GIMP hay ONLYOFFICE (các app này hay tự giành quyền mở).
+
 **Thêm chút "độ" kiểu Compiz** (bật sẵn, tắt từng cái trong Cài đặt → Màn hình nền & Dock → Hiệu ứng)
 - Chuyển Space xoay như khối lập phương.
 - Bấm nút đỏ hay Alt+F4 thì cửa sổ bốc cháy thành tro.

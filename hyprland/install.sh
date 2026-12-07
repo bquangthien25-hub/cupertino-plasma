@@ -163,6 +163,8 @@ gen gtk-4.0/settings.ini "$CONFIG/gtk-4.0/settings.ini"
 gen applications/cupertino-appimage.desktop "$HOME/.local/share/applications/cupertino-appimage.desktop"
 if ((!DRY)); then
   xdg-mime default cupertino-appimage.desktop application/vnd.appimage application/x-iso9660-appimage 2>/dev/null || true
+  # Thư mục → Finder, ảnh → Xem ảnh, PDF → Papers, văn bản → Text Editor (kitty/GIMP hay tự giành)
+  bash "$DOTFILES/scripts/default-apps.sh" fix
   if [[ -f /usr/share/applications/gnome-software-local-file-packagekit.desktop ]]; then
     xdg-mime default gnome-software-local-file-packagekit.desktop application/x-rpm application/x-redhat-package-manager 2>/dev/null || true
   fi

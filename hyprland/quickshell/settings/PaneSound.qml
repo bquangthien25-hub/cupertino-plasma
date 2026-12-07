@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.Pipewire
 import qs
 import qs.components
@@ -40,6 +41,18 @@ Column {
                 onClicked: Pipewire.preferredDefaultAudioSink = modelData
                 Glyph { visible: root.sink === modelData; code: 0xF012C; size: 16; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
             }
+        }
+    }
+    SGroup {
+        title: Tr.t("Sound Effects", "Hiệu ứng âm thanh")
+        SRow {
+            title: Tr.t("Play sound on startup", "Phát âm thanh khi khởi động")
+            subtitle: Tr.t("A short chime when you log in", "Tiếng chuông ngắn khi đăng nhập")
+            SButton {
+                text: Tr.t("Play", "Nghe thử")
+                onClicked: Quickshell.execDetached([SysInfo.scripts + "/startup-sound.sh", "--now"])
+            }
+            MacSwitch { checked: Prefs.startupSound; onToggled: v => Prefs.set("startupSound", v ? "on" : "off") }
         }
     }
     SGroup {

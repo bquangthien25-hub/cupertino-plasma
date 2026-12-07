@@ -13,6 +13,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/hypr-appearance.sh; dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_CLASS HYPRLAND_INSTANCE_SIGNATURE && systemctl --user try-restart xdg-desktop-portal-gtk.service; systemctl --user start hyprland-macos-session.target'")
 
     hl.exec_cmd("hyprctl setcursor macOS 24")
+    -- Tiếng khởi động (Cài đặt → Âm thanh) và app mặc định kiểu macOS cho thư mục/ảnh/PDF/văn bản
+    -- (app cài sau như kitty, GIMP hay tự giành → bấm thư mục lại mở Terminal)
+    hl.exec_cmd(DOTFILES .. "/scripts/startup-sound.sh")
+    hl.exec_cmd(DOTFILES .. "/scripts/default-apps.sh fix")
     -- bộ gõ tiếng Việt. fcitx5 có bàn phím riêng (keyboard-us trong profile): máy bàn phím khác
     -- thì đổi theo kiểu bàn phím hệ thống trước khi chạy, không thì gõ sai ký tự.
     local kb = CUPERTINO_KB or { layout = "us", variant = "" }

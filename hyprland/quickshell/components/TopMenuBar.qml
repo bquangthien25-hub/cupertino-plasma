@@ -94,7 +94,10 @@ PanelWindow {
         // GPU rời: xanh = D3cold/OFF, đỏ = đang bật ngầm
         BarButton {
             visible: SysInfo.gpu !== "none"
-            onClicked: Quickshell.execDetached(["kitty", "--hold", SysInfo.scripts + "/gpu-status.sh", "-v"])
+            // trạng thái chi tiết hiện thành thông báo (trước đây mở Terminal chỉ để đọc vài dòng)
+            onClicked: Quickshell.execDetached(["sh", "-c",
+                "notify-send -a 'GPU' -i video-display \"$1\" \"$(\"$0\" -v 2>&1 | tail -n +2)\"",
+                SysInfo.scripts + "/gpu-status.sh", Tr.t("Discrete GPU", "Card đồ hoạ rời")])
             Glyph {
                 anchors.verticalCenter: parent.verticalCenter
                 code: 0xF035B
