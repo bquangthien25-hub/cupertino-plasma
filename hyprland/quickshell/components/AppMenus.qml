@@ -7,7 +7,7 @@ import qs.services
 // Menu ứng dụng trên Menu Bar kiểu macOS: [Tên app] Tệp Sửa Xem (Đi) Cửa sổ Trợ giúp.
 // App Linux trên Wayland không xuất menu toàn cục, nên đây là bộ menu chuẩn của macOS:
 // mỗi mục gửi phím tắt tương ứng tới cửa sổ đang dùng qua hàm cupertino_menu() của
-// Hyprland (hypr/conf/mackeys.lua) — cùng quy tắc với phím ⌘ (terminal dùng Ctrl+Shift…).
+// Hyprland (hypr/conf/mackeys.lua) — app thường Ctrl+…, terminal Ctrl+Shift….
 // Đang mở một menu thì rê chuột sang tiêu đề khác sẽ chuyển menu, như macOS.
 Row {
     id: root
@@ -46,10 +46,10 @@ Row {
 
     // "k:CTRL+SHIFT+P" hoặc hợp âm "k:CTRL+K CTRL+O" → gửi đúng tổ hợp phím đó (mackeys.lua: cupertino_keys)
     readonly property var keySpec: /^k:(?:(?:CTRL|SHIFT|ALT|SUPER)\+)*[A-Za-z0-9_]{1,12}(?: (?:(?:CTRL|SHIFT|ALT|SUPER)\+)*[A-Za-z0-9_]{1,12}){0,2}$/
-    readonly property var keyGlyph: ({ CTRL: "⌃", SHIFT: "⇧", ALT: "⌥", SUPER: "⌘", grave: "`", slash: "/", minus: "-", equal: "=",
-                                       Up: "↑", Down: "↓", Left: "←", Right: "→", Return: "↩", comma: ",", period: "." })
+    readonly property var keyGlyph: ({ CTRL: "Ctrl", SHIFT: "Shift", ALT: "Alt", SUPER: "Super", grave: "`", slash: "/", minus: "-", equal: "=",
+                                       Up: "↑", Down: "↓", Left: "←", Right: "→", Return: "Enter", comma: ",", period: "." })
     function keyLabel(spec) {
-        return spec.split(" ").map(ch => ch.split("+").map(t => keyGlyph[t] || t).join("")).join(" ");
+        return spec.split(" ").map(ch => ch.split("+").map(t => keyGlyph[t] || t).join("+")).join(" ");
     }
     function k(vi, en, spec) { return it(vi, en, keyLabel(spec), "k:" + spec) }
 
@@ -229,53 +229,53 @@ Row {
         out.push({ key: "app", title: app, bold: true, items: isFinder && appClass === "" ? [
             it("Giới thiệu về Finder", "About Finder", "", "about"),
             sep(),
-            it("Cài đặt…", "Settings…", "⌘,", "settings"),
+            it("Cài đặt…", "Settings…", "Ctrl+,", "settings"),
             sep(),
-            it("Ẩn ứng dụng khác", "Hide Others", "⌥⌘H", "m:hide_others"),
+            it("Ẩn ứng dụng khác", "Hide Others", "", "m:hide_others"),
             it("Hiện tất cả", "Show All", "", "m:show_all")
         ] : [
-            it("Cài đặt…", "Settings…", "⌘,", "m:settings"),
+            it("Cài đặt…", "Settings…", "Ctrl+,", "m:settings"),
             sep(),
-            it("Ẩn " + app, "Hide " + app, "⌘H", "m:hide"),
-            it("Ẩn ứng dụng khác", "Hide Others", "⌥⌘H", "m:hide_others"),
+            it("Ẩn " + app, "Hide " + app, "", "m:hide"),
+            it("Ẩn ứng dụng khác", "Hide Others", "", "m:hide_others"),
             it("Hiện tất cả", "Show All", "", "m:show_all"),
             sep(),
-            it("Thoát " + app, "Quit " + app, "⌘Q", "m:quit")
+            it("Thoát " + app, "Quit " + app, "Ctrl+Q", "m:quit")
         ] });
         if (profile === "code") for (const m of codeMenus()) out.push(m);
         else if (profile !== "") for (const m of browserMenus(profile === "firefox")) out.push(m);
         if (profile === "") out.push({ key: "file", title: Tr.t("File", "Tệp"), items: isFinder ? [
-            it("Cửa sổ Finder mới", "New Finder Window", "⌘N", "finder"),
-            it("Tab mới", "New Tab", "⌘T", "m:new_tab"),
+            it("Cửa sổ Finder mới", "New Finder Window", "Ctrl+N", "finder"),
+            it("Tab mới", "New Tab", "Ctrl+T", "m:new_tab"),
             sep(),
-            it("Đóng cửa sổ", "Close Window", "⌘W", "m:close")
+            it("Đóng cửa sổ", "Close Window", "Ctrl+W", "m:close")
         ] : [
-            it("Cửa sổ mới", "New Window", "⌘N", "m:new_window"),
-            it("Tab mới", "New Tab", "⌘T", "m:new_tab"),
-            it("Mở…", "Open…", "⌘O", "m:open"),
+            it("Cửa sổ mới", "New Window", "Ctrl+N", "m:new_window"),
+            it("Tab mới", "New Tab", "Ctrl+T", "m:new_tab"),
+            it("Mở…", "Open…", "Ctrl+O", "m:open"),
             sep(),
-            it("Đóng", "Close", "⌘W", "m:close"),
-            it("Lưu", "Save", "⌘S", "m:save"),
+            it("Đóng", "Close", "Ctrl+W", "m:close"),
+            it("Lưu", "Save", "Ctrl+S", "m:save"),
             sep(),
-            it("In…", "Print…", "⌘P", "m:print")
+            it("In…", "Print…", "Ctrl+P", "m:print")
         ] });
         if (profile === "") out.push({ key: "edit", title: Tr.t("Edit", "Sửa"), items: [
-            it("Hoàn tác", "Undo", "⌘Z", "m:undo"),
-            it("Làm lại", "Redo", "⇧⌘Z", "m:redo"),
+            it("Hoàn tác", "Undo", "Ctrl+Z", "m:undo"),
+            it("Làm lại", "Redo", "Ctrl+Shift+Z", "m:redo"),
             sep(),
-            it("Cắt", "Cut", "⌘X", "m:cut"),
-            it("Sao chép", "Copy", "⌘C", "m:copy"),
-            it("Dán", "Paste", "⌘V", "m:paste"),
-            it("Chọn tất cả", "Select All", "⌘A", "m:select_all"),
+            it("Cắt", "Cut", "Ctrl+X", "m:cut"),
+            it("Sao chép", "Copy", "Ctrl+C", "m:copy"),
+            it("Dán", "Paste", "Ctrl+V", "m:paste"),
+            it("Chọn tất cả", "Select All", "Ctrl+A", "m:select_all"),
             sep(),
-            it("Tìm…", "Find…", "⌘F", "m:find")
+            it("Tìm…", "Find…", "Ctrl+F", "m:find")
         ] });
         if (profile === "") out.push({ key: "view", title: Tr.t("View", "Xem"), items: [
-            it("Phóng to", "Zoom In", "⌘+", "m:zoom_in"),
-            it("Thu nhỏ", "Zoom Out", "⌘−", "m:zoom_out"),
-            it("Kích thước thực", "Actual Size", "⌘0", "m:actual_size"),
+            it("Phóng to", "Zoom In", "Ctrl++", "m:zoom_in"),
+            it("Thu nhỏ", "Zoom Out", "Ctrl+−", "m:zoom_out"),
+            it("Kích thước thực", "Actual Size", "Ctrl+0", "m:actual_size"),
             sep(),
-            it("Vào chế độ toàn màn hình", "Enter Full Screen", "⌃⌘F", "m:fullscreen")
+            it("Vào chế độ toàn màn hình", "Enter Full Screen", "Super+F", "m:fullscreen")
         ] });
         if (isFinder) out.push({ key: "go", title: Tr.t("Go", "Đi"), items: [
             it("Gần đây", "Recents", "", "go:recent:///"),
@@ -288,11 +288,11 @@ Row {
             it("Thùng rác", "Trash", "", "go:trash:///")
         ] });
         const win = [
-            it("Thu nhỏ", "Minimize", "⌘M", "m:minimize"),
+            it("Thu nhỏ", "Minimize", "Super+↓", "m:minimize"),
             it("Thu phóng", "Zoom", "", "m:zoom"),
             it("Căn giữa", "Center", "", "m:center"),
             sep(),
-            it("Mission Control", "Mission Control", "⌃↑", "mission"),
+            it("Mission Control", "Mission Control", "Super+Tab", "mission"),
             it("Đưa tất cả ra trước", "Bring All to Front", "", "m:show_all")
         ];
         if (appWindows.length > 0) {
@@ -302,7 +302,7 @@ Row {
         }
         out.push({ key: "window", title: Tr.t("Window", "Cửa sổ"), items: win });
         out.push({ key: "help", title: Tr.t("Help", "Trợ giúp"), items: [
-            it("Tìm kiếm", "Search", "⌘Space", "spotlight"),
+            it("Tìm kiếm", "Search", "Super+Space", "spotlight"),
             it("Trợ giúp " + app, app + " Help", "", "m:help"),
             sep(),
             it("Hướng dẫn Cupertino Plasma", "Cupertino Plasma Help", "", "help")

@@ -18,9 +18,9 @@ require("conf.monitors")   -- màn hình
 require("conf.look")       -- bo góc, viền, blur Frosted Glass, bóng đổ
 require("conf.animations") -- đường cong Bezier kiểu macOS
 require("conf.windowfx")   -- thu nhỏ vào Dock, khôi phục từ Dock, Zoom vừa vùng làm việc
-require("conf.input")      -- bàn phím Mac (Alt⇄Super), touchpad, cử chỉ 3 ngón
-require("conf.keybinds")   -- phím tắt Command
-require("conf.mackeys")    -- Cmd+C/V/X/Z… → Ctrl (trừ terminal)
+require("conf.input")      -- bàn phím, touchpad, cử chỉ 3 ngón
+require("conf.keybinds")   -- phím tắt kiểu Linux
+require("conf.mackeys")    -- lệnh cho Menu Bar (gửi phím tắt tới app)
 require("conf.rules")      -- window/layer rules (fcitx5, VirtualBox, lab bảo mật)
 require("conf.plugins")    -- hyprbars: 3 nút Traffic Lights bên trái
 require("conf.user")       -- cài đặt từ app Cài đặt (system.conf): chuột, bàn phím, màn hình, phím tắt

@@ -6,15 +6,15 @@ import Quickshell.Hyprland
 import qs
 import qs.services
 
-// Bộ chuyển ứng dụng ⌘Tab kiểu macOS: dải icon ứng dụng ở giữa màn hình.
-// Giữ ⌘, bấm Tab / ⇧Tab để chọn, nhả ⌘ để chuyển; ⌘Q khi đang chọn = thoát app đó,
-// ⌘Esc = huỷ. Bấm nhanh ⌘Tab rồi nhả: chuyển qua lại hai app gần nhất (không hiện dải).
+// Bộ chuyển ứng dụng Alt+Tab, giao diện kiểu macOS: dải icon ứng dụng ở giữa màn hình.
+// Giữ Alt, bấm Tab / Shift+Tab để chọn, nhả Alt để chuyển;
+// Alt+Esc = huỷ. Bấm nhanh Alt+Tab rồi nhả: chuyển qua lại hai app gần nhất (không hiện dải).
 // Hyprland gửi sự kiện "cupertino:switcher:<next|prev|commit|cancel|quit>" (keybinds.lua),
 // nên dải không cần chiếm bàn phím.
 Scope {
     id: root
     property bool active: false
-    property bool revealed: false        // chỉ hiện dải khi giữ ⌘ lâu hơn một chút
+    property bool revealed: false        // chỉ hiện dải khi giữ Alt lâu hơn một chút
     property var apps: []                // [{ cls, name, wins }]
     property int index: 0
 
@@ -66,8 +66,8 @@ Scope {
     function close() { active = false; revealed = false; revealTimer.stop(); failsafe.stop() }
 
     Timer { id: revealTimer; interval: 130; onTriggered: if (root.active) root.revealed = true }
-    // Phòng khi không nhận được sự kiện nhả ⌘: tự chọn sau 8 giây không thao tác
-    Timer { id: failsafe; interval: 8000; onTriggered: root.commit() }
+    // Phòng khi không nhận được sự kiện nhả Alt: tự chọn sau 3 giây không thao tác
+    Timer { id: failsafe; interval: 3000; onTriggered: root.commit() }
 
     Connections {
         target: Hyprland

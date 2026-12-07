@@ -30,16 +30,16 @@ end
 
 -- ── Phím tắt đổi được (mặc định khớp conf/keybinds.lua; "none" = không có) ─────────────
 local SHORTCUTS = {
-    spotlight           = { "SUPER + space",      hl.dsp.exec_cmd(SCRIPTS .. "/spotlight.sh") },
-    launchpad           = { nil,                  hl.dsp.exec_cmd("quickshell ipc call launchpad toggle") },
-    mission_control     = { "CTRL + up",          hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh") },
-    terminal            = { "CTRL + SUPER + T",   hl.dsp.exec_cmd("kitty") },
-    clipboard           = { "SUPER + SHIFT + V",  hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh") },
-    screenshot_full     = { "SUPER + SHIFT + 3",  hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh full") },
-    screenshot_region   = { "SUPER + SHIFT + 4",  hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region") },
-    screenshot_annotate = { "SUPER + SHIFT + 5",  hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate") },
-    lock                = { "SUPER + CTRL + Q",   hl.dsp.exec_cmd("pidof hyprlock || hyprlock") },
-    force_quit          = { "SUPER + ALT + Escape", hl.dsp.window.kill() },
+    spotlight           = { "SUPER + space",       hl.dsp.exec_cmd(SCRIPTS .. "/spotlight.sh") },
+    launchpad           = { "SUPER + A",           hl.dsp.exec_cmd("quickshell ipc call launchpad toggle") },
+    mission_control     = { "SUPER + Tab",         hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh") },
+    terminal            = { "CTRL + ALT + T",      hl.dsp.exec_cmd("kitty") },
+    clipboard           = { "SUPER + V",           hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh") },
+    screenshot_full     = { "Print",               hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh full") },
+    screenshot_region   = { "SHIFT + Print",       hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region") },
+    screenshot_annotate = { "SUPER + SHIFT + S",   hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate") },
+    lock                = { "SUPER + L",           hl.dsp.exec_cmd("pidof hyprlock || hyprlock") },
+    force_quit          = { "CTRL + ALT + Escape", hl.dsp.window.kill() },
 }
 -- tổ hợp đang gắn cho từng hành động (để áp dụng lại nhiều lần không bị trùng)
 CUPERTINO_BOUND = CUPERTINO_BOUND or {}

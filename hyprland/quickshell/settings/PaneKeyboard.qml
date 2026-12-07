@@ -16,25 +16,25 @@ Column {
     // Phím tắt đổi được — khớp danh sách trong scripts/system-settings.sh và hypr/conf/user.lua
     readonly property var shortcuts: [
         { id: "spotlight", name: "Spotlight", def: "SUPER + space" },
-        { id: "launchpad", name: "Launchpad", def: "none" },
-        { id: "mission_control", name: "Mission Control", def: "CTRL + up" },
-        { id: "terminal", name: "Terminal", def: "CTRL + SUPER + T" },
-        { id: "clipboard", name: Tr.t("Clipboard history", "Lịch sử clipboard"), def: "SUPER + SHIFT + V" },
-        { id: "screenshot_full", name: Tr.t("Screenshot: whole screen", "Chụp toàn màn hình"), def: "SUPER + SHIFT + 3" },
-        { id: "screenshot_region", name: Tr.t("Screenshot: selected area", "Chụp vùng đã chọn"), def: "SUPER + SHIFT + 4" },
-        { id: "screenshot_annotate", name: Tr.t("Screenshot & markup", "Chụp và chú thích"), def: "SUPER + SHIFT + 5" },
-        { id: "lock", name: Tr.t("Lock Screen", "Khoá màn hình"), def: "SUPER + CTRL + Q" },
-        { id: "force_quit", name: Tr.t("Force Quit", "Buộc thoát"), def: "SUPER + ALT + Escape" }
+        { id: "launchpad", name: "Launchpad", def: "SUPER + A" },
+        { id: "mission_control", name: "Mission Control", def: "SUPER + Tab" },
+        { id: "terminal", name: "Terminal", def: "CTRL + ALT + T" },
+        { id: "clipboard", name: Tr.t("Clipboard history", "Lịch sử clipboard"), def: "SUPER + V" },
+        { id: "screenshot_full", name: Tr.t("Screenshot: whole screen", "Chụp toàn màn hình"), def: "Print" },
+        { id: "screenshot_region", name: Tr.t("Screenshot: selected area", "Chụp vùng đã chọn"), def: "SHIFT + Print" },
+        { id: "screenshot_annotate", name: Tr.t("Screenshot & markup", "Chụp và chú thích"), def: "SUPER + SHIFT + S" },
+        { id: "lock", name: Tr.t("Lock Screen", "Khoá màn hình"), def: "SUPER + L" },
+        { id: "force_quit", name: Tr.t("Force Quit", "Buộc thoát"), def: "CTRL + ALT + Escape" }
     ]
     function comboOf(s) { return SystemConf.get("shortcut." + s.id, s.def) }
 
-    // "SUPER + SHIFT + 3" → "⌘⇧3"
-    readonly property var glyphs: ({ SUPER: "⌘", CTRL: "⌃", SHIFT: "⇧", ALT: "⌥", space: "Space", Return: "↩", Escape: "Esc",
-                                     up: "↑", down: "↓", left: "←", right: "→", Tab: "⇥", BackSpace: "⌫", Delete: "⌦",
+    // "SUPER + SHIFT + S" → "Super + Shift + S"
+    readonly property var glyphs: ({ SUPER: "Super", CTRL: "Ctrl", SHIFT: "Shift", ALT: "Alt", space: "Space", Return: "Enter", Escape: "Esc",
+                                     up: "↑", down: "↓", left: "←", right: "→", Tab: "Tab", BackSpace: "Backspace", Delete: "Delete",
                                      grave: "`", minus: "-", equal: "=", comma: ",", period: ".", slash: "/" })
     function pretty(combo) {
         if (!combo || combo === "none") return Tr.t("None", "Không có");
-        return combo.split(" + ").map(t => glyphs[t] || t).join("");
+        return combo.split(" + ").map(t => glyphs[t] || t).join(" + ");
     }
 
     // ── Ghi phím tắt ──
@@ -88,7 +88,7 @@ Column {
             const key = root.keyName(e);
             if (key === "") return;                                   // mới chỉ bấm phím bổ trợ
             if (key === "Escape" && mods.length === 0) { root.stopRecording(); return; }
-            if (mods.length === 0 || mods.length > 3) return;         // phím tắt cần ⌘ / ⌃ / ⌥ / ⇧
+            if (mods.length === 0 || mods.length > 3) return;         // phím tắt cần Super / Ctrl / Alt / Shift
             SystemConf.set("shortcut." + root.recording, mods.concat([key]).join(" + "));
             root.stopRecording();
         }
@@ -123,15 +123,24 @@ Column {
                Text { textFormat: Text.PlainText; text: Tr.t("Click E/V in the menu bar", "Bấm E/V trên Menu Bar"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
     }
     SGroup {
-        title: Tr.t("Modifier Keys", "Phím bổ trợ")
-        footer: Tr.t("Like a Mac keyboard: the key next to Space is Command.", "Giống bàn phím Mac: phím sát Space là Command.")
-        SRow { title: "⌘ Command"; Text { textFormat: Text.PlainText; text: Tr.t("Left Alt", "Alt trái"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
-        SRow { title: "⌥ Option"; Text { textFormat: Text.PlainText; text: "Win / Super"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        title: Tr.t("Other Shortcuts", "Phím tắt khác")
+        footer: Tr.t("Copy, paste, undo… stay as usual: Ctrl+C, Ctrl+V, Ctrl+Z. Super is the Windows key.",
+                     "Sao chép, dán, hoàn tác… giữ như thường: Ctrl+C, Ctrl+V, Ctrl+Z. Super là phím Windows.")
+        SRow { title: Tr.t("Switch apps", "Chuyển ứng dụng"); Text { textFormat: Text.PlainText; text: "Alt + Tab"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Close window", "Đóng cửa sổ"); Text { textFormat: Text.PlainText; text: "Alt + F4"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Maximize / restore", "Phóng to / trả cỡ cũ"); Text { textFormat: Text.PlainText; text: "Super + ↑"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Minimize to Dock", "Thu nhỏ xuống Dock"); Text { textFormat: Text.PlainText; text: "Super + ↓"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Full screen", "Toàn màn hình"); Text { textFormat: Text.PlainText; text: "Super + F"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Files", "Trình quản lý tệp"); Text { textFormat: Text.PlainText; text: "Super + E"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Switch Space", "Chuyển màn hình ảo"); Text { textFormat: Text.PlainText; text: "Ctrl + Alt + ← / →  ·  Super + 1…9"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Move window to Space", "Chuyển cửa sổ sang màn hình ảo"); Text { textFormat: Text.PlainText; text: "Super + Shift + 1…9"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("System Settings", "Cài đặt hệ thống"); Text { textFormat: Text.PlainText; text: "Super + I"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: Tr.t("Log out", "Đăng xuất"); Text { textFormat: Text.PlainText; text: "Ctrl + Alt + Delete"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
     }
     SGroup {
         title: Tr.t("Keyboard Shortcuts", "Phím tắt")
-        footer: Tr.t("Click a shortcut, then press the new key combination (with ⌘, ⌃, ⌥ or ⇧). Esc cancels.",
-                     "Bấm vào một phím tắt rồi nhấn tổ hợp phím mới (có ⌘, ⌃, ⌥ hoặc ⇧). Esc để huỷ.")
+        footer: Tr.t("Click a shortcut, then press the new key combination (with Super, Ctrl, Alt or Shift). Esc cancels.",
+                     "Bấm vào một phím tắt rồi nhấn tổ hợp phím mới (có Super, Ctrl, Alt hoặc Shift). Esc để huỷ.")
         Repeater {
             model: root.shortcuts
             SRow {

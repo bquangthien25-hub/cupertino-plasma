@@ -13,7 +13,7 @@ Column {
         text: Tr.t("The screen locks after a period of inactivity (hypridle) and before sleep.", "Màn hình tự khoá sau một lúc không dùng (hypridle) và trước khi ngủ.")
     }
     SGroup {
-        SRow { title: Tr.t("Lock Screen Now", "Khoá màn hình ngay"); subtitle: "⌃⌘Q"
+        SRow { title: Tr.t("Lock Screen Now", "Khoá màn hình ngay"); subtitle: "Super + L"
                SButton { text: Tr.t("Lock", "Khoá"); onClicked: Quickshell.execDetached(["sh", "-c", "pidof hyprlock || hyprlock"]) } }
         SRow { title: Tr.t("Require password after screen saver begins", "Yêu cầu mật khẩu khi màn hình khoá")
                Text { textFormat: Text.PlainText; text: Tr.t("Immediately", "Ngay lập tức"); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }

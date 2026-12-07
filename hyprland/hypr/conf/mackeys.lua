@@ -1,8 +1,7 @@
--- Lớp phím Command kiểu macOS, làm ngay trong Hyprland (không cần input-remapper):
---   Ứng dụng GUI:  Cmd+<phím>  → Ctrl+<phím>
---   Terminal:      Cmd+C/V/T/W/N → Ctrl+Shift+<phím> (copy/paste/tab… của kitty),
---                  còn Ctrl+C vẫn là SIGINT như bình thường.
--- Lý do: input-remapper không phân biệt được cửa sổ đang focus; Hyprland thì có.
+-- Lệnh cho Menu Bar kiểu macOS (Tệp / Sửa / Xem / Cửa sổ): Quickshell gọi cupertino_menu(...) /
+-- cupertino_keys(...) và ở đây gửi phím tắt tương ứng tới cửa sổ đang focus:
+--   app thường: Ctrl+<phím>;  terminal: Ctrl+Shift+<phím> (copy/paste/tab… của kitty).
+-- Phím tắt người dùng bấm thì để nguyên kiểu Linux (không dịch phím).
 
 local TERMINALS = {
     ["kitty"] = true, ["Alacritty"] = true, ["foot"] = true, ["footclient"] = true,
@@ -29,48 +28,6 @@ local function mac_key(key)
         end
     end
 end
-
--- Cmd+H/M/Q đã dành cho quản lý cửa sổ (keybinds.lua). Cmd+F = Tìm, Cmd+số = chuyển tab.
-for _, key in ipairs({ "C", "V", "X", "Z", "A", "T", "W", "N", "R", "S", "L", "P", "O", "B", "I", "U", "K", "D", "E", "G", "Y", "F",
-                       "1", "2", "3", "4", "5", "6", "7", "8", "9" }) do
-    hl.bind("SUPER + " .. key, mac_key(key))
-end
-
--- Cmd+Shift+Z: Redo
-hl.bind("SUPER + SHIFT + Z", function()
-    local win = hl.get_active_window()
-    if win and not is_terminal(win) then
-        hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "Z", window = win }))
-    end
-end)
--- Cmd+Shift+T: mở lại tab vừa đóng (trình duyệt)
-hl.bind("SUPER + SHIFT + T", function()
-    local win = hl.get_active_window()
-    if win and not is_terminal(win) then
-        hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "T", window = win }))
-    end
-end)
--- Cmd+←/→: đầu/cuối dòng, Cmd+↑/↓: đầu/cuối tài liệu; Cmd+Backspace: xóa cả từ đầu dòng
-local nav = {
-    { "left", "", "Home" }, { "right", "", "End" },
-    { "up", "CTRL", "Home" }, { "down", "CTRL", "End" },
-}
-for _, n in ipairs(nav) do
-    hl.bind("SUPER + " .. n[1], function()
-        local win = hl.get_active_window()
-        if win then hl.dispatch(hl.dsp.send_shortcut({ mods = n[2], key = n[3], window = win })) end
-    end)
-end
-hl.bind("SUPER + BackSpace", function()
-    local win = hl.get_active_window()
-    if win == nil then return end
-    if is_terminal(win) then -- Ctrl+U: xóa từ con trỏ về đầu dòng trong shell
-        hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL", key = "U", window = win }))
-    else                     -- chọn tới đầu dòng rồi xóa
-        hl.dispatch(hl.dsp.send_shortcut({ mods = "SHIFT", key = "Home", window = win }))
-        hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = "BackSpace", window = win }))
-    end
-end)
 
 -- ── Menu ứng dụng trên Menu Bar (Tệp / Sửa / Xem / Cửa sổ) và phím tắt dùng chung ─────
 -- Quickshell gọi: hyprctl eval 'cupertino_menu("copy")'. Áp dụng cho cửa sổ đang focus,
@@ -174,10 +131,3 @@ function cupertino_menu(action)
         end
     end
 end
-
--- Phím tắt khớp với menu: ⌘, Cài đặt · ⌘+ / ⌘− / ⌘0 phóng to, thu nhỏ, kích thước thực
-hl.bind("SUPER + comma", function() cupertino_menu("settings") end)
-hl.bind("SUPER + equal", function() cupertino_menu("zoom_in") end)
-hl.bind("SUPER + plus",  function() cupertino_menu("zoom_in") end)
-hl.bind("SUPER + minus", function() cupertino_menu("zoom_out") end)
-hl.bind("SUPER + 0",     function() cupertino_menu("actual_size") end)

@@ -1,11 +1,9 @@
--- Bàn phím kiểu Mac + touchpad + cử chỉ 3 ngón bám tay 1:1.
+-- Bàn phím + touchpad + cử chỉ 3 ngón bám tay 1:1.
 
 hl.config({
     input = {
         kb_layout  = "us",
-        -- Hoán đổi Left Alt ⇄ Left Super: phím sát Space (vật lý Alt) trở thành
-        -- Command (SUPER), ngón cái bấm phím tắt như MacBook.
-        kb_options = "altwin:swap_lalt_lwin",
+        kb_options = "",                 -- phím giữ đúng như in trên bàn phím (không đổi Alt ⇄ Win)
 
         repeat_rate  = 35,
         repeat_delay = 300,

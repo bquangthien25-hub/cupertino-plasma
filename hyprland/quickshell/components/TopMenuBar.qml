@@ -277,14 +277,14 @@ PanelWindow {
                 MenuItem { text: Tr.t("System Settings…", "Cài đặt hệ thống…"); onTriggered: { appleMenu.open = false; ShellState.openSettings("") } }
                 MenuItem { text: "App Store…"; onTriggered: appleMenu.run(["gnome-software"]) }
                 MenuItem { separator: true }
-                MenuItem { text: Tr.t("Force Quit…", "Buộc thoát…"); shortcut: "⌥⌘⎋"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.window.kill()") } }
+                MenuItem { text: Tr.t("Force Quit…", "Buộc thoát…"); shortcut: "Ctrl+Alt+Esc"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.window.kill()") } }
                 MenuItem { separator: true }
                 MenuItem { text: Tr.t("Sleep", "Ngủ"); onTriggered: appleMenu.run(["systemctl", "suspend"]) }
                 MenuItem { text: Tr.t("Restart…", "Khởi động lại…"); onTriggered: appleMenu.run(["systemctl", "reboot"]) }
                 MenuItem { text: Tr.t("Shut Down…", "Tắt máy…"); onTriggered: appleMenu.run(["systemctl", "poweroff"]) }
                 MenuItem { separator: true }
-                MenuItem { text: Tr.t("Lock Screen", "Khoá màn hình"); shortcut: "⌃⌘Q"; onTriggered: appleMenu.run(["sh", "-c", "pidof hyprlock || hyprlock"]) }
-                MenuItem { text: Tr.t("Log Out ", "Đăng xuất ") + (About.fullName || Quickshell.env("USER") || "") + "…"; shortcut: "⇧⌘Q"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.exit()") } }
+                MenuItem { text: Tr.t("Lock Screen", "Khoá màn hình"); shortcut: "Super+L"; onTriggered: appleMenu.run(["sh", "-c", "pidof hyprlock || hyprlock"]) }
+                MenuItem { text: Tr.t("Log Out ", "Đăng xuất ") + (About.fullName || Quickshell.env("USER") || "") + "…"; shortcut: "Ctrl+Alt+Del"; onTriggered: { appleMenu.open = false; Apps.dispatch("hl.dsp.exit()") } }
             }
         }
     }

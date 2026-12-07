@@ -85,14 +85,14 @@ Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng n
  │ conf/env.lua ◄── environment.d/envvars.conf  (fcitx5, Wayland, cursor, GTK theme) │
  │ conf/look + animations   bo góc 12 · blur 2 passes · bezier macOS                 │
  │ conf/input               Alt⇄Super · touchpad · vuốt 3 ngón                       │
- │ conf/keybinds + mackeys  Cmd+… → Ctrl+… (terminal: Ctrl+Shift+…)                  │
+ │ conf/keybinds + mackeys  phím tắt kiểu Linux · lệnh Menu Bar → phím tắt của app      │
  │ conf/rules               fcitx5 · VirtualBox→Space 4 · Burp/Ghidra/Wireshark→3    │
  │ conf/plugins             hyprbars: 🔴🟡🟢 bên trái                                │
  │ conf/autostart ─┬─► quickshell ─► shell.qml                                       │
  │                 │     ├─ TopMenuBar ── ControlCenter (Wi-Fi/BT/VPN/tuned/80%)     │
  │                 │     ├─ FloatingDock (ghim · đang chạy · Downloads/ẩn/Thùng rác) │
  │                 │     ├─ SpotlightModal · Launchpad · MissionControl              │
- │                 │     ├─ AppSwitcher (⌘Tab) · OSD (HUD âm lượng/độ sáng)          │
+ │                 │     ├─ AppSwitcher (Alt+Tab) · OSD (HUD âm lượng/độ sáng)          │
  │                 │     ├─ DesktopWidgets (đồng hồ · lịch · thời tiết · pin)        │
  │                 │     └─ NotificationPopup + NotificationCenter (services/Notifs) │
  │                 │        services/: SysInfo ◄── scripts/qs-status.sh (5s)         │
@@ -107,65 +107,55 @@ Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng n
 
 ## Phím tắt
 
-Phím **Alt trái** (sát Space) đóng vai trò **⌘ Command**, phím **Win** là
-**⌥ Option** (`kb_options = altwin:swap_lalt_lwin`).
+Giao diện kiểu macOS nhưng **phím tắt kiểu Linux / Windows**: phím giữ đúng như in trên bàn
+phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app lo như bình thường
+(`Ctrl C / V / X / Z / A / S`, terminal: `Ctrl Shift C / V`). Các phím có dấu \* đổi được trong
+**Cài đặt hệ thống → Bàn phím → Phím tắt**.
 
 ### Hệ thống & cửa sổ
 
 | Phím | Tác dụng |
 |---|---|
-| `⌘ Space` | Spotlight (tìm app · tính toán · `>` lệnh shell) |
-| `⌘ Return` | Terminal (kitty) |
-| `⌘ Tab` / `⌘ ⇧ Tab` | Chuyển ứng dụng (giữ ⌘ để chọn trong dải icon, nhả ⌘ để chuyển; `⌘ Q` thoát app đang chọn, `⌘ Esc` huỷ) |
-| `⌥ Tab` | Xoay vòng từng cửa sổ |
-| `⌘ Q` | Thoát ứng dụng (đóng mọi cửa sổ của app, như macOS) |
+| `Super Space` \* | Spotlight (tìm app · tính toán · `>` lệnh shell) |
+| `Super A` \* | Launchpad |
+| `Ctrl Alt T` \* | Terminal (kitty) |
+| `Super E` | Trình quản lý tệp |
+| `Super I` | Cài đặt hệ thống |
+| `Alt Tab` / `Alt Shift Tab` | Chuyển ứng dụng (giữ Alt để chọn trong dải icon, nhả Alt để chuyển; `Alt Esc` huỷ) |
+| `Alt F4` | Đóng cửa sổ |
+| `Super ↑` | Phóng to vừa màn hình / trả cỡ cũ (như nút xanh) |
+| `Super ↓` | Thu nhỏ cửa sổ xuống Dock (hiệu ứng Genie) |
+| `Super F` | Toàn màn hình |
+| `Super Shift F` | Thả nổi / xếp lát |
+| `Super` + kéo chuột trái / phải | Di chuyển / đổi kích thước cửa sổ |
+| `Super V` \* | Lịch sử clipboard |
+| `Ctrl Alt Esc` \* | Buộc thoát cửa sổ bị treo |
+| `Super L` \* | Khoá màn hình |
+| `Ctrl Alt Delete` | Đăng xuất |
+| `Super Shift R` | Nạp lại Hyprland |
 | Bấm **đồng hồ** trên Menu Bar | Notification Center (thông báo + widget, nút Tập trung) |
 | Phím âm lượng / độ sáng | Đổi mức kèm HUD giữa màn hình như macOS |
-| `⌘ ⌥ Esc` | Force Quit |
-| `⌘ H` · `⌥ ⌘ H` | Ẩn ứng dụng · Ẩn ứng dụng khác |
-| `⌘ M` | Thu nhỏ cửa sổ xuống Dock |
-| `⌘ Ctrl F` | Toàn màn hình |
-| `⌘ ,` | Cài đặt của app đang dùng |
-| `⌘ +` · `⌘ −` · `⌘ 0` | Phóng to · thu nhỏ · kích thước thực (nội dung app) |
-| `⌘ Shift F` | Thả nổi / xếp lát |
-| `⌘ + kéo chuột trái / phải` | Di chuyển / đổi kích thước cửa sổ |
-| `⌘ Shift V` | Lịch sử clipboard |
-| `⌘ Ctrl Q` | Khoá màn hình |
-| `⌘ Shift Q` | Đăng xuất |
-| `⌘ Shift R` | Nạp lại Hyprland |
 
 ### Spaces & Mission Control
 
 | Phím / cử chỉ | Tác dụng |
 |---|---|
-| Vuốt **3 hoặc 4 ngón trái/phải** · `Ctrl ←/→` | Chuyển Space (bám tay 1:1) |
-| Vuốt **3 hoặc 4 ngón lên** · `Ctrl ↑` | Mission Control |
-| Vuốt **3 hoặc 4 ngón xuống** · `Ctrl ↓` | Cửa sổ đã ẩn (App Exposé) |
+| Vuốt **3 hoặc 4 ngón trái/phải** · `Ctrl Alt ←/→` | Chuyển Space (bám tay 1:1) |
+| Vuốt **3 hoặc 4 ngón lên** · `Super Tab` \* · `Ctrl Alt ↑` | Mission Control |
+| Vuốt **3 hoặc 4 ngón xuống** · `Ctrl Alt ↓` | Cửa sổ đã ẩn (App Exposé) |
 | **Chụm 4 ngón** (ngón cái + 3 ngón) | Launchpad |
-| `Ctrl 1..9` | Tới Space 1..9 (`⌘ 1..9` để lại cho app, ví dụ chuyển tab trình duyệt) |
-| `⌘ Shift 1..9` | Chuyển cửa sổ sang Space 1..9 |
+| `Super 1..9` | Tới Space 1..9 |
+| `Super Shift 1..9` | Chuyển cửa sổ sang Space 1..9 |
 
 ### Chụp màn hình (`~/Pictures/Screenshots` + clipboard)
 
 | Phím | Tác dụng |
 |---|---|
-| `⌘ Shift 3` · `Print` | Toàn màn hình |
-| `⌘ Shift 4` | Vùng chọn bằng chuột |
-| `⌘ Shift 5` | Vùng chọn + chú thích (satty) |
+| `Print` \* | Toàn màn hình |
+| `Shift Print` \* | Vùng chọn bằng chuột |
+| `Super Shift S` \* | Vùng chọn + chú thích (satty) |
 
-### Soạn thảo (lớp `Command`, `hypr/conf/mackeys.lua`)
-
-| Phím | Ứng dụng GUI | Terminal (kitty, foot, Alacritty…) |
-|---|---|---|
-| `⌘ C / V` | Ctrl C / V | Ctrl Shift C / V (copy/paste) |
-| `⌘ X Z A S R P O B I U K D E G L Y` | Ctrl + phím đó | bỏ qua |
-| `⌘ T / W / N / F` | Ctrl T / W / N / F (`⌘ F` = Tìm) | tab mới / đóng tab / cửa sổ mới / tìm scrollback |
-| `⌘ 1..9` | Ctrl 1..9 (tab 1..9) | như GUI |
-| `⌘ Shift Z` · `⌘ Shift T` | Redo · mở lại tab | bỏ qua |
-| `⌘ ← / →` · `⌘ ↑ / ↓` | Đầu/cuối dòng · đầu/cuối tài liệu | như GUI |
-| `⌘ Backspace` | Xoá về đầu dòng | Ctrl U |
-| `Ctrl C` | Ctrl C | **SIGINT** (giữ nguyên) |
-| `Ctrl Space` | Bật/tắt tiếng Việt (fcitx5) | như GUI |
+`Ctrl Space`: bật/tắt tiếng Việt (fcitx5).
 
 Phím cứng của laptop: âm lượng, mic, độ sáng, media hoạt động cả khi đang khoá màn hình.
 
@@ -183,9 +173,9 @@ Terminal) và **trình duyệt** Firefox / Chrome / Brave / Edge (Tệp · Sửa
 
 ### Cửa sổ
 
-🟡 / ⌘M thu nhỏ: cửa sổ bay vào ô của nó trên Dock; bấm ô đó để cửa sổ nở ra về đúng chỗ cũ.
+🟡 / Super ↓ thu nhỏ: cửa sổ bay vào ô của nó trên Dock; bấm ô đó để cửa sổ nở ra về đúng chỗ cũ.
 🟢 / nhấp đúp thanh tiêu đề: phóng vừa vùng làm việc (chừa Menu Bar và Dock, không toàn màn hình);
-bấm lần nữa trả về kích thước & vị trí cũ. Toàn màn hình thật: ⌃⌘F. (`hypr/conf/windowfx.lua`)
+bấm lần nữa trả về kích thước & vị trí cũ. Toàn màn hình thật: Super F. (`hypr/conf/windowfx.lua`)
 
 ### Idle (hypridle)
 
@@ -213,7 +203,7 @@ dùng pin). Video đang phát sẽ chặn idle.
 # Hyprland
 Hyprland --verify-config -c ~/.config/hypr/hyprland.lua   # kiểm tra cú pháp (ngoài session)
 hyprctl configerrors                                       # lỗi khi đang chạy
-hyprctl reload                                             # hoặc ⌘ Shift R
+hyprctl reload                                             # hoặc Super Shift R
 
 # Quickshell (Menu Bar, Dock, Spotlight…)
 qs log                                       # xem log của instance đang chạy
