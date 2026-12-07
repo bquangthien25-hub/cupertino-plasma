@@ -84,6 +84,11 @@ hl.config({
 -- XR24 CCS) nên mỗi lần bật/tắt scanout (thanh điều khiển video hiện/ẩn) phải modeset lại.
 hl.config({ render = { direct_scanout = 2 } })
 
+-- Như GNOME/KDE: KHÔNG tự chuyển màn hình sang HDR / dải màu rộng khi có app toàn màn hình.
+-- Hyprland mặc định cm_auto_hdr = 1, use_fp16 = 2 (tự động): Chrome xem YouTube toàn màn hình trên
+-- màn hình hỗ trợ HDR (OLED laptop) → đổi chế độ màn hình = modeset → đen 1–3 s lúc vào và lúc ra.
+hl.config({ render = { cm_auto_hdr = 0, use_fp16 = 0 } })
+
 -- NVIDIA (conf/env.lua): con trỏ phần cứng hay nhấp nháy / biến mất → vẽ con trỏ bằng phần mềm
 if CUPERTINO_NVIDIA_ONLY then
     hl.config({ cursor = { no_hardware_cursors = 1 }, render = { direct_scanout = 0 } })
