@@ -63,7 +63,8 @@ for d in "$CONFIG/hypr" "$CONFIG/quickshell" "$CONFIG/kitty" "$CONFIG/fuzzel" "$
          "$CONFIG/xdg-desktop-portal" \
          "$CONFIG/systemd/user/xdg-desktop-portal-gtk.service.d/hyprland-keyfile.conf" \
          "$CONFIG/qt6ct/colors" "$CONFIG/qt5ct/colors" \
-         "$CONFIG/systemd/user/hyprland-macos-session.target"; do
+         "$CONFIG/systemd/user/hyprland-macos-session.target" \
+         "$HOME/.local/bin/cupertino-update"; do
   unlink_ours "$d"
 done
 

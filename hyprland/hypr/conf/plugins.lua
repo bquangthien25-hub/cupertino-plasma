@@ -25,7 +25,7 @@ local function load_plugin(name)
             if ok then return false end
             -- Hay gặp nhất: "Version mismatch" khi gói plugin build cho bản Hyprland khác.
             notify(name .. ": không nạp được " .. path .. (err and (" — " .. tostring(err)) or "")
-                .. ". Chạy ~/.local/share/cupertino-plasma/hyprland/scripts/build-hyprbars.sh")
+                .. ". Chạy cupertino-update (hoặc scripts/build-hyprbars.sh) để build lại")
         end
     end
     return false

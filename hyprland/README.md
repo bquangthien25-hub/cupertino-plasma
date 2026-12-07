@@ -182,6 +182,26 @@ bấm lần nữa trả về kích thước & vị trí cũ. Toàn màn hình th
 3 phút giảm sáng → 5 phút khoá → 7 phút tắt màn hình → 15 phút ngủ (chỉ khi
 dùng pin). Video đang phát sẽ chặn idle.
 
+## Cập nhật Fedora an toàn
+
+Hyprland đổi nhanh: bản mới có thể đổi cách viết cấu hình Lua hoặc làm plugin thanh tiêu đề
+lệch phiên bản. Lệnh `cupertino-update` (đã link vào `~/.local/bin`) giữ cho bản đang chạy ổn
+không bị update kéo theo:
+
+```bash
+cupertino-update setup      # MỘT LẦN: khóa phiên bản bộ Hyprland + Quickshell,
+                            # bật snapshot Btrfs tự động trước/sau mỗi lần dnf (snapper)
+cupertino-update            # thay cho "sudo dnf upgrade": cập nhật mọi thứ khác, bộ Hyprland đứng yên
+cupertino-update hyprland   # khi muốn lên Hyprland mới: nâng → kiểm tra cấu hình → build lại plugin;
+                            # cấu hình không hợp lệ thì tự quay về bản cũ
+cupertino-update rollback   # update làm hỏng gì đó: trả gói hệ thống về trước lần dnf gần nhất
+cupertino-update status     # gói đang khóa, snapshot gần đây
+```
+
+Nếu đăng nhập Hyprland bị lỗi: ở màn hình đăng nhập chọn phiên **GNOME** (hoặc `Ctrl Alt F3`
+để vào TTY), chạy `cupertino-update rollback`, khởi động lại. Nâng bản Fedora (ví dụ 45 → 46):
+đợi COPR `sdegler/hyprland` có bản build cho Fedora mới rồi hẵng nâng.
+
 ## Tuỳ biến nhanh
 
 | Muốn đổi | Sửa ở đâu |

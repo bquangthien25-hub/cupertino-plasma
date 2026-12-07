@@ -59,6 +59,8 @@ LINKS=(
   "qt5ct/colors                       $CONFIG/qt5ct/colors"
   # Bật graphical-session.target cho Hyprland → xdg-desktop-portal chạy được
   "systemd/hyprland-macos-session.target $CONFIG/systemd/user/hyprland-macos-session.target"
+  # Lệnh cập nhật an toàn (khóa bộ Hyprland, snapshot trước mỗi lần dnf)
+  "scripts/safe-update.sh             $HOME/.local/bin/cupertino-update"
 )
 
 backed_up=0
