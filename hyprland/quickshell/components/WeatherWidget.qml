@@ -71,7 +71,7 @@ WidgetCard {
                 required property var modelData
                 spacing: 6
                 Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.hour; color: Qt.rgba(1, 1, 1, 0.8); font.family: Theme.font; font.pixelSize: 11 }
-                Glyph { anchors.horizontalCenter: parent.horizontalCenter; code: Weather.glyph(modelData.code, false); size: 17; color: "white" }
+                Glyph { anchors.horizontalCenter: parent.horizontalCenter; code: Weather.glyph(modelData.code, modelData.night); size: 17; color: "white" }
                 Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; color: "white"; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
             }
         }
