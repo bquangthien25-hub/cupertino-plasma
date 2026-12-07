@@ -182,6 +182,14 @@ bấm lần nữa trả về kích thước & vị trí cũ. Toàn màn hình th
 3 phút giảm sáng → 5 phút khoá → 7 phút tắt màn hình → 15 phút ngủ (chỉ khi
 dùng pin). Video đang phát sẽ chặn idle.
 
+## Chữ & Quick Look
+
+- **Chữ trong mọi app** (`fontconfig/conf.d/60-cupertino.conf`): font hệ thống là Inter, font đơn cách
+  DejaVu Sans Mono (Menlo của macOS được làm từ font này); trang web đòi `-apple-system`, SF Pro,
+  Helvetica Neue, SF Mono, Menlo… đều được thay bằng hai font đó. Chữ vẽ thang xám như macOS.
+- **Quick Look**: trong Finder (Nautilus) chọn tệp rồi bấm **Space** để xem nhanh ảnh, PDF, video,
+  văn bản; bấm Space hoặc Esc để đóng. Cửa sổ tự vừa cỡ nội dung, nằm giữa màn hình.
+
 ## Cập nhật Fedora an toàn
 
 Hyprland đổi nhanh: bản mới có thể đổi cách viết cấu hình Lua hoặc làm plugin thanh tiêu đề

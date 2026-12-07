@@ -40,8 +40,13 @@ fcitx5-qt6
 # --- Theme & font (WhiteSur, apple_cursor, Nerd Font cài user-level qua scripts/install-themes.sh) ---
 adw-gtk3-theme
 rsms-inter-fonts
+dejavu-sans-mono-fonts
 sassc
 jetbrains-mono-fonts-all
+
+# --- Finder & Quick Look (bấm Space để xem nhanh tệp) ---
+nautilus
+sushi
 
 # --- Qt theo giao diện macOS, độc lập GNOME (cấu hình: qt6ct/, qt5ct/) ---
 qt6ct

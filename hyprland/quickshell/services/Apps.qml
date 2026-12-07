@@ -24,6 +24,7 @@ Singleton {
         return Quickshell.iconPath(name, fallbackIcon || "application-x-executable");
     }
     function nameFor(cls) {
+        if (cls === "org.gnome.NautilusPreviewer") return "Quick Look";
         const e = entryFor(cls);
         if (e && e.name) return e.name;
         if (!cls) return "";
