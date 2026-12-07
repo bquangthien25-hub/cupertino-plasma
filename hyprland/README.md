@@ -74,12 +74,13 @@ khoản thì hiện danh sách người dùng như macOS, kèm "Người dùng k
 
 ```bash
 scripts/greeter.sh test        # chạy thử ngay trong phiên này (greetd giả, mật khẩu: test)
+scripts/greeter.sh test --nested   # giống hệt lúc khởi động, trong một Hyprland con
 scripts/greeter.sh install     # cài + bật (sudo) — hoặc ./install.sh --login-screen
 scripts/greeter.sh uninstall   # trả lại GDM/SDDM như trước
 ```
 
-- Chạy bằng [greetd](https://sr.ht/~kennylevinsen/greetd/) + `cage` (kiosk Wayland) + Quickshell;
-  mã ở `greeter/`, được chép vào `/usr/share/cupertino-plasma/greeter` (greetd chạy bằng tài khoản
+- Chạy bằng [greetd](https://sr.ht/~kennylevinsen/greetd/) + một Hyprland tối giản
+  (`greeter/hyprland.lua`, đúng scale HiDPI, mỗi màn hình một lớp phủ) + Quickshell; mã ở `greeter/`, được chép vào `/usr/share/cupertino-plasma/greeter` (greetd chạy bằng tài khoản
   riêng, không đọc được thư mục nhà).
 - Hình nền + ảnh đại diện (`~/.face`) được chép sang `/var/lib/cupertino-greeter/<bạn>/` mỗi lần
   đăng nhập, đổi hình nền hay đổi ảnh trong Cài đặt (`greeter.sh sync`).

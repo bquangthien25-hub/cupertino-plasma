@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Màn hình đăng nhập Cupertino (greetd + cage + Quickshell, mã ở hyprland/greeter/).
-#   greeter.sh install     cài greetd/cage, chép greeter vào /usr/share, đổi màn hình đăng nhập (cần sudo)
+# Màn hình đăng nhập Cupertino (greetd + Hyprland tối giản + Quickshell, mã ở hyprland/greeter/).
+#   greeter.sh install     cài greetd, chép greeter vào /usr/share, đổi màn hình đăng nhập (cần sudo)
 #   greeter.sh uninstall   trả lại màn hình đăng nhập trước đó (GDM, SDDM, Plasma Login…)
 #   greeter.sh sync        chép hình nền + ảnh đại diện hiện tại cho màn hình đăng nhập (không cần sudo)
 #   greeter.sh test        chạy thử ngay trong phiên này với greetd giả (mật khẩu: test) — không đăng nhập thật
+#   greeter.sh test --nested   như trên nhưng giống hệt lúc khởi động: một Hyprland con trong cửa sổ
 #   greeter.sh status      đang dùng màn hình đăng nhập nào
 set -euo pipefail
 
@@ -89,15 +90,20 @@ cmd_test() {
     local def; def="$(default_wallpaper)"; [[ -n $def ]] && cp -f -- "$def" "$d/wallpaper"
   fi
   echo "Chạy thử: mật khẩu là \"test\", Ctrl+Q để thoát."
-  GREETD_SOCK="$sock" CUPERTINO_GREETER_TEST=1 CUPERTINO_GREETER_DATA="$d" \
-    CUPERTINO_GREETER_STATE="$tmp/state.json" quickshell -p "$src" "$@"
+  export GREETD_SOCK="$sock" CUPERTINO_GREETER_TEST=1 CUPERTINO_GREETER_DATA="$d" CUPERTINO_GREETER_STATE="$tmp/state.json"
+  if [[ ${1:-} == --nested ]]; then
+    shift
+    start-hyprland -- -c "$src/hyprland.lua" "$@"
+  else
+    CUPERTINO_GREETER_WINDOWED=1 quickshell -p "$src" "$@"
+  fi
 }
 
 cmd_install() {
   [[ -f /etc/fedora-release ]] || die "chỉ hỗ trợ Fedora"
   local prev; prev="$(current_dm)"
   echo "Cài màn hình đăng nhập Cupertino (cần sudo)…"
-  sudo dnf install -y greetd greetd-selinux cage quickshell rsms-inter-fonts adwaita-cursor-theme \
+  sudo dnf install -y greetd greetd-selinux quickshell rsms-inter-fonts adwaita-cursor-theme \
     qt6-qtimageformats kf6-kimageformats \
     policycoreutils-python-utils
 
@@ -172,5 +178,5 @@ case "${1:-}" in
   sync)      shift; cmd_sync "$@" ;;
   test)      shift; cmd_test "$@" ;;
   status)    cmd_status ;;
-  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

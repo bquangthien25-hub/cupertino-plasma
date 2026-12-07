@@ -184,6 +184,8 @@ Item {
             script: {
                 const s = root.sessions[root.sess];
                 const cmd = s.exec.split(/\s+/).filter(a => a !== "" && !/^%[a-zA-Z]$/.test(a));
+                // greeter/run.sh: có dấu này = đã đăng nhập, Hyprland thoát kèm lỗi cũng không bật agreety
+                if (!root.test) Quickshell.execDetached(["touch", (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/cupertino-greeter.launched"]);
                 Greetd.launch(cmd, [
                     "XDG_SESSION_TYPE=wayland",
                     "XDG_SESSION_DESKTOP=" + s.id,
@@ -204,35 +206,9 @@ Item {
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
     // ── Hình nền: của người đang chọn (hoặc người đăng nhập lần trước), không có thì hình nền mặc định ──
-    // (không đổi theo con trỏ khi rê qua danh sách → khỏi nháy)
+    // (không đổi theo con trỏ khi rê qua danh sách → khỏi nháy; shell.qml dùng cho cả màn hình phụ)
     readonly property string wallUser: userName !== "" ? userName : (saved.user || "")
-    property int wallIdx: 0
-    readonly property var wallSources: [dataDir + "/" + wallUser + "/wallpaper", dataDir + "/wallpaper"]
-    onWallUserChanged: wallIdx = 0
-    Rectangle { anchors.fill: parent; color: "#1c1c22" }
-    Image {
-        id: wall
-        anchors.fill: parent
-        visible: false
-        source: root.wallIdx < root.wallSources.length ? "file://" + root.wallSources[root.wallIdx] : ""
-        sourceSize.width: 1920          // làm mờ thì không cần nét; cố định để đổi cỡ cửa sổ không nạp lại ảnh
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        onStatusChanged: if (status === Image.Error) root.wallIdx++
-    }
-    MultiEffect {
-        anchors.fill: parent
-        source: wall
-        visible: wall.status === Image.Ready
-        blurEnabled: true
-        blurMax: 64
-        blur: 0.85
-        brightness: -0.12
-        saturation: 0.15
-        opacity: visible ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 400 } }
-    }
+    Wallpaper { anchors.fill: parent; dataDir: root.dataDir; user: root.wallUser }
 
     Item {
         id: ui
