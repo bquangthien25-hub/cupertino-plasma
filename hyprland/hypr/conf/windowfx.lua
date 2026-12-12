@@ -12,7 +12,8 @@ CUPERTINO_ZOOM = CUPERTINO_ZOOM or {}    -- address → { x, y, w, h } trước 
 CUPERTINO_ORIGIN = CUPERTINO_ORIGIN or {} -- address → id workspace gốc lúc thu nhỏ (cupertino_restore(addr, …, true))
 
 local TITLEBAR = 30   -- hyprbars (conf/plugins.lua) vẽ phía trên cửa sổ
-local GAP = 10
+local GAP = 10      -- khe giữa hai cửa sổ xếp nửa màn hình
+local EDGE = 0      -- khe ở mép màn hình khi Zoom / xếp nửa: 0 = phủ kín sát mép như macOS
 local FLY_MS = 320    -- thời gian bay vào Dock trước khi ẩn (≈ windowsMove)
 
 local function sel(w) return "address:" .. w.address end
@@ -203,7 +204,7 @@ function cupertino_restore(addr, sx, sy, sw, sh, to_origin)
     end
 end
 
--- Vùng làm việc cho Zoom / xếp nửa màn hình: chừa Menu Bar, khe hở và thanh tiêu đề hyprbars (vẽ phía
+-- Vùng làm việc cho Zoom / xếp nửa màn hình: chừa Menu Bar, khe EDGE và thanh tiêu đề hyprbars (vẽ phía
 -- trên cửa sổ). KHÔNG chừa Dock: Dock tự ẩn khi có cửa sổ chạm vào (quickshell FloatingDock) và hiện lại
 -- khi rê chuột xuống mép dưới — như macOS bật "Tự động ẩn Dock", cửa sổ dùng hết chiều cao.
 local function work_area(w)
@@ -212,10 +213,10 @@ local function work_area(w)
     local sc = m.scale or 1
     local mw, mh = m.width / sc, m.height / sc
     local r = m.reserved or {}
-    local left = m.x + (r.left or 0) + GAP
-    local right = m.x + mw - (r.right or 0) - GAP
-    local top = m.y + (r.top or 0) + GAP + (has_titlebar(w) and TITLEBAR or 0)
-    local bottom = m.y + mh - (r.bottom or 0) - GAP
+    local left = m.x + (r.left or 0) + EDGE
+    local right = m.x + mw - (r.right or 0) - EDGE
+    local top = m.y + (r.top or 0) + EDGE + (has_titlebar(w) and TITLEBAR or 0)
+    local bottom = m.y + mh - (r.bottom or 0) - EDGE
     return left, top, right, bottom
 end
 
