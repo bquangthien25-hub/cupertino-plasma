@@ -16,6 +16,17 @@ local function load_env(path, required)
     end
 end
 load_env(DOTFILES .. "/environment.d/envvars.conf", true)
+
+-- ── Laptop hai card (iGPU + NVIDIA): app GTK4 vẽ bằng OpenGL thay vì Vulkan ──────────────
+-- Renderer Vulkan mặc định của GTK4 liệt kê mọi GPU khi khởi động, đánh thức card NVIDIA đang
+-- ngủ (runtime suspend) — mỗi lần mở Files/Text Editor/Settings… chậm thêm ~2.5 giây và tốn
+-- pin. "ngl" chỉ chạy trên iGPU đang lái màn hình. Ghi đè được trong hyprland.env bên dưới.
+do
+    local function mod(m) local f = io.open("/sys/module/" .. m .. "/initstate", "r"); if f then f:close() return true end return false end
+    if (mod("nvidia") or mod("nouveau")) and (mod("i915") or mod("xe") or mod("amdgpu")) then
+        hl.env("GSK_RENDERER", "ngl")
+    end
+end
 -- Ghi đè riêng của từng máy (không nằm trong repo, git pull không đụng tới), vd:
 --   CUPERTINO_LANG=vi        giao diện Quickshell tiếng Việt (mặc định theo LANG)
 --   CUPERTINO_WEATHER=Hanoi  thành phố cho widget thời tiết (off: tắt, trống: đoán theo IP)
