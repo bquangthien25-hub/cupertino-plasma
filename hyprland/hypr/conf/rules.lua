@@ -41,9 +41,7 @@ rule({ name = "fcitx5-config", match = { class = "^(org.fcitx.fcitx5-config-qt|f
     float = true, center = true, size = "900 650" })
 
 -- ── VirtualBox ──────────────────────────────────────────────────────────────
--- Manager & máy ảo luôn ở Space 4, và chuyển màn hình sang đó (trước đây "silent": mở xong
--- không thấy cửa sổ đâu vì nó nằm ở Space 4 trong khi mình đang ở Space khác).
-rule({ name = "vbox-space4", match = { class = "^([Vv]irtual[Bb]ox.*)$" }, workspace = "4" })
+-- Mở trên Desktop đang dùng như mọi app (trước đây ép sang Space 4 → Hyprland tự tạo Desktop mới).
 -- Cửa sổ máy ảo: giữ đúng tỷ lệ khung hình, không bo/viền để không cắt màn hình guest.
 rule({ name = "vbox-vm", match = { class = "^(VirtualBox Machine|VirtualBoxVM)$" },
     keep_aspect_ratio = true, rounding = 0, border_size = 0 })
@@ -52,15 +50,9 @@ rule({ name = "vbox-dialogs",
     match = { class = "^([Vv]irtual[Bb]ox.*)$", title = "^(.*(Settings|Preferences|Media Manager|Network Manager|Cloud Profile|Export|Import|Clone|Create Virtual|New Virtual|Session Information|Log Viewer|Global Tools).*)$" },
     float = true, center = true })
 
--- ── Lab bảo mật → Space 3 ───────────────────────────────────────────────────
-local SEC_CLASSES = table.concat({
-    "burp-StartBurp", "install4j-burp-StartBurp", "BurpSuite.*",
-    "OWASP ZAP", "org-zaproxy-zap-ZAP", "ZAP.*",
-    "ghidra-Ghidra", "Ghidra",
-    "org.rizin.cutter", "[Cc]utter",
-    "org.wireshark.Wireshark", "[Ww]ireshark",
-}, "|")
-rule({ name = "sec-space3", match = { class = "^(" .. SEC_CLASSES .. ")$" }, workspace = "3" })
+-- ── Lab bảo mật ─────────────────────────────────────────────────────────────
+-- Burp, ZAP, Ghidra, Cutter, Wireshark mở trên Desktop đang dùng (trước đây ép sang Space 3 →
+-- Hyprland tự tạo Desktop mới).
 
 -- Java Swing (Burp/ZAP/Ghidra): cửa sổ phụ (title rỗng / win<N> / dialog) thả nổi.
 local JAVA = "^(burp-StartBurp|install4j-burp-StartBurp|BurpSuite.*|org-zaproxy-zap-ZAP|OWASP ZAP|ghidra-Ghidra|Ghidra)$"

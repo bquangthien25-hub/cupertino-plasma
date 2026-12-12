@@ -514,7 +514,20 @@ function cupertino_space(target)
     local cur = hl.get_active_workspace()
     local from = cur and cur.id or 1
     local to = tonumber(target)
-    if target == "r+1" then to = from + 1 elseif target == "r-1" then to = from - 1 end
+    -- Trái / phải (Ctrl+Alt+←/→, vuốt): chỉ tới Desktop ĐÃ CÓ — ở Desktop cuối thì đứng yên, không tự
+    -- tạo Desktop mới như trước (Super+số vẫn tạo được, vì đó là chủ ý). Desktop mới: nút + Mission Control.
+    if target == "r+1" or target == "r-1" then
+        to = nil
+        local ok, list = pcall(hl.get_workspaces)
+        for _, ws in ipairs(ok and list or {}) do
+            local id = ws.id or 0
+            if id > 0 then
+                if target == "r+1" and id > from and (to == nil or id < to) then to = id end
+                if target == "r-1" and id < from and (to == nil or id > to) then to = id end
+            end
+        end
+        if to == nil then return end
+    end
     local special = hl.get_active_special_workspace and hl.get_active_special_workspace()
     if to == nil or to < 1 or to == from or from < 1 or special
        or not (CUPERTINO_FX.cube and CUPERTINO_FX_READY) then
