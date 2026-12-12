@@ -101,9 +101,9 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
         bg_color = "rgb(febc2e)", fg_color = "rgb(5a3d00)", size = 12, icon = "−",
         action   = [[hyprctl eval 'cupertino_minimize(hl.get_active_window())']],
     })
-    hl.plugin.hyprbars.add_button({ -- Xanh: toàn màn hình như macOS (nhấp đúp thanh tiêu đề = Zoom)
+    hl.plugin.hyprbars.add_button({ -- Xanh: Zoom vừa vùng làm việc, vẫn thấy nút (toàn màn hình thật: Super+F)
         bg_color = "rgb(28c840)", fg_color = "rgb(003d00)", size = 12, icon = "+",
-        action   = [[hyprctl eval 'cupertino_fullscreen(hl.get_active_window())']],
+        action   = [[hyprctl eval 'cupertino_zoom(hl.get_active_window())']],
     })
 end
 

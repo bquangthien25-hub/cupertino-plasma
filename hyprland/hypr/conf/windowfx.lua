@@ -224,7 +224,7 @@ local function work_area(w)
     return left, top, right, bottom
 end
 
--- Toàn màn hình kiểu macOS (nút 🟢, Super+F, menu Cửa sổ): cửa sổ phủ kín màn hình, Dock bị che,
+-- Toàn màn hình kiểu macOS (Super+F, menu Xem, cử chỉ; nút 🟢 là Zoom): cửa sổ phủ kín màn hình, Dock bị che,
 -- Menu Bar tự ẩn (chạm mép trên để hiện). Chỉ compositor phóng to (internal = 2); app vẫn ở trạng thái
 -- thường (client = 0) nên giữ nguyên giao diện — Chrome còn thanh tab, VS Code còn menu… — khác F11.
 -- Bấm lần nữa: trả về đúng chỗ và cỡ cũ.
