@@ -17,15 +17,28 @@ MONO_FONT="JetBrainsMono Nerd Font 11"
 BUTTONS="close,minimize,maximize:"
 
 set_key() { gsettings set "$1" "$2" "$3" 2>/dev/null || echo "hypr-appearance: bỏ qua $1 $2" >&2; }
+# chỉ ghi khi giá trị khác (không làm app nhận tín hiệu đổi cài đặt thừa)
+ensure_key() {
+    local cur
+    cur=$(gsettings get "$1" "$2" 2>/dev/null)
+    case "$cur" in "'$3'"|"$3") ;; *) set_key "$1" "$2" "$3" ;; esac
+}
 I=org.gnome.desktop.interface
-set_key $I cursor-theme         "$CURSOR_THEME"
-set_key $I cursor-size          "$CURSOR_SIZE"
-set_key $I font-name            "$FONT"
-set_key $I document-font-name   "$DOC_FONT"
-set_key $I monospace-font-name  "$MONO_FONT"
-set_key $I enable-animations    true
-set_key org.gnome.desktop.wm.preferences button-layout "$BUTTONS"
-set_key org.gnome.desktop.wm.preferences titlebar-font "Inter Bold 11"
+apply_keys() {
+    ensure_key $I cursor-theme         "$CURSOR_THEME"
+    ensure_key $I cursor-size          "$CURSOR_SIZE"
+    ensure_key $I font-name            "$FONT"
+    ensure_key $I document-font-name   "$DOC_FONT"
+    ensure_key $I monospace-font-name  "$MONO_FONT"
+    ensure_key $I enable-animations    true
+    # button-layout: Chrome và app GTK trên Wayland đọc qua portal → 🔴🟡🟢 bên trái (thiếu: chỉ có nút đóng bên phải)
+    ensure_key org.gnome.desktop.wm.preferences button-layout "$BUTTONS"
+    ensure_key org.gnome.desktop.wm.preferences titlebar-font "Inter Bold 11"
+}
+apply_keys
+# Lúc đăng nhập nhiều app (xdg-desktop-portal-gtk, Nautilus…) cùng khởi động và ghi lại cả keyfile từ bản
+# chúng đọc trước đó → các khoá trên có thể bị xoá mất. Kiểm tra lại vài lần và ghi lại nếu thiếu.
+( for d in 10 60; do sleep "$d"; apply_keys; done ) >/dev/null 2>&1 &
 
 # Sáng/Tối (theme GTK, icon, color-scheme, Qt, thanh tiêu đề) theo ~/.config/cupertino-plasma/shell.json
 mode=$(sed -n 's/.*"appearance"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' "${XDG_CONFIG_HOME:-$HOME/.config}/cupertino-plasma/shell.json" 2>/dev/null | head -1)
