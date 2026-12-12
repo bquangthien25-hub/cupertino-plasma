@@ -38,6 +38,8 @@ Column {
         title: Tr.t("Energy Mode", "Chế độ năng lượng")
         footer: Tr.t("Low Power reduces energy usage; High Power lets the system run at full speed (uses more battery and fan).",
                      "Tiết kiệm pin giảm tiêu thụ điện; Hiệu năng cao cho máy chạy hết tốc độ (tốn pin, quạt kêu hơn).")
+                + " " + (SysInfo.onAC ? Tr.t("High Power turns off when you unplug.", "Rút sạc thì Hiệu năng cao tự tắt.")
+                                      : Tr.t("Plug in the power adapter to use High Power.", "Cắm sạc để bật Hiệu năng cao."))
         SRow {
             title: Tr.t("Mode", "Chế độ")
             SSegmented {

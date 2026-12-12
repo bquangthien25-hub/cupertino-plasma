@@ -131,7 +131,8 @@ PopupWindow {
                             textFormat: Text.PlainText
                             anchors.top: pmTitle.bottom
                             width: parent.width; elide: Text.ElideRight
-                            text: SysInfo.powerMode === "low" ? Tr.t("Low Power", "Tiết kiệm pin")
+                            text: SysInfo.needACHint ? Tr.t("Plug in to use High Power", "Cắm sạc để bật Hiệu năng cao")
+                                : SysInfo.powerMode === "low" ? Tr.t("Low Power", "Tiết kiệm pin")
                                 : SysInfo.powerMode === "performance" ? Tr.t("High Power", "Hiệu năng cao")
                                 : Tr.t("Automatic", "Tự động")
                             color: Theme.textDim
@@ -157,6 +158,8 @@ PopupWindow {
                                     color: sel ? Theme.accent : (pm.containsMouse ? Theme.tileHover : Theme.fg(0.06))
                                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
                                     // chỉ biểu tượng (tên chế độ hiện ở dòng phụ phía trên) — không tràn khung
+                                    // Hiệu năng cao chỉ khi cắm sạc: chưa cắm thì mờ (bấm vào sẽ nhắc cắm sạc)
+                                    opacity: modelData.mode === "performance" && !SysInfo.onAC ? 0.4 : 1
                                     Glyph { anchors.centerIn: parent; code: modelData.icon; size: 13; color: sel ? "white" : Theme.text }
                                     MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: SysInfo.setPowerMode(modelData.mode) }
                                 }

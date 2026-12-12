@@ -241,7 +241,7 @@ PanelWindow {
                 color: btBtn.adapter && btBtn.adapter.enabled ? Theme.text : Theme.textFaint
             }
         }
-        // Pin: % + biểu tượng như macOS (công suất W: Control Center, Cài đặt → Pin)
+        // Pin: % + công suất thực (W)
         BarButton {
             id: batBtn
             readonly property var bat: UPower.displayDevice
@@ -262,6 +262,16 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 level: batBtn.pct
                 charging: batBtn.charging
+            }
+            // pin đầy + cắm sạc thì không có dòng vào / ra (0 W) → ẩn
+            Text {
+                textFormat: Text.PlainText
+                anchors.verticalCenter: parent.verticalCenter
+                visible: batBtn.bat && Math.abs(batBtn.bat.changeRate) > 0.05
+                text: batBtn.bat ? Math.abs(batBtn.bat.changeRate).toFixed(1) + "W" : ""
+                color: Theme.textDim
+                font.family: Theme.font
+                font.pixelSize: 11
             }
         }
         // Control Center (biểu tượng 2 công tắc)
@@ -527,7 +537,7 @@ PanelWindow {
         implicitHeight: batCol.implicitHeight + 10
 
         readonly property var bat: UPower.displayDevice
-        readonly property bool onAC: batBtn.charging || (bat && bat.state === UPowerDeviceState.FullyCharged)
+        readonly property bool onAC: SysInfo.onAC
         function hm(sec) { const m = Math.round(sec / 60); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") }
         readonly property string timeText: {
             if (!bat) return "";
@@ -562,7 +572,12 @@ PanelWindow {
                 MenuItem { header: true; dim: true; text: Tr.t("Energy Mode", "Chế độ năng lượng") }
                 MenuItem { text: Tr.t("Low Power", "Tiết kiệm pin"); checked: SysInfo.powerMode === "low"; onTriggered: SysInfo.setPowerMode("low") }
                 MenuItem { text: Tr.t("Automatic", "Tự động"); checked: SysInfo.powerMode === "balanced"; onTriggered: SysInfo.setPowerMode("balanced") }
-                MenuItem { text: Tr.t("High Power", "Hiệu năng cao"); checked: SysInfo.powerMode === "performance"; onTriggered: SysInfo.setPowerMode("performance") }
+                MenuItem {
+                    text: Tr.t("High Power", "Hiệu năng cao") + (SysInfo.onAC ? "" : Tr.t(" — plug in", " — cần cắm sạc"))
+                    dim: !SysInfo.onAC
+                    checked: SysInfo.powerMode === "performance"
+                    onTriggered: SysInfo.setPowerMode("performance")
+                }
                 MenuItem { separator: true; visible: SysInfo.conservation >= 0 }
                 MenuItem {
                     visible: SysInfo.conservation >= 0

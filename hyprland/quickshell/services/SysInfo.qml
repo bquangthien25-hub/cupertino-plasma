@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 
 // Trạng thái hệ thống không có sẵn API trong Quickshell (GPU, VPN, tuned, conservation,
 // độ sáng, Wi-Fi) — lấy từ scripts/qs-status.sh (5s/lần) + fcitx5 (1s/lần).
@@ -26,6 +27,17 @@ Singleton {
         : (tuned === "throughput-performance" || tuned === "latency-performance" || tuned === "accelerator-performance") ? "performance"
         : "balanced"
 
+    // Đang cắm sạc? Lấy thẳng từ UPower (D-Bus, đổi ngay khi cắm / rút) — không đoán theo trạng thái pin.
+    readonly property bool onAC: !UPower.onBattery
+    // Vừa bấm Hiệu năng cao khi chưa cắm sạc → các nơi hiển thị nhắc "Cắm sạc…" trong vài giây
+    property bool needACHint: false
+    Timer { id: hintTimer; interval: 4000; onTriggered: root.needACHint = false }
+    // Rút sạc khi đang Hiệu năng cao → về Tự động (như laptop: hiệu năng cao chỉ khi có nguồn)
+    onOnACChanged: enforcePower()
+    function enforcePower() {
+        if (!onAC && powerMode === "performance") setPowerMode("balanced");
+    }
+
     function refresh() { if (!statusProc.running) statusProc.running = true }
     function refreshSoon() { soon.restart() }
 
@@ -37,6 +49,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", "rfkill unblock bluetooth; for i in 1 2 3 4 5; do bluetoothctl power on && exit; sleep 0.4; done"]);
     }
     function setPowerMode(mode) {
+        if (mode === "performance" && !onAC) { needACHint = true; hintTimer.restart(); return; }
         const profile = mode === "low" ? "powersave" : mode === "performance" ? "throughput-performance" : "balanced";
         tuned = profile;
         Quickshell.execDetached(["tuned-adm", "profile", profile]);
@@ -73,6 +86,7 @@ Singleton {
                     const j = JSON.parse(text);
                     root.gpu = j.gpu; root.vpnIf = j.vpnIf; root.vpnIp = j.vpnIp;
                     root.tuned = j.tuned; root.conservation = j.conservation;
+                    root.enforcePower();   // ai đó bật hiệu năng cao (tuned-adm…) khi đang chạy pin
                     if (!brightnessHold.running) root.brightness = j.brightness;
                     root.wifiOn = j.wifiOn; root.ssid = j.ssid; root.wifiSignal = j.wifiSignal;
                     root.ethernet = j.ethernet;
