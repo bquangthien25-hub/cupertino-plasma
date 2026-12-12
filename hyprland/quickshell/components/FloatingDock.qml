@@ -30,7 +30,7 @@ PanelWindow {
         { key: "notes",     name: "Notes",       ids: ["org.gnome.TextEditor", "obsidian", "md.obsidian.Obsidian", "org.gnome.gedit"], match: "texteditor|obsidian|gedit" },
         { key: "office",    name: "",            ids: ["org.onlyoffice.desktopeditors", "onlyoffice-desktopeditors"], match: "onlyoffice|DesktopEditors" },
         { key: "appstore",  name: "App Store",   ids: ["org.gnome.Software"], match: "org\\.gnome\\.Software" },
-        { key: "terminal",  name: "Terminal",    ids: ["kitty"], match: "^kitty$" },
+        { key: "terminal",  name: "Terminal",    ids: ["org.gnome.Ptyxis"], match: "^org\\.gnome\\.Ptyxis$" },
         { key: "settings",  name: "System Settings", ids: ["org.gnome.Settings"], match: "^org\\.quickshell$|control-center|org\\.gnome\\.Settings", icon: "preferences-system",
           action: "settings" }
     ]

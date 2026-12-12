@@ -4,7 +4,7 @@
 -- Phím tắt người dùng bấm thì để nguyên kiểu Linux (không dịch phím).
 
 local TERMINALS = {
-    ["kitty"] = true, ["Alacritty"] = true, ["foot"] = true, ["footclient"] = true,
+    ["kitty"] = true, ["org.gnome.Ptyxis"] = true, ["Alacritty"] = true, ["foot"] = true, ["footclient"] = true,
     ["org.wezfurlong.wezterm"] = true, ["com.mitchellh.ghostty"] = true,
     ["org.gnome.Ptyxis"] = true, ["org.gnome.Console"] = true,
 }

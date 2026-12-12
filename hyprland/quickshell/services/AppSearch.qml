@@ -40,7 +40,7 @@ Singleton {
 
     // Tên kiểu macOS mà Dock / menu dùng (Finder, App Store…) → tìm bằng tên đó cũng ra app
     readonly property var aliases: ({
-        "org.gnome.Nautilus": ["finder"], "org.gnome.Software": ["app store"], "kitty": ["terminal"],
+        "org.gnome.Nautilus": ["finder"], "org.gnome.Software": ["app store"], "kitty": ["terminal"], "org.gnome.Ptyxis": ["terminal"],
         "org.gnome.Settings": ["system settings", "system preferences", "cài đặt"],
         "org.gnome.Loupe": ["photos", "preview", "ảnh"], "org.gnome.TextEditor": ["notes", "textedit", "ghi chú"],
         "org.mozilla.Thunderbird": ["mail"], "net.thunderbird.Thunderbird": ["mail"], "org.gnome.Geary": ["mail"],

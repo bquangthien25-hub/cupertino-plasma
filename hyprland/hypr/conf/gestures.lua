@@ -33,7 +33,7 @@ local ACTIONS = {
     minimize        = on_active(function(w) cupertino_minimize(w) end),
     zoom            = on_active(function(w) cupertino_zoom(w) end),
     fullscreen      = on_active(function(w) cupertino_fullscreen(w) end),
-    terminal        = run("kitty"),
+    terminal        = run("ptyxis --new-window"),
     screenshot      = run(SCRIPTS .. "/macos-screenshot.sh region"),
     lock            = run("pidof hyprlock || hyprlock"),
     -- Lùi / Tiến trong mọi app (trình duyệt, Tệp, Cài đặt, VS Code…): Alt+← / Alt+→ như nút Back.

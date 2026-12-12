@@ -9,7 +9,7 @@ import "convert.js" as Convert
 
 // Spotlight (Cmd+Space): ô tìm kiếm kính mờ giữa màn hình.
 //   tên app  → mở app        |  2*(3+4)  → máy tính nhanh (Enter = copy kết quả)
-//   > lệnh   → chạy lệnh shell (Enter: chạy nền, Shift+Enter: chạy trong kitty và giữ cửa sổ)
+//   > lệnh   → chạy lệnh shell (Enter: chạy nền, Shift+Enter: chạy trong Terminal và giữ cửa sổ)
 //   5 km to mi · 100 usd · 37 c → đổi đơn vị / tiền tệ (convert.js; tỷ giá cache 12 giờ)
 //   tên / nội dung tệp → mục "Tài liệu" (LocalSearch, scripts/spotlight-search.py).
 //     Enter: mở tệp · Shift+Enter: hiện trong Finder
@@ -102,7 +102,7 @@ PanelWindow {
     function accept(shift) {
         if (isCmd) {
             const cmd = q.slice(1).trim();
-            if (cmd !== "") Quickshell.execDetached(shift ? ["kitty", "--hold", "sh", "-c", cmd] : ["sh", "-c", cmd]);
+            if (cmd !== "") Quickshell.execDetached(shift ? ["ptyxis", "--new-window", "-x", "sh", "-c", cmd + '; exec "${SHELL:-bash}"'] : ["sh", "-c", cmd]);
         } else if (mathResult !== "") {
             Quickshell.execDetached(["wl-copy", mathResult]);
         } else if (hasConv) {

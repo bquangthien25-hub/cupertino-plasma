@@ -3,7 +3,7 @@
 
 local SUPER    = "SUPER"
 local SCRIPTS  = DOTFILES .. "/scripts"
-local terminal = "kitty"
+local terminal = "ptyxis --new-window"   -- Terminal của GNOME (Ptyxis)
 
 local function super(keys) return SUPER .. " + " .. keys end
 
