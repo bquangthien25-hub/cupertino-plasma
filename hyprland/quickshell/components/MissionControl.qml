@@ -49,7 +49,7 @@ PanelWindow {
         Keys.onEscapePressed: win.close()
         Keys.onPressed: event => {
             if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
-                Apps.dispatch(`hl.dsp.focus({ workspace = ${event.key - Qt.Key_0} })`);
+                Apps.dispatch(`hl.dsp.focus({ workspace = ${event.key - Qt.Key_0}, on_current_monitor = true })`);
             }
         }
     }
@@ -87,7 +87,7 @@ PanelWindow {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: Apps.dispatch(`hl.dsp.focus({ workspace = ${modelData.id} })`)
+                        onClicked: Apps.dispatch(`hl.dsp.focus({ workspace = ${modelData.id}, on_current_monitor = true })`)
                     }
                     // ✕ xoá Desktop (rê chuột vào mới hiện; không có khi chỉ còn một Desktop)
                     HoverHandler { id: spaceHover }

@@ -518,7 +518,7 @@ function cupertino_space(target)
     local special = hl.get_active_special_workspace and hl.get_active_special_workspace()
     if to == nil or to < 1 or to == from or from < 1 or special
        or not (CUPERTINO_FX.cube and CUPERTINO_FX_READY) then
-        if to and to >= 1 then hl.dispatch(hl.dsp.focus({ workspace = to })) end
+        if to and to >= 1 then hl.dispatch(hl.dsp.focus({ workspace = to, on_current_monitor = true })) end
         return
     end
     FX_CUBE = to
@@ -533,7 +533,7 @@ function cupertino_space_remove(id, target)
     if id == nil or target == nil or id < 1 or target < 1 or id == target then return end
     local cur = hl.get_active_workspace()
     if cur ~= nil and cur.id == id then
-        hl.dispatch(hl.dsp.focus({ workspace = target }))
+        hl.dispatch(hl.dsp.focus({ workspace = target, on_current_monitor = true }))
     end
     for _, w in ipairs(hl.get_windows() or {}) do
         if w.workspace ~= nil and w.workspace.id == id then
@@ -546,6 +546,6 @@ function cupertino_fx_cube_go(to)
     if FX_CUBE == nil or FX_CUBE ~= to then return end
     FX_CUBE = nil
     pcall(hl.config, { animations = { enabled = false } })
-    hl.dispatch(hl.dsp.focus({ workspace = to }))
+    hl.dispatch(hl.dsp.focus({ workspace = to, on_current_monitor = true }))
     pcall(hl.config, { animations = { enabled = true } })
 end
