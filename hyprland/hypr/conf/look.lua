@@ -65,7 +65,7 @@ hl.config({
         disable_splash_rendering = true,
         background_color        = "rgb(1c1c1e)", -- macOS dark gray khi chưa có wallpaper
         font_family             = "Inter",
-        focus_on_activate       = true,
+        focus_on_activate       = false, -- app xin kích hoạt không tự kéo sang Space khác (conf/windowfx.lua: window.urgent)
         animate_manual_resizes  = false,
         mouse_move_enables_dpms = true,
         key_press_enables_dpms  = true,

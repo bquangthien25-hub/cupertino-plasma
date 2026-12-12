@@ -431,6 +431,18 @@ function cupertino_show_desktop()
     if next(wins) ~= nil then CUPERTINO_DESKTOP = { ws = ws.id, wins = wins } end
 end
 
+-- App xin kích hoạt (mở link → Chrome, app chạy nền tải xong, thông báo…): conf/look.lua tắt
+-- focus_on_activate vì nó kéo luôn sang Space của app → "tự chuyển desktop". Ở đây chỉ đưa cửa sổ
+-- lên trước khi nó nằm trên Space đang xem; ở Space khác thì để yên (bấm Dock để tới).
+local function FX_GLIDE_PENDING(addr) return FX_GLIDE ~= nil and FX_GLIDE[addr] ~= nil end
+hl.on("window.urgent", function(w)
+    if w == nil or w.workspace == nil then return end
+    local cur = hl.get_active_workspace()
+    if cur ~= nil and w.workspace.id == cur.id and not FX_GLIDE_PENDING(w.address) then
+        hl.dispatch(hl.dsp.focus({ window = sel(w) }))
+    end
+end)
+
 -- ── Hiệu ứng kiểu Compiz (Quickshell vẽ: components/FxBurn.qml, FxGlide.qml, FxCube.qml) ──
 -- Bật/tắt trong Cài đặt → Màn hình nền & Dock → Hiệu ứng (fx.burn / fx.glide / fx.cube, mặc định bật;
 -- conf/user.lua cập nhật CUPERTINO_FX). Quickshell chưa sẵn sàng thì mọi thứ chạy như bình thường.
