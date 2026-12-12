@@ -84,6 +84,10 @@ hl.bind("CTRL + ALT + left",  function() cupertino_space("r-1") end, { desc = "S
 hl.bind("CTRL + ALT + right", function() cupertino_space("r+1") end, { desc = "Space phải" })
 hl.bind(super("Tab"),         hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh"), { desc = "Mission Control" })
 hl.bind("CTRL + ALT + up",    hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh"), { desc = "Mission Control" })
+-- Nhấn rồi nhả riêng phím Super (không kèm phím nào) → Mission Control, như phím Windows / GNOME.
+-- Bind "khi nhả": Hyprland bỏ qua nếu giữa lúc nhấn và nhả có phím khác (Super+E, Super+1… vẫn như cũ).
+hl.bind("SUPER + Super_L", hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh"), { release = true, desc = "Mission Control (nhấn Super)" })
+hl.bind("SUPER + Super_R", hl.dsp.exec_cmd(SCRIPTS .. "/mission-control.sh"), { release = true, desc = "Mission Control (nhấn Super)" })
 hl.bind("CTRL + ALT + down",  hl.dsp.workspace.toggle_special("minimized"),       { desc = "Cửa sổ đã ẩn" })
 for i = 1, 9 do
     hl.bind(super(i),               function() cupertino_space(i) end)
