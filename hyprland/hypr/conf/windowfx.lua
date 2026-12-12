@@ -2,8 +2,8 @@
 --   • Thu nhỏ (🟡, ⌘M, app tự thu nhỏ): cửa sổ co lại bay vào ô của nó trên Dock rồi mới ẩn
 --     (special:minimized); khi đã ẩn thì lấy lại kích thước cũ.
 --   • Khôi phục từ Dock: hiện ra ở đúng ô trên Dock rồi nở về chỗ & kích thước cũ.
---   • Zoom (🟢, nhấp đúp thanh tiêu đề): phóng vừa vùng làm việc — chừa Menu Bar và Dock, không
---     toàn màn hình; bấm lần nữa trả về đúng kích thước & vị trí cũ.
+--   • Zoom (🟢, nhấp đúp thanh tiêu đề): phóng vừa vùng làm việc — chừa Menu Bar, kéo xuống sát đáy
+--     (Dock tự ẩn, rê chuột xuống mép dưới để hiện); bấm lần nữa trả về đúng kích thước & vị trí cũ.
 -- Quickshell (Dock) báo ô đích qua cupertino_dock_slot(); không có Dock thì vẫn chạy, chỉ không bay.
 
 CUPERTINO_DOCK = CUPERTINO_DOCK or nil   -- { x, y, w, h, top }: ô nhận cửa sổ kế tiếp + mép trên Dock
@@ -203,8 +203,9 @@ function cupertino_restore(addr, sx, sy, sw, sh, to_origin)
     end
 end
 
--- Vùng làm việc cho Zoom / xếp nửa màn hình: chừa Menu Bar, Dock (kể cả khi Dock tự ẩn), khe hở,
--- và thanh tiêu đề hyprbars (vẽ phía trên cửa sổ).
+-- Vùng làm việc cho Zoom / xếp nửa màn hình: chừa Menu Bar, khe hở và thanh tiêu đề hyprbars (vẽ phía
+-- trên cửa sổ). KHÔNG chừa Dock: Dock tự ẩn khi có cửa sổ chạm vào (quickshell FloatingDock) và hiện lại
+-- khi rê chuột xuống mép dưới — như macOS bật "Tự động ẩn Dock", cửa sổ dùng hết chiều cao.
 local function work_area(w)
     local m = w.monitor or hl.get_active_monitor()
     if m == nil then return nil end
@@ -215,12 +216,6 @@ local function work_area(w)
     local right = m.x + mw - (r.right or 0) - GAP
     local top = m.y + (r.top or 0) + GAP + (has_titlebar(w) and TITLEBAR or 0)
     local bottom = m.y + mh - (r.bottom or 0) - GAP
-    local d = CUPERTINO_DOCK
-    if d and d.reserve and d.reserve > 0 and d.reserve < mh / 2 then
-        bottom = math.min(bottom, m.y + mh - d.reserve - GAP)
-    elseif d and d.top and d.top > top and d.top < bottom + GAP then
-        bottom = d.top - GAP
-    end
     return left, top, right, bottom
 end
 

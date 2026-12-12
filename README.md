@@ -47,7 +47,7 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
 
 **Cửa sổ như trên Mac**
 - 🔴 🟡 🟢 nằm bên trái và **chạy thật** với mọi app: Chrome, Firefox, VS Code, app GTK4, Qt, Electron.
-- 🟢 phóng vừa màn hình mà không che Menu Bar và Dock. Bấm lần nữa để trả về cỡ cũ.
+- 🟢 phóng vừa màn hình, không che Menu Bar; Dock tự ẩn (rê chuột xuống mép dưới để hiện). Bấm lần nữa để trả về cỡ cũ.
 - Chia đôi màn hình: `Super ←` / `Super →`, hoặc menu Cửa sổ → Xếp sang trái/phải. Bấm lại để trả cỡ cũ.
 - Vuốt hai ngón để lùi/tiến trong Firefox và Chrome. App khác thì gán "Lùi lại / Tiến tới" cho cử chỉ
   ba hoặc bốn ngón trong Cài đặt → Trackpad.

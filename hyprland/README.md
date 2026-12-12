@@ -215,7 +215,7 @@ id / StartupWMClass — Chrome không bao giờ bị tính là Firefox). Mỗi c
   "Space N", Cửa sổ mới); chọn một cửa sổ → kéo về Space hiện tại + focus đúng cửa sổ đó.
   Từ ngoài: `quickshell ipc call dock windows <app>`.
 * Chuột phải: các cửa sổ · Cửa sổ mới · Giữ trong Dock / Xoá khỏi Dock · Thoát. Chuột giữa: cửa sổ mới.
-🟢 / nhấp đúp thanh tiêu đề: phóng vừa vùng làm việc (chừa Menu Bar và Dock, không toàn màn hình);
+🟢 / nhấp đúp thanh tiêu đề: phóng vừa vùng làm việc (chừa Menu Bar, kéo sát đáy — Dock tự ẩn, không toàn màn hình);
 bấm lần nữa trả về kích thước & vị trí cũ. Toàn màn hình thật: Super F. (`hypr/conf/windowfx.lua`)
 
 Kéo tệp từ Tệp/trình duyệt thả lên Dock (`scripts/dock-drop.py`): lên icon app → mở tệp bằng app đó
