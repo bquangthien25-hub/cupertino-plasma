@@ -42,6 +42,12 @@ rule({ name = "fcitx5-config", match = { class = "^(org.fcitx.fcitx5-config-qt|f
 
 -- ── VirtualBox ──────────────────────────────────────────────────────────────
 -- Mở trên Desktop đang dùng như mọi app (trước đây ép sang Space 4 → Hyprland tự tạo Desktop mới).
+-- Tooltip / menu / popup của VirtualBox (Qt qua XWayland, class "VirtualBox") bị Hyprland quản lý như
+-- cửa sổ thường → "float-all" phóng nó thành 75% màn hình ở giữa: rê chuột lên tab Details/Snapshots…
+-- là một khung vàng to chớp liên tục. Giữ đúng cỡ & chỗ app yêu cầu, không focus, không trang trí.
+rule({ name = "vbox-popups", match = { class = "^(VirtualBox)$", xwayland = true },
+    size = "window_w window_h", center = false, no_focus = true, no_initial_focus = true,
+    no_shadow = true, no_blur = true, border_size = 0, rounding = 0 })  -- không thanh hyprbars: conf/plugins.lua
 -- Cửa sổ máy ảo: giữ đúng tỷ lệ khung hình, không bo/viền để không cắt màn hình guest.
 rule({ name = "vbox-vm", match = { class = "^(VirtualBox Machine|VirtualBoxVM)$" },
     keep_aspect_ratio = true, rounding = 0, border_size = 0 })
