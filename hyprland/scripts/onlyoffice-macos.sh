@@ -26,4 +26,26 @@ for conf in "$HOME/.var/app/org.onlyoffice.desktopeditors/config/onlyoffice/Desk
   fi
   n=$((n + 1))
 done
+# ONLYOFFICE 10 không nhận titlebar=system trong tệp cấu hình (mở app là nó ghi lại "custom" → hai bộ nút:
+# 🔴🟡🟢 của Hyprland + − ▢ × tự vẽ). Cờ dòng lệnh --system-title-bar thì luôn ăn → chép tệp .desktop vào
+# ~/.local/share/applications (cùng tên, che bản gốc) với cờ đó trong mọi dòng Exec. Tạo lại mỗi lần đăng
+# nhập để theo kịp bản cập nhật.
+APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+for src in /var/lib/flatpak/exports/share/applications/org.onlyoffice.desktopeditors.desktop \
+           "$HOME/.local/share/flatpak/exports/share/applications/org.onlyoffice.desktopeditors.desktop" \
+           /usr/share/applications/onlyoffice-desktopeditors.desktop; do
+  [[ -f "$src" ]] || continue
+  dst="$APPS/$(basename "$src")"
+  # tệp người dùng tự sửa (không có dấu của Cupertino) thì để yên
+  if [[ -f "$dst" ]] && ! grep -q '^X-Cupertino-Generated=onlyoffice-macos' "$dst"; then continue; fi
+  mkdir -p "$APPS"
+  sed -e '/--system-title-bar/!{
+            s#\(^Exec=.*org\.onlyoffice\.desktopeditors\)\( \|$\)#\1 --system-title-bar\2#
+            s#\(^Exec=[^ ]*onlyoffice-desktopeditors\)\( \|$\)#\1 --system-title-bar\2#
+          }' \
+      -e '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nX-Cupertino-Generated=onlyoffice-macos/' \
+      "$src" > "$dst.tmp" && mv "$dst.tmp" "$dst"
+  n=$((n + 1))
+done
+command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" >/dev/null 2>&1
 echo "onlyoffice-macos: $n cấu hình"
