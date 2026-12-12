@@ -525,6 +525,22 @@ function cupertino_space(target)
     emit("cupertino:fx:cube:" .. (to > from and "next" or "prev") .. ":" .. from .. ":" .. to)
     hl.timer(function() cupertino_fx_cube_go(to) end, { timeout = 400, type = "oneshot" })
 end
+-- Xoá Desktop (nút ✕ trong Mission Control, như macOS): dời mọi cửa sổ của Desktop `id` sang Desktop
+-- `target` (Quickshell chọn Desktop kế bên); đang đứng ở Desktop bị xoá thì chuyển sang `target`.
+-- Desktop trống không còn ai xem thì Hyprland tự bỏ. Cửa sổ đã thu nhỏ (special:minimized) không đụng.
+function cupertino_space_remove(id, target)
+    id, target = tonumber(id), tonumber(target)
+    if id == nil or target == nil or id < 1 or target < 1 or id == target then return end
+    local cur = hl.get_active_workspace()
+    if cur ~= nil and cur.id == id then
+        hl.dispatch(hl.dsp.focus({ workspace = target }))
+    end
+    for _, w in ipairs(hl.get_windows() or {}) do
+        if w.workspace ~= nil and w.workspace.id == id then
+            hl.dispatch(hl.dsp.window.move({ workspace = target, follow = false, window = sel(w) }))
+        end
+    end
+end
 function cupertino_fx_cube_go(to)
     to = tonumber(to)
     if FX_CUBE == nil or FX_CUBE ~= to then return end

@@ -29,6 +29,14 @@ PanelWindow {
     onVisibleChanged: if (visible) { Apps.refresh(); keyCatcher.forceActiveFocus(); }
 
     function close() { ShellState.missionControlOpen = false }
+    // Xoá Desktop: dồn cửa sổ sang Desktop bên trái (Desktop đầu tiên thì sang bên phải) — windowfx.lua
+    function removeSpace(id) {
+        const ids = spaces.map(w => w.id);
+        const i = ids.indexOf(id);
+        if (i < 0 || ids.length < 2) return;
+        const target = i > 0 ? ids[i - 1] : ids[i + 1];
+        Quickshell.execDetached(["hyprctl", "eval", `cupertino_space_remove(${id}, ${target})`]);
+    }
     function toplevelFor(addr) {
         const a = (addr || "").replace(/^0x/, "");
         return Hyprland.toplevels.values.find(t => (t.address || "").replace(/^0x/, "") === a) || null;
@@ -80,6 +88,22 @@ PanelWindow {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: Apps.dispatch(`hl.dsp.focus({ workspace = ${modelData.id} })`)
+                    }
+                    // ✕ xoá Desktop (rê chuột vào mới hiện; không có khi chỉ còn một Desktop)
+                    HoverHandler { id: spaceHover }
+                    Rectangle {
+                        visible: spaceHover.hovered && win.spaces.length > 1
+                        x: -7; y: -7
+                        width: 22; height: 22; radius: 11
+                        color: closeArea.containsMouse ? "#5a5a5e" : "#3a3a3c"
+                        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.25)
+                        Glyph { anchors.centerIn: parent; code: 0xF00D; size: 11; color: "white" }
+                        MouseArea {
+                            id: closeArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: win.removeSpace(modelData.id)
+                        }
                     }
                 }
                 Text {
