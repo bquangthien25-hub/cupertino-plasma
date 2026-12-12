@@ -241,7 +241,7 @@ PanelWindow {
                 color: btBtn.adapter && btBtn.adapter.enabled ? Theme.text : Theme.textFaint
             }
         }
-        // Pin: % + công suất thực (W)
+        // Pin: % + biểu tượng như macOS (công suất W: Control Center, Cài đặt → Pin)
         BarButton {
             id: batBtn
             readonly property var bat: UPower.displayDevice
@@ -262,15 +262,6 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 level: batBtn.pct
                 charging: batBtn.charging
-            }
-            Text {
-                textFormat: Text.PlainText
-                anchors.verticalCenter: parent.verticalCenter
-                visible: batBtn.bat && Math.abs(batBtn.bat.changeRate) > 0.05
-                text: batBtn.bat ? Math.abs(batBtn.bat.changeRate).toFixed(1) + "W" : ""
-                color: Theme.textDim
-                font.family: Theme.font
-                font.pixelSize: 11
             }
         }
         // Control Center (biểu tượng 2 công tắc)
