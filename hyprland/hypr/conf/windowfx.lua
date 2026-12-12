@@ -11,6 +11,44 @@ CUPERTINO_GEOM = CUPERTINO_GEOM or {}    -- address → { x, y, w, h } trước 
 CUPERTINO_ZOOM = CUPERTINO_ZOOM or {}    -- address → { x, y, w, h } trước khi Zoom
 CUPERTINO_ORIGIN = CUPERTINO_ORIGIN or {} -- address → id workspace gốc lúc thu nhỏ (cupertino_restore(addr, …, true))
 
+CUPERTINO_TILE = CUPERTINO_TILE or {}    -- address → { side, prev = {x,y,w,h} } (xếp nửa màn hình)
+
+-- Mỗi lần nạp lại config (Cài đặt, đổi Sáng/Tối, Super+Shift+R) Hyprland tạo lại Lua → các bảng trên
+-- rỗng, bấm 🟢 không còn cỡ cũ để trả về. Nên lưu trạng thái Zoom / xếp nửa ra file trong
+-- $XDG_RUNTIME_DIR (xoá khi đăng xuất) và đọc lại ở đây. Dòng: "Z addr x y w h" / "T addr side x y w h".
+local STATE_FILE = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/cupertino-window-state"
+local function save_state()
+    local f = io.open(STATE_FILE, "w")
+    if not f then return end
+    local function i(v) return math.floor((tonumber(v) or 0) + 0.5) end
+    local function r(g) return string.format("%d %d %d %d", i(g.x), i(g.y), i(g.w), i(g.h)) end
+    for a, g in pairs(CUPERTINO_ZOOM) do f:write("Z ", a, " ", r(g), "\n") end
+    for a, s in pairs(CUPERTINO_TILE) do
+        if s.prev then f:write("T ", a, " ", s.side, " ", r(s.prev), "\n") end
+    end
+    f:close()
+end
+local function window_exists(addr)
+    local ok, w = pcall(hl.get_window, "address:" .. addr)
+    return ok and w ~= nil
+end
+local function load_state()
+    local f = io.open(STATE_FILE, "r")
+    if not f then return end
+    for line in f:lines() do
+        local a, x, y, ww, hh = line:match("^Z (%S+) (%-?%d+) (%-?%d+) (%d+) (%d+)$")
+        if a and CUPERTINO_ZOOM[a] == nil and window_exists(a) then
+            CUPERTINO_ZOOM[a] = { x = tonumber(x), y = tonumber(y), w = tonumber(ww), h = tonumber(hh) }
+        end
+        local b, side, x2, y2, w2, h2 = line:match("^T (%S+) (%a+) (%-?%d+) (%-?%d+) (%d+) (%d+)$")
+        if b and CUPERTINO_TILE[b] == nil and window_exists(b) then
+            CUPERTINO_TILE[b] = { side = side, prev = { x = tonumber(x2), y = tonumber(y2), w = tonumber(w2), h = tonumber(h2) } }
+        end
+    end
+    f:close()
+end
+pcall(load_state)
+
 local TITLEBAR = 30   -- hyprbars (conf/plugins.lua) vẽ phía trên cửa sổ
 local GAP = 10      -- khe giữa hai cửa sổ xếp nửa màn hình
 local EDGE = 0      -- khe ở mép màn hình khi Zoom / xếp nửa: 0 = phủ kín sát mép như macOS
@@ -244,14 +282,25 @@ function cupertino_zoom(w)
     if z then
         CUPERTINO_ZOOM[w.address] = nil
         CUPERTINO_TILE[w.address] = nil
+        save_state()
         place(w, z.x, z.y, z.w, z.h)
         return
     end
     local left, top, right, bottom = work_area(w)
     if left == nil then return end
+    local aw, ah = right - left, bottom - top
+    -- Không có cỡ cũ (vd. cửa sổ mở sẵn to hết cỡ) mà cửa sổ đã chiếm trọn vùng làm việc:
+    -- bấm 🟢 thu về cỡ vừa phải ở giữa (2/3), như macOS — thay vì Zoom lại tại chỗ (trông như không ăn).
+    if not CUPERTINO_TILE[w.address] and math.abs(w.at.x - left) <= 4 and math.abs(w.at.y - top) <= 4
+        and math.abs(w.size.x - aw) <= 4 and math.abs(w.size.y - ah) <= 4 then
+        local nw, nh = aw * 2 / 3, ah * 2 / 3
+        place(w, left + (aw - nw) / 2, top + (ah - nh) / 2, nw, nh)
+        return
+    end
     CUPERTINO_ZOOM[w.address] = CUPERTINO_TILE[w.address] and CUPERTINO_TILE[w.address].prev or geom(w)
     CUPERTINO_TILE[w.address] = nil
-    place(w, left, top, right - left, bottom - top)
+    save_state()
+    place(w, left, top, aw, ah)
 end
 
 -- ── Xếp cửa sổ nửa màn hình (như macOS: Cửa sổ › Di chuyển & Đổi cỡ › Trái / Phải) ──
@@ -269,6 +318,7 @@ function cupertino_tile(w, side)
     local t = CUPERTINO_TILE[w.address]
     if t and t.side == side then          -- bấm lại → về chỗ cũ
         CUPERTINO_TILE[w.address] = nil
+        save_state()
         place(w, t.prev.x, t.prev.y, t.prev.w, t.prev.h)
         return
     end
@@ -278,6 +328,7 @@ function cupertino_tile(w, side)
     local prev = (t and t.prev) or CUPERTINO_ZOOM[w.address] or geom(w)
     CUPERTINO_ZOOM[w.address] = nil
     CUPERTINO_TILE[w.address] = { side = side, prev = prev }
+    save_state()
     local half = (right - left - GAP) / 2
     if side == "left" then place(w, left, top, half, bottom - top)
     else place(w, left + half + GAP, top, half, bottom - top) end
