@@ -93,3 +93,23 @@ hl.config({ render = { cm_auto_hdr = 0, use_fp16 = 0 } })
 if CUPERTINO_NVIDIA_ONLY then
     hl.config({ cursor = { no_hardware_cursors = 1 }, render = { direct_scanout = 0 } })
 end
+
+-- Laptop hai card: màn hình laptop chạy GPU Intel/AMD nhưng cổng HDMI/DP nối thẳng vào NVIDIA. Hyprland vẽ
+-- trên GPU chính rồi chép khung hình sang NVIDIA (driver nvidia hay nouveau) → con trỏ phần cứng trên màn hình đó giật / nhảy cóc.
+-- Có màn hình đang cắm vào NVIDIA thì vẽ con trỏ bằng phần mềm; rút ra thì trả về tự động (2).
+local function nvidia_output_connected()
+    local f = io.popen([[sh -c 'for c in /sys/class/drm/card*-*; do
+        [ "$(cat "$c/status" 2>/dev/null)" = connected ] || continue
+        case "$(readlink "$c/device/device/driver" 2>/dev/null)" in *nvidia*|*nouveau*) echo yes; break ;; esac
+    done' 2>/dev/null]])
+    if not f then return false end
+    local out = f:read("*a") or ""; f:close()
+    return out:find("yes", 1, true) ~= nil
+end
+local function apply_hybrid_cursor()
+    if CUPERTINO_NVIDIA_ONLY then return end
+    pcall(hl.config, { cursor = { no_hardware_cursors = nvidia_output_connected() and 1 or 2 } })
+end
+apply_hybrid_cursor()
+hl.on("monitor.added", apply_hybrid_cursor)
+hl.on("monitor.removed", apply_hybrid_cursor)
