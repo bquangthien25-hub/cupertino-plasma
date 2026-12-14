@@ -56,6 +56,20 @@ Column {
         for (const m of modes) { const k = m.w + "x" + m.h; if (!seen[k]) { seen[k] = true; out.push(m) } }
         return out;
     }
+    readonly property var resolutionOptions: {
+        const out = resolutions.map((m, i) => ({ value: m.w + "x" + m.h, label: m.w + " × " + m.h + (i === 0 ? Tr.t("  (native)", "  (gốc)") : "") }));
+        const top = resolutions[0];
+        if (!top) return out;
+        const ar = top.w / top.h;
+        const common = [[3840, 2400], [3840, 2160], [2880, 1800], [2560, 1600], [2560, 1440], [2560, 1080], [1920, 1200], [1920, 1080],
+                        [1680, 1050], [1600, 900], [1440, 900], [1366, 768], [1280, 800], [1280, 720]];
+        for (const [w, h] of common) {
+            if (w >= top.w || Math.abs(w / h - ar) > 0.02 || out.some(o => o.value === w + "x" + h)) continue;
+            out.push({ value: w + "x" + h, label: w + " × " + h });
+        }
+        if (!out.some(o => o.value === pw + "x" + ph)) out.push({ value: pw + "x" + ph, label: pw + " × " + ph });
+        return out;
+    }
     readonly property var rates: modes.filter(m => m.w === pw && m.h === ph)
     readonly property string currentMode: {
         const m = rates.find(x => Math.abs(x.r - rate) < 0.6);
@@ -210,18 +224,25 @@ Column {
         // Độ phân giải: ô "Chữ lớn hơn" … "Nhiều không gian hơn"
         Item {
             width: parent.width
-            height: 158
+            height: 186
             Rectangle { visible: parent.y > 0; x: 12; width: parent.width - 24; height: 1; color: Theme.fg(0.07) }
             Text {
                 x: 12; y: 12
                 textFormat: Text.PlainText
-                text: Tr.t("Resolution", "Độ phân giải")
+                text: Tr.t("Scaling", "Thu phóng")
                 color: Theme.text; font.family: Theme.font; font.pixelSize: 13
+            }
+            Text {
+                x: 12; y: 30
+                textFormat: Text.PlainText
+                text: Tr.t("Makes text and windows bigger or smaller. The screen keeps its full sharpness.",
+                           "Làm chữ và cửa sổ to hay nhỏ hơn. Màn hình vẫn giữ nguyên độ nét.")
+                color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11
             }
             Row {
                 id: tiles
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 40
+                y: 56
                 spacing: 14
                 Repeater {
                     model: root.scales
@@ -285,9 +306,15 @@ Column {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             textFormat: Text.PlainText
-                            text: tile.lw + " × " + tile.lh
+                            text: Math.round(tile.modelData * 100) + "%"
                             color: tile.on ? Theme.text : Theme.textDim
-                            font.family: Theme.font; font.pixelSize: 11; font.weight: tile.on ? Font.DemiBold : Font.Normal
+                            font.family: Theme.font; font.pixelSize: 12; font.weight: tile.on ? Font.DemiBold : Font.Normal
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            textFormat: Text.PlainText
+                            text: Tr.t("looks like ", "trông như ") + tile.lw + "×" + tile.lh
+                            color: Theme.textDim; font.family: Theme.font; font.pixelSize: 10
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -301,6 +328,22 @@ Column {
                 }
             }
         }
+        SRow {   // độ phân giải thật (chế độ màn hình), khác với thu phóng ở trên
+            title: Tr.t("Resolution", "Độ phân giải")
+            subtitle: root.pw === (root.resolutions[0] || {}).w && root.ph === (root.resolutions[0] || {}).h
+                      ? Tr.t("Real pixels sent to the screen. Native is the sharpest", "Số điểm ảnh thật của màn hình. Gốc là nét nhất")
+                      : Tr.t("Lower than native: the picture is stretched", "Thấp hơn gốc: hình được kéo giãn, kém nét hơn")
+            SSelect {
+                implicitWidth: 230
+                options: root.resolutionOptions
+                value: root.pw + "x" + root.ph
+                onPicked: v => {
+                    const m = root.modes.find(x => x.w + "x" + x.h === v);
+                    root.setMode(m ? m.value : v + "@60");
+                    SystemConf.unset(root.key + ".scale");   // độ phân giải mới: để Hyprland tự chọn thu phóng
+                }
+            }
+        }
         SRow {
             visible: root.rates.length > 1
             title: Tr.t("Refresh rate", "Tần số quét")
@@ -311,17 +354,6 @@ Column {
                 options: root.rates.map(m => ({ value: m.value, label: (Math.round(m.r * 100) / 100) + " Hz" }))
                 value: root.currentMode
                 onPicked: v => root.setMode(v)
-            }
-        }
-        SRow {   // màn hình rời thường có nhiều độ phân giải thật
-            visible: root.resolutions.length > 1
-            title: Tr.t("Display mode", "Chế độ màn hình")
-            subtitle: Tr.t("Native resolution gives the sharpest picture", "Độ phân giải gốc cho hình nét nhất")
-            SSelect {
-                implicitWidth: 200
-                options: root.resolutions.map((m, i) => ({ value: m.w + "x" + m.h, label: m.w + " × " + m.h + (i === 0 ? Tr.t(" (native)", " (gốc)") : "") }))
-                value: root.pw + "x" + root.ph
-                onPicked: v => { const m = root.modes.find(x => x.w + "x" + x.h === v); if (m) root.setMode(m.value) }
             }
         }
         SRow {
