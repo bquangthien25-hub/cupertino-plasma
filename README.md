@@ -26,7 +26,7 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
 | ![Cài đặt hệ thống](docs/screenshots/settings.jpg) | ![Desktop với widget](docs/screenshots/desktop.jpg) |
 | **Cài đặt hệ thống** tự làm, kiểu macOS | **Desktop** với widget đồng hồ, lịch, thời tiết, pin |
 
-*Ảnh chụp bản Hyprland trên Fedora 45.*
+*Ảnh chụp trên Fedora 45.*
 
 ## Có gì bên trong
 
@@ -56,7 +56,7 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
   dùng hết màn hình (Cài đặt → Màn hình nền & Dock → Thanh menu).
 
 **Màn hình đăng nhập, tiếng khởi động và app mặc định như macOS**
-- Màn hình đăng nhập riêng (bản Hyprland, tuỳ chọn): hình nền làm mờ, đồng hồ lớn, ảnh đại diện,
+- Màn hình đăng nhập riêng (tuỳ chọn): hình nền làm mờ, đồng hồ lớn, ảnh đại diện,
   nút Ngủ / Khởi động lại / Tắt máy, chọn được phiên khác (GNOME…). Thay GDM, gỡ là trả lại GDM.
 - Tiếng chuông ngắn khi đăng nhập (tự sáng tác, tắt được trong Cài đặt → Âm thanh).
 - Thư mục mở bằng Finder, ảnh bằng Xem ảnh, PDF bằng Papers, văn bản bằng Text Editor, kể cả
@@ -89,28 +89,11 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
 - Chữ trong mọi app và trang web hiển thị gọn như trên Mac.
 - Bộ app đi kèm kiểu macOS: App Store, Mail, Lịch, Bản đồ, Ảnh, ONLYOFFICE…
 
-## Hai phiên bản, chọn một
-
-| | **KDE Plasma** — ổn định | **Hyprland** — beta |
-|---|---|---|
-| Hợp với | Dùng hằng ngày, muốn chắc chắn, cần đủ app và cài đặt của KDE | Muốn giống macOS nhất, thích cử chỉ bám tay 1:1 |
-| Menu Bar | Thanh Plasma + menu toàn cục | Menu Bar tự viết, có menu ứng dụng và Control Center |
-| Dock | Crystal Dock phóng to icon | Dock tự viết, hiệu ứng thu nhỏ bay về đúng icon |
-| Cài đặt hệ thống | Của KDE | App Cài đặt riêng kiểu macOS |
-| Gõ tiếng Việt | IBus Unikey | Fcitx5 Unikey |
-
-**Chưa chắc thì chọn KDE Plasma.** Bản Hyprland là bản mình dùng hằng ngày và có nhiều tính năng
-nhất, nhưng vẫn đang beta: mới chạy kỹ trên một máy, chưa thử nhiều cấu hình phần cứng.
-
-**Mỗi máy chỉ cài một bản.** Hai bản cùng chỉnh theme, GTK và bộ gõ nên sẽ ghi đè nhau. Muốn đổi bản
-thì dùng chức năng *Đổi bản* của trình cài.
-
 ## Cần gì để chạy
 
 - **Fedora 44 hoặc 45.** Trình cài dùng `dnf`. Distro khác vẫn dùng được cấu hình, nhưng bạn phải tự
   cài gói (danh sách ở cuối trang).
-- Bản KDE: Plasma 6 trên Wayland.
-- Bản Hyprland: Hyprland 0.57 trở lên (trình cài tự lấy từ COPR `sdegler/hyprland`).
+- Hyprland 0.57 trở lên (trình cài tự lấy từ COPR `sdegler/hyprland`).
 - Laptop hay máy bàn đều được. Nhiều màn hình thì mỗi màn có Menu Bar và Dock riêng. Màn tỉ lệ 1x,
   1.25x, 2x đều chạy. Bàn phím, thư mục (Tải về, Ảnh…) theo đúng cài đặt của máy. Máy không có pin,
   touchpad hay chỉnh độ sáng thì các mục đó tự ẩn.
@@ -125,11 +108,9 @@ thì dùng chức năng *Đổi bản* của trình cài.
 1. Trên GitHub bấm **Code → Download ZIP** rồi giải nén. Nên để thư mục ở thư mục nhà
    (vd. `~/cupertino-plasma`), đừng để trong Tải về.
 2. Mở thư mục và chạy trình cài:
-   - **Dolphin (KDE):** nhấp đúp **Cài đặt Cupertino Plasma** → *Tiếp tục*.
    - **Files (GNOME):** chuột phải `setup.sh` → **Chạy như một chương trình**.
-3. Chọn bản, để nguyên các mục được đánh dấu, bấm **Cài đặt**, nhập mật khẩu khi được hỏi.
-4. **Đăng xuất**, ở màn hình đăng nhập chọn phiên **Plasma (Wayland)** hoặc **Hyprland**
-   (không chọn "Hyprland (uwsm)").
+3. Để nguyên các mục được đánh dấu, bấm **Cài đặt**, nhập mật khẩu khi được hỏi.
+4. **Đăng xuất**, ở màn hình đăng nhập chọn phiên **Hyprland** (không chọn "Hyprland (uwsm)").
 
 Cài xong **đừng xoá thư mục đó**: desktop dùng trực tiếp từ nó.
 
@@ -140,25 +121,23 @@ Chạy bằng tài khoản thường, **không** dùng `sudo`. Trình cài tự 
 ```bash
 git clone https://github.com/bquangthien25-hub/cupertino-plasma.git ~/cupertino-plasma
 cd ~/cupertino-plasma
-./install.sh                    # hỏi chọn bản rồi cài
-./install.sh hyprland --all     # hoặc chỉ định luôn: hyprland / kde
+./install.sh --all
 ```
 
 | Lệnh | Làm gì |
 |---|---|
-| `./install.sh status` | Xem đang cài bản nào |
+| `./install.sh status` | Xem đã cài chưa, phiên bản nào |
 | `./install.sh update` | Lấy bản mới nhất và cài lại (không đụng gói hệ thống) |
-| `./install.sh kde --switch` | Gỡ bản đang có, cài bản kia |
 | `./install.sh uninstall` | Gỡ |
 
-Tuỳ chọn thêm: `--packages`, `--themes`, `--apps`, `--login-screen` (màn hình đăng nhập riêng,
-Hyprland), `--login-manager` (KDE), `--dry-run`,
+Tuỳ chọn thêm: `--packages`, `--themes`, `--apps`, `--login-screen` (màn hình đăng nhập riêng),
+`--dry-run`,
 `-y` (cài không hỏi). Xem đủ bằng `./install.sh --help`.
 
 ### Cập nhật và gỡ
 
-Mở **Cupertino Plasma** trong Launchpad. Trên bản Hyprland còn vào được qua *Cài đặt → Giới thiệu*.
-Ở đó bạn cập nhật, cài lại, đổi bản hoặc gỡ, tất cả bằng cửa sổ. Gỡ thì giao diện trở về như cũ;
+Mở **Cupertino Plasma** trong Launchpad, hoặc *Cài đặt → Giới thiệu*.
+Ở đó bạn cập nhật, cài lại hoặc gỡ, tất cả bằng cửa sổ. Gỡ thì giao diện trở về như cũ;
 gói, theme và app đã cài vẫn được giữ.
 
 ## Hỏi nhanh
@@ -168,7 +147,7 @@ Trình cài chạy lại bao nhiêu lần cũng được. File nào bị thay đ
 `~/.config_backup_<thời gian>/`. Phiên GNOME hay KDE cũ của bạn vẫn còn nguyên ở màn hình đăng nhập.
 
 **Cập nhật Fedora xong có vỡ giao diện không?**
-Bản Hyprland giữ nguyên bộ Hyprland/Quickshell khi cập nhật thường. Muốn lên bản mới thì chạy
+Cupertino giữ nguyên bộ Hyprland/Quickshell khi cập nhật thường. Muốn lên bản mới thì chạy
 `cupertino-update hyprland`: nó chụp snapshot, nâng cấp, kiểm tra cấu hình và tự quay lại bản cũ nếu
 có lỗi.
 
@@ -184,17 +163,15 @@ hình nhỏ thì Dock tự thu gọn.
 
 Nói trước cho rõ, để bạn khỏi bất ngờ:
 
-- Menu trên Menu Bar (bản Hyprland) là bộ menu chuẩn File · Edit · View…, không phải menu riêng của
+- Menu trên Menu Bar là bộ menu chuẩn File · Edit · View…, không phải menu riêng của
   từng app, vì app Linux trên Wayland không xuất menu ra ngoài.
 - App GTK3/Qt đang mở chỉ đổi Sáng/Tối ở lần mở sau.
 - Chưa kéo cửa sổ ra mép màn hình để chia đôi được (Hyprland chưa báo sự kiện thả chuột); dùng `Super ←/→`.
 - Vuốt hai ngón để lùi/tiến chỉ có ở app tự hỗ trợ (Firefox, Chrome).
-- Bản KDE: hiệu ứng thu nhỏ bay về giữa Dock thay vì đúng icon; cử chỉ ba ngón chạy khi nhấc tay,
-  chưa bám tay 1:1.
-- Chưa thử trên máy NVIDIA thật và màn hình ngoài thật. Bản Hyprland mới được dùng hằng ngày trên một máy (Fedora 45). Rất mong anh em báo lỗi kèm phiên
+- Chưa thử trên máy NVIDIA thật và màn hình ngoài thật. Hiện mới được dùng hằng ngày trên một máy (Fedora 45). Rất mong anh em báo lỗi kèm phiên
   bản Fedora, Hyprland và kết quả `hyprctl configerrors`.
 
-Chi tiết từng phím tắt, kiến trúc và cách tuỳ biến bản Hyprland: [hyprland/README.md](hyprland/README.md).
+Chi tiết từng phím tắt, kiến trúc và cách tuỳ biến: [hyprland/README.md](hyprland/README.md).
 
 ## Góp ý và hỗ trợ
 
@@ -213,9 +190,7 @@ kết và không được Apple bảo trợ. Các tên này chỉ dùng để m�
 
 ### Gói cần cho distro khác
 
-- **KDE:** `plasma-workspace` (Plasma 6), `kvantum`, `crystal-dock`, `quickshell`, `qt6-qttools`,
-  font `inter`, `ibus` + `ibus-unikey`, `git`, `curl`, `sassc`.
-- **Hyprland:** xem [hyprland/packages.txt](hyprland/packages.txt).
+Xem [hyprland/packages.txt](hyprland/packages.txt).
 
 ---
 
@@ -233,32 +208,28 @@ It goes beyond a theme pack:
 - 1:1 touchpad gestures;
 - traffic-light buttons that really work in every app (Chrome, Firefox, VS Code, GTK4, Qt, Electron);
 - optional Compiz-style effects, on by default: desktop cube and a Cover Flow Alt+Tab;
-- an optional macOS-style login screen (Hyprland edition, `--login-screen`) that replaces GDM:
+- an optional macOS-style login screen (`--login-screen`) that replaces GDM:
   blurred wallpaper, big clock, user picture, Sleep/Restart/Shut Down and a session picker;
 - its own macOS-style System Settings, covering Wi-Fi, VPN import, storage, software updates, printers,
   password change, Vietnamese input and more, without opening other apps.
 
-**Two editions, install one per computer:**
-- **KDE Plasma** (stable) is the safe choice for everyday use.
-- **Hyprland** (beta) is the closest to macOS and has the most features. So far it has been used daily
-  on one machine.
+It runs on Hyprland with its own Quickshell-based shell. So far it has been used daily on one machine.
 
-**Requirements:** Fedora 44/45. KDE needs Plasma 6 on Wayland; Hyprland needs 0.57+ (installed
-automatically from COPR `sdegler/hyprland`).
+**Requirements:** Fedora 44/45 and Hyprland 0.57+ (installed automatically from COPR `sdegler/hyprland`).
 
-**Install:** download the ZIP and run `setup.sh` (or double-click *Cupertino Plasma Setup* in Dolphin).
+**Install:** download the ZIP and run `setup.sh`.
 Or from a terminal, as your normal user (not `sudo`):
 
 ```bash
 git clone https://github.com/bquangthien25-hub/cupertino-plasma.git ~/cupertino-plasma
-cd ~/cupertino-plasma && ./install.sh
+cd ~/cupertino-plasma && ./install.sh --all
 ```
 
-Then log out and choose **Plasma (Wayland)** or **Hyprland** (not "Hyprland (uwsm)"). Keep the folder:
+Then log out and choose **Hyprland** (not "Hyprland (uwsm)"). Keep the folder:
 the desktop runs from it.
 
-- **Update, switch edition or remove:** open *Cupertino Plasma* from Launchpad, or run
-  `./install.sh update | <edition> --switch | uninstall`.
+- **Update or remove:** open *Cupertino Plasma* from Launchpad, or run
+  `./install.sh update | uninstall`.
 - **Backups:** every replaced file is saved to `~/.config_backup_<time>/`, and your existing GNOME/KDE
   session is left untouched.
 - **More detail:** see [hyprland/README.md](hyprland/README.md) for shortcuts and internals, and
@@ -267,7 +238,6 @@ the desktop runs from it.
 **Known limitations:**
 - The menu bar shows standard menus, not each app's own menu.
 - GTK3/Qt apps that are already open switch Light/Dark the next time you open them.
-- KDE's minimize animation targets the middle of the Dock, and its 3-finger gestures trigger on release.
 
 Bug reports are very welcome: please include your Fedora and Hyprland versions and `hyprctl configerrors`.
 

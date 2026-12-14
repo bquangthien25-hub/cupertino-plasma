@@ -42,10 +42,10 @@ Column {
         SButton { text: Tr.t("System Report…", "Báo cáo hệ thống…"); onClicked: ShellState.settingsPane = "systemreport" }
         SButton { text: "GitHub…"; onClicked: Qt.openUrlExternally("https://github.com/bquangthien25-hub/cupertino-plasma") }
     }
-    // Trình cài đặt có giao diện (setup.sh): cập nhật, đổi sang bản KDE, gỡ
+    // Trình cài đặt có giao diện (setup.sh): cập nhật, gỡ
     SButton {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Tr.t("Update, Switch Edition or Remove…", "Cập nhật, đổi bản hoặc gỡ…")
+        text: Tr.t("Update or Remove…", "Cập nhật hoặc gỡ…")
         onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/share/cupertino-plasma/setup.sh"])
     }
 }
