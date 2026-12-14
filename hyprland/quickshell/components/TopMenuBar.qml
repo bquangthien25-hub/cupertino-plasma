@@ -388,7 +388,7 @@ PanelWindow {
                 id: menuCol
                 y: 5
                 width: parent.width
-                MenuItem { text: Tr.t("About This Computer", "Giới thiệu về máy này"); onTriggered: { appleMenu.open = false; ShellState.openSettings("about") } }
+                MenuItem { text: Tr.t("About This Computer", "Giới thiệu về máy này"); onTriggered: { appleMenu.open = false; ShellState.aboutOpen = true } }
                 MenuItem { separator: true }
                 MenuItem { text: Tr.t("System Settings…", "Cài đặt hệ thống…"); onTriggered: { appleMenu.open = false; ShellState.openSettings("") } }
                 MenuItem { text: "App Store…"; onTriggered: appleMenu.run(["gnome-software"]) }
