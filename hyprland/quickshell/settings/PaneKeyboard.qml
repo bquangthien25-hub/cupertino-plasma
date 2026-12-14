@@ -24,6 +24,7 @@ Column {
         { id: "screenshot_full", name: Tr.t("Screenshot: whole screen", "Chụp toàn màn hình"), def: "Print" },
         { id: "screenshot_region", name: Tr.t("Screenshot: selected area", "Chụp vùng đã chọn"), def: "SHIFT + Print" },
         { id: "screenshot_annotate", name: Tr.t("Screenshot & markup", "Chụp và chú thích"), def: "CTRL + SHIFT + Print" },
+        { id: "screen_record", name: Tr.t("Record screen (start / stop)", "Quay màn hình (bắt đầu / dừng)"), def: "SUPER + ALT + R" },
         { id: "lock", name: Tr.t("Lock Screen", "Khoá màn hình"), def: "SUPER + L" },
         { id: "force_quit", name: Tr.t("Force Quit", "Buộc thoát"), def: "CTRL + ALT + Escape" }
     ]

@@ -159,6 +159,35 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 0
 
+        // Đang quay màn hình (scripts/screen-record.sh): ■ đỏ + thời gian, bấm để dừng — như macOS
+        BarButton {
+            id: recBtn
+            visible: ShellState.recording
+            property int secs: 0
+            Timer {
+                running: ShellState.recording; repeat: true; triggeredOnStart: true; interval: 1000
+                onTriggered: recBtn.secs = Math.max(0, Math.floor(Date.now() / 1000 - ShellState.recordingSince))
+            }
+            onClicked: Quickshell.execDetached([SysInfo.scripts + "/screen-record.sh", "stop"])
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 14; height: 14; radius: 7
+                    color: Theme.red
+                    Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 1; color: "white" }
+                }
+                Text {
+                    textFormat: Text.PlainText
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Math.floor(recBtn.secs / 60) + ":" + String(recBtn.secs % 60).padStart(2, "0")
+                    color: Theme.text
+                    font.family: Theme.font; font.pixelSize: 13
+                    font.features: { "tnum": 1 }
+                }
+            }
+        }
         // GPU rời: xanh = D3cold/OFF, đỏ = đang bật ngầm
         BarButton {
             visible: SysInfo.gpu !== "none"
