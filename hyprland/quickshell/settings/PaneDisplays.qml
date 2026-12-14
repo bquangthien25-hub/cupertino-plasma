@@ -89,46 +89,105 @@ Column {
         SystemConf.set(key + ".scale", String(Math.round(s * 100000) / 100000));
     }
 
-    // ── Ảnh xem trước các màn hình (như macOS) ──
-    Item {
-        width: parent.width
-        height: 168
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 28
-            Repeater {
-                model: root.monitors
-                delegate: Column {
-                    id: dv
-                    required property var modelData
-                    required property int index
-                    readonly property bool active: index === root.sel
-                    readonly property real ratio: modelData.width > 0 ? modelData.height / modelData.width : 0.625
-                    spacing: 8
-                    Rectangle {   // khung màn hình + hình nền
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: 190; height: Math.round(190 * dv.ratio) + 12
-                        radius: 10
-                        color: "#0b0b0c"
-                        border.width: dv.active ? 3 : 1
-                        border.color: dv.active ? Theme.accent : Theme.fg(0.2)
+    // ── Ảnh xem trước các màn hình (như macOS): laptop có thân máy, màn hình rời có chân đế ──
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 36
+        topPadding: 6
+        Repeater {
+            model: root.monitors
+            delegate: Column {
+                id: dv
+                required property var modelData
+                required property int index
+                readonly property bool active: index === root.sel
+                readonly property bool laptop: /^(eDP|LVDS|DSI)/.test(modelData.name)
+                readonly property real ratio: modelData.width > 0 ? modelData.height / modelData.width : 0.625
+                readonly property int sw: root.monitors.length > 1 ? 170 : 210        // bề ngang màn hình
+                spacing: 0
+                // Màn hình: viền đen bo góc, hình nền, thanh menu và Dock thu nhỏ
+                Rectangle {
+                    id: bezel
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: dv.sw; height: Math.round(dv.sw * dv.ratio) + 10
+                    radius: 11
+                    color: "#111113"
+                    border.width: dv.active && root.monitors.length > 1 ? 2 : 1
+                    border.color: dv.active && root.monitors.length > 1 ? Theme.accent : Qt.rgba(0, 0, 0, 0.5)
+                    Item {
+                        id: scr
+                        anchors.fill: parent; anchors.margins: 5
+                        clip: true
                         Image {
-                            anchors.fill: parent; anchors.margins: 6
+                            anchors.fill: parent
                             source: root.wallpaper ? "file://" + root.wallpaper : ""
                             fillMode: Image.PreserveAspectCrop
-                            sourceSize: Qt.size(380, 240)
+                            sourceSize: Qt.size(420, 280)
                             asynchronous: true
-                            Rectangle { width: parent.width; height: 5; color: Qt.rgba(0, 0, 0, 0.45) }   // thanh menu
                         }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = dv.index }
+                        Rectangle { width: parent.width; height: 5; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.18 : 0.45) }   // thanh menu
+                        Rectangle {   // Dock
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom; anchors.bottomMargin: 3
+                            width: parent.width * 0.42; height: 8; radius: 3
+                            color: Qt.rgba(1, 1, 1, 0.35)
+                            border.width: 0.5; border.color: Qt.rgba(1, 1, 1, 0.5)
+                        }
                     }
-                    Text {
+                    Rectangle {   // tai thỏ / camera
+                        visible: dv.laptop
                         anchors.horizontalCenter: parent.horizontalCenter
-                        textFormat: Text.PlainText
-                        text: /^(eDP|LVDS|DSI)/.test(dv.modelData.name) ? Tr.t("Built-in Display", "Màn hình tích hợp")
-                              : (((dv.modelData.lastIpcObject || {}).model || "") || dv.modelData.name)
-                        color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: dv.active ? Font.DemiBold : Font.Normal
+                        y: 1; width: 3; height: 3; radius: 1.5; color: "#3a3a3c"
                     }
+                    MouseArea { anchors.fill: parent; cursorShape: root.monitors.length > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: root.sel = dv.index }
+                }
+                // Laptop: thân máy dẹt có khe mở nắp
+                Item {
+                    visible: dv.laptop
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: dv.sw + 34; height: 9
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 4
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Theme.dark ? "#8e8e93" : "#d1d1d6" }
+                            GradientStop { position: 1; color: Theme.dark ? "#48484a" : "#9a9aa0" }
+                        }
+                    }
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 34; height: 3; radius: 1.5
+                        color: Theme.dark ? "#3a3a3c" : "#8e8e93"
+                    }
+                }
+                // Màn hình rời: cổ và chân đế
+                Rectangle {
+                    visible: !dv.laptop
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 26; height: 16
+                    color: Theme.dark ? "#636366" : "#b8b8bd"
+                }
+                Rectangle {
+                    visible: !dv.laptop
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 76; height: 5; radius: 2.5
+                    color: Theme.dark ? "#8e8e93" : "#a1a1a6"
+                }
+                Item { width: 1; height: 10 }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    textFormat: Text.PlainText
+                    text: dv.laptop ? Tr.t("Built-in Display", "Màn hình tích hợp")
+                          : (((dv.modelData.lastIpcObject || {}).model || "") || dv.modelData.name)
+                    color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    textFormat: Text.PlainText
+                    readonly property var o: dv.modelData.lastIpcObject || ({})
+                    text: Math.round((o.width || dv.modelData.width) / (o.scale || 1)) + " × " + Math.round((o.height || dv.modelData.height) / (o.scale || 1))
+                          + (o.refreshRate ? " · " + Math.round(o.refreshRate) + " Hz" : "")
+                    color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11
                 }
             }
         }
@@ -136,8 +195,7 @@ Column {
 
     SGroup {
         visible: root.mon !== null
-        footer: root.pw + " × " + root.ph + (root.rate ? " · " + Math.round(root.rate) + " Hz" : "")
-                + " · " + Tr.t("looks like ", "trông như ") + Math.round(root.pw / root.scaleNow) + " × " + Math.round(root.ph / root.scaleNow)
+        footer: Tr.t("Native resolution ", "Độ phân giải gốc ") + root.pw + " × " + root.ph
                 + ((root.ipc.make || root.ipc.model) ? " · " + ((root.ipc.make || "") + " " + (root.ipc.model || "")).trim() : "")
         SRow {
             visible: root.builtin && SysInfo.brightness >= 0
@@ -175,28 +233,54 @@ Column {
                         readonly property int lw: Math.round(root.pw / modelData)
                         readonly property int lh: Math.round(root.ph / modelData)
                         spacing: 5
+                        // Ô: hình nền + cửa sổ thu nhỏ; càng "nhiều chỗ" cửa sổ càng nhỏ
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 92; height: 62; radius: 8
-                            color: tMa.containsMouse && !tile.on ? Theme.fg(0.10) : Theme.fg(0.06)
-                            border.width: tile.on ? 2 : 1
-                            border.color: tile.on ? Theme.accent : Theme.fg(0.12)
-                            // màn hình thu nhỏ: chữ "Aa" nhỏ dần khi nhiều không gian hơn
+                            width: 100; height: 66; radius: 9
+                            color: "transparent"
+                            border.width: tile.on ? 2.5 : 0
+                            border.color: Theme.accent
                             Rectangle {
-                                anchors.centerIn: parent
-                                width: 64; height: 40; radius: 3
-                                color: Theme.dark ? "#3a3a3c" : "#d8d8dc"
-                                clip: true
-                                Text {
-                                    anchors.centerIn: parent
-                                    textFormat: Text.PlainText
-                                    text: "Aa"
-                                    color: Theme.text
-                                    font.family: Theme.font
-                                    font.pixelSize: Math.max(7, Math.round(13 * tile.modelData / Math.max(...root.scales) + 4))
+                                id: mini
+                                anchors.fill: parent; anchors.margins: tile.on ? 4 : 0
+                                radius: tile.on ? 6 : 9
+                                color: "#111113"
+                                border.width: 1; border.color: Theme.fg(0.15)
+                                Item {
+                                    anchors.fill: parent; anchors.margins: 2
+                                    clip: true
+                                    Image {
+                                        anchors.fill: parent
+                                        source: root.wallpaper ? "file://" + root.wallpaper : ""
+                                        fillMode: Image.PreserveAspectCrop
+                                        sourceSize: Qt.size(200, 130)
+                                        asynchronous: true
+                                    }
+                                    // cửa sổ: tỉ lệ nghịch với kích thước logic
+                                    Rectangle {
+                                        readonly property real k: root.scales.length > 0 ? (root.pw / Math.max(...root.scales)) / tile.lw : 1
+                                        anchors.centerIn: parent
+                                        width: parent.width * (0.35 + 0.5 * k); height: parent.height * (0.32 + 0.5 * k)
+                                        radius: 3
+                                        color: Theme.dark ? "#2c2c2e" : "#ffffff"
+                                        Row {
+                                            x: 3; y: 3; spacing: 2
+                                            Repeater { model: ["#ff5f57", "#febc2e", "#28c840"]; Rectangle { required property string modelData; width: 3; height: 3; radius: 1.5; color: modelData } }
+                                        }
+                                        Text {
+                                            anchors.centerIn: parent
+                                            anchors.verticalCenterOffset: 2
+                                            textFormat: Text.PlainText
+                                            text: "Aa"
+                                            color: Theme.text
+                                            font.family: Theme.font
+                                            font.pixelSize: Math.max(6, Math.round(15 * parent.k))
+                                        }
+                                    }
                                 }
                             }
                             MouseArea { id: tMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pickScale(tile.modelData) }
+                            Rectangle { anchors.fill: parent; radius: 9; color: Theme.fg(0.06); visible: tMa.containsMouse && !tile.on }
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
