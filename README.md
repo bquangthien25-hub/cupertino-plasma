@@ -230,8 +230,7 @@ It goes beyond a theme pack:
 - side-by-side window tiling (`Super ←/→`);
 - 1:1 touchpad gestures;
 - traffic-light buttons that really work in every app (Chrome, Firefox, VS Code, GTK4, Qt, Electron);
-- optional Compiz-style effects, on by default: desktop cube, burning windows on close, gliding
-  windows on open and a Cover Flow Alt+Tab;
+- optional Compiz-style effects, on by default: desktop cube and a Cover Flow Alt+Tab;
 - an optional macOS-style login screen (Hyprland edition, `--login-screen`) that replaces GDM:
   blurred wallpaper, big clock, user picture, Sleep/Restart/Shut Down and a session picker;
 - its own macOS-style System Settings, covering Wi-Fi, VPN import, storage, software updates, printers,

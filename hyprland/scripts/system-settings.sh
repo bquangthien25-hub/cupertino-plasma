@@ -34,7 +34,7 @@ valid() {   # valid KEY VALUE
         touchpad.scroll_factor)   is_num "$v" 0.2 2 ;;
         night.temperature)        is_int "$v" 2500 6500 ;;
         night.enabled)            is_bool "$v" ;;
-        fx.burn|fx.glide|fx.cube) is_bool "$v" ;;
+        fx.cube)                  is_bool "$v" ;;
         switcher.style)           [[ $v == coverflow || $v == icons ]] ;;
         idle.dim|idle.lock|idle.display|idle.sleep)
             is_int "$v" 0 14400 ;;   # giây, 0 = không bao giờ
