@@ -298,6 +298,8 @@ FloatingWindow {
         anchors.fill: parent
         active: ShellState.settingsSheet !== ""
         source: ShellState.settingsSheet === "wifi-details" ? "WifiDetailsSheet.qml"
-              : ShellState.settingsSheet === "storage-detail" ? "StorageSheet.qml" : ""
+              : ShellState.settingsSheet === "storage-detail" ? "StorageSheet.qml"
+              : ShellState.settingsSheet === "keyboard-shortcuts" ? "KeyboardShortcutsSheet.qml"
+              : ShellState.settingsSheet === "input-sources" ? "InputSourcesSheet.qml" : ""
     }
 }
