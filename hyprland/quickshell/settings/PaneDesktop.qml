@@ -78,6 +78,11 @@ Column {
             title: Tr.t("Show Widgets on Desktop", "Hiện widget trên màn hình nền")
             MacSwitch { checked: Prefs.desktopWidgets; onToggled: v => Prefs.set("desktopWidgets", v ? "on" : "off") }
         }
+        SRow {
+            title: Tr.t("Show Files on Desktop", "Hiện tệp trên màn hình nền")
+            subtitle: Tr.t("Items in your Desktop folder", "Các mục trong thư mục Desktop")
+            MacSwitch { checked: Prefs.desktopIcons; onToggled: v => Prefs.set("desktopIcons", v ? "on" : "off") }
+        }
     }
     SGroup {
         title: Tr.t("Launchpad & Spotlight", "Launchpad & Spotlight")
