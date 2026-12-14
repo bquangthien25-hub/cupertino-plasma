@@ -307,7 +307,8 @@ hyprctl reload                                             # hoặc Super Shift 
 
 # Quickshell (Menu Bar, Dock, Spotlight…)
 qs log                                       # xem log của instance đang chạy
-pkill quickshell; quickshell                 # chạy lại ở foreground để thấy lỗi QML
+qs kill; quickshell                          # chạy lại ở foreground để thấy lỗi QML
+less ~/.local/state/cupertino-plasma/quickshell.log  # các lần crash (scripts/quickshell-session.sh tự chạy lại)
 quickshell ipc call spotlight toggle         # thử IPC: spotlight|launchpad|missioncontrol|controlcenter|applemenu
 quickshell ipc call spotlight search firefox # mở Spotlight với truy vấn; 'spotlight top' = kết quả đầu, 'spotlight accept' = Enter
 
