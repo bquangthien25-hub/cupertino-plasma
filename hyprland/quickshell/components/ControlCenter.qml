@@ -56,6 +56,7 @@ PopupWindow {
         implicitHeight: col.implicitHeight + 24
         radius: Theme.radiusPanel
         color: Theme.glass
+        LiquidGlass { radius: parent.radius }
         border.width: 1
         border.color: Theme.border
         opacity: root.open ? 1 : 0

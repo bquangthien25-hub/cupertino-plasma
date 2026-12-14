@@ -83,6 +83,11 @@ Column {
             subtitle: Tr.t("Items in your Desktop folder", "Các mục trong thư mục Desktop")
             MacSwitch { checked: Prefs.desktopIcons; onToggled: v => Prefs.set("desktopIcons", v ? "on" : "off") }
         }
+        SRow {
+            title: Tr.t("Show Lyrics in Now Playing", "Hiện lời bài hát trong widget Đang phát")
+            subtitle: Tr.t("Song title and artist are looked up on lrclib.net", "Tên bài và ca sĩ được tra trên lrclib.net")
+            MacSwitch { checked: Prefs.lyrics; onToggled: v => Prefs.set("lyrics", v ? "on" : "off") }
+        }
     }
     SGroup {
         title: Tr.t("Launchpad & Spotlight", "Launchpad & Spotlight")

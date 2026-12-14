@@ -92,6 +92,7 @@ PanelWindow {
         y: parent.height * 0.2
         radius: Theme.radiusPanel
         color: Theme.glass
+        LiquidGlass { radius: parent.radius }
         border.width: 1
         border.color: Theme.border
         clip: true
