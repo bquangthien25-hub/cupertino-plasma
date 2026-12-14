@@ -332,6 +332,7 @@ PanelWindow {
             height: ctxCol.implicitHeight + 10
             radius: Theme.radiusMenu
             color: Theme.glassStrong
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
             MouseArea { anchors.fill: parent }

@@ -70,6 +70,20 @@ Column {
         }
     }
 
+    SGroup {
+        footer: Tr.t("Liquid Glass: clearer panels with light-catching edges, like macOS Tahoe. Frosted: the previous, more opaque look.",
+                     "Liquid Glass: kính trong hơn, mép bắt sáng như macOS Tahoe. Mờ: kiểu cũ, đục hơn.")
+        SRow {
+            title: Tr.t("Glass", "Kiểu kính")
+            SSegmented {
+                value: Prefs.glassStyle
+                options: [{ value: "liquid", label: "Liquid Glass" },
+                          { value: "frosted", label: Tr.t("Frosted", "Mờ") }]
+                onPicked: v => Prefs.set("glassStyle", v)
+            }
+        }
+    }
+
     Text {
         textFormat: Text.PlainText
         width: parent.width

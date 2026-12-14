@@ -56,6 +56,10 @@ PanelWindow {
                 onContextRequested: (x, y) => win.showMenu(wCal, x, y)
             }
         }
+        NowPlayingWidget {
+            id: wMusic
+            onContextRequested: (x, y) => win.showMenu(wMusic, x, y)
+        }
         WeatherWidget {
             id: wWeather
             size: "medium"
@@ -94,6 +98,7 @@ PanelWindow {
             anchors.fill: parent
             radius: Theme.radiusMenu
             color: Theme.glassStrong
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
             Column {

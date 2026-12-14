@@ -112,7 +112,7 @@ scripts/greeter.sh uninstall   # trả lại GDM/SDDM như trước
  │                 │     ├─ FloatingDock (ghim · đang chạy · Downloads/Thùng rác) │
  │                 │     ├─ SpotlightModal · Launchpad · MissionControl              │
  │                 │     ├─ AppSwitcher (Alt+Tab) · OSD (HUD âm lượng/độ sáng)          │
- │                 │     ├─ DesktopWidgets (đồng hồ · lịch · thời tiết · pin)        │
+ │                 │     ├─ DesktopWidgets (đồng hồ · lịch · đang phát · thời tiết · pin) │
  │                 │     ├─ DesktopIcons (tệp trong ~/Desktop) · ClipboardPanel · Emoji │
  │                 │     └─ NotificationPopup + NotificationCenter (services/Notifs) │
  │                 │        services/: SysInfo ◄── scripts/qs-status.sh (5s)         │
