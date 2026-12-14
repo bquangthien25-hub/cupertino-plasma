@@ -7,10 +7,12 @@ import qs.services
 
 // System Settings → Hình nền: ảnh hiện tại + lưới ảnh từ /usr/share/backgrounds,
 // ~/Pictures/Wallpapers và ~/Pictures. Bấm ảnh = đặt làm hình nền (Desktop + màn hình khoá).
+// "Chọn video…": hình nền động (components/LiveWallpaper.qml), khung hình đầu cho màn hình khoá.
 Column {
     id: root
     spacing: 22
     property string current: ""
+    property string video: ""
     property var images: []
     readonly property string conf: Quickshell.env("HOME") + "/.config/cupertino-plasma/wallpaper.conf"
 
@@ -21,7 +23,16 @@ Column {
         onLoaded: {
             const m = text().match(/^\$wallpaper\s*=\s*(.+)$/m);
             root.current = m ? m[1].trim() : "";
+            const v = text().match(/^\$wallpaper_video\s*=\s*(.+)$/m);
+            root.video = v ? v[1].trim() : "";
         }
+    }
+    Process {
+        id: videoPicker
+        command: ["zenity", "--file-selection", "--title=" + Tr.t("Choose a Video Wallpaper", "Chọn video làm hình nền"),
+                  "--filename=" + Quickshell.env("HOME") + "/Videos/",
+                  "--file-filter=" + Tr.t("Videos", "Video") + " | *.mp4 *.webm *.mkv *.mov *.m4v *.MP4 *.MOV"]
+        stdout: StdioCollector { onStreamFinished: { const v = text.trim(); if (v !== "") root.apply(v) } }
     }
     Process {
         running: true
@@ -47,8 +58,15 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
             Text { textFormat: Text.PlainText; text: Tr.t("Current Wallpaper", "Hình nền hiện tại"); color: Theme.text; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-            Text { textFormat: Text.PlainText; width: 300; elide: Text.ElideMiddle; text: root.current.split("/").pop(); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
-            Text { textFormat: Text.PlainText; text: Tr.t("Used on the desktop and the lock screen.", "Dùng cho màn hình nền và màn hình khoá."); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
+            Text { textFormat: Text.PlainText; width: 300; elide: Text.ElideMiddle; text: (root.video || root.current).split("/").pop(); color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12 }
+            Text {
+                textFormat: Text.PlainText
+                text: root.video ? Tr.t("Live wallpaper — pauses with full-screen windows and in Low Power mode.", "Hình nền động — tạm dừng khi có cửa sổ toàn màn hình hoặc tiết kiệm pin.")
+                                 : Tr.t("Used on the desktop and the lock screen.", "Dùng cho màn hình nền và màn hình khoá.")
+                color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12
+            }
+            Item { width: 1; height: 4 }
+            SButton { text: Tr.t("Choose Video…", "Chọn video…"); onClicked: videoPicker.running = true }
         }
     }
 
@@ -60,7 +78,7 @@ Column {
             model: root.images
             Rectangle {
                 required property var modelData
-                readonly property bool sel: modelData === root.current
+                readonly property bool sel: modelData === root.current && root.video === ""
                 width: (root.width - 36) / 4; height: width * 0.62
                 // ảnh Qt không đọc được (vd. .jxl) → ẩn ô thay vì để trống
                 visible: thumb.status !== Image.Error

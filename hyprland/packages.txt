@@ -98,3 +98,7 @@ qt6-qtimageformats
 kf6-kimageformats
 loupe
 papers
+# Hình nền động (video): Quickshell phát bằng QtMultimedia; ffmpeg lấy khung hình đầu cho màn hình khoá
+# (/usr/bin/ffmpeg: ffmpeg-free của Fedora hoặc ffmpeg của RPM Fusion đều được)
+qt6-qtmultimedia
+/usr/bin/ffmpeg

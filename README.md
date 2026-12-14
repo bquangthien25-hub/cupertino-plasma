@@ -45,6 +45,17 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
 - Control Center: Wi-Fi, Bluetooth, VPN, độ sáng, âm lượng, chế độ pin, Sáng/Tối.
 - Trung tâm thông báo có nhóm theo app, chế độ Tập trung, widget lịch và thời tiết.
 
+**Màn hình nền, widget và app Đồng hồ**
+- Widget kiểu macOS Sonoma: Đồng hồ, Lịch, Thời tiết, Pin, Đang phát (kèm lời bài hát chạy theo nhạc),
+  Ghi chú (gõ thẳng vào widget), Lời nhắc, Ảnh, Chứng khoán, Báo thức.
+- Chuột phải → **Sửa widget…**: kéo để dời (tự bắt dính lưới), kéo góc để đổi cỡ Nhỏ/Vừa/Lớn,
+  "−" để gỡ, bảng bên dưới để thêm widget mới.
+- Tệp trong ~/Desktop hiện trên màn hình nền như Finder: đổi tên tại chỗ (F2 hoặc bấm vào tên),
+  Space để Xem nhanh, kéo tệp ra app khác hoặc thả tệp vào, chuột phải chỗ trống → Thư mục mới.
+- App **Đồng hồ**: giờ thế giới, báo thức (lặp theo thứ, Báo lại 9 phút), bấm giờ có vòng, hẹn giờ.
+- **Hình nền động**: chọn một video trong Cài đặt → Hình nền. Tự tạm dừng khi có cửa sổ toàn màn hình
+  hoặc đang tiết kiệm pin.
+
 **Cửa sổ như trên Mac**
 - 🔴 🟡 🟢 nằm bên trái và **chạy thật** với mọi app: Chrome, Firefox, VS Code, app GTK4, Qt, Electron.
 - 🟢 phóng vừa màn hình, không che Menu Bar; Dock tự ẩn (rê chuột xuống mép dưới để hiện). Bấm lần nữa để trả về cỡ cũ.
