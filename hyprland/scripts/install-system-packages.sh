@@ -17,6 +17,14 @@ mapfile -t PKGS < <(grep -Ev '^\s*(#|$)' "$DIR/packages.txt" | sed 's/\s*#.*//')
 # Chỉ dừng nếu thiếu thứ tối thiểu để đăng nhập được vào Hyprland.
 CUPERTINO_REQUIRED="hyprland quickshell" dnf_install_safe "${PKGS[@]}"
 
+# Không có polkit agent thì mọi hộp thoại mật khẩu (pkexec, Software Update…) im lặng thất bại.
+# hyprpolkitagent cần hyprland-qt-support (COPR) — hay bị lỡ nhịp khi Fedora lên Qt mới →
+# dự phòng bằng mate-polkit (GTK). autostart.lua tự chọn cái nào đang có.
+if ! rpm -q hyprpolkitagent >/dev/null 2>&1; then
+  _dnf_warn "Chưa có hyprpolkitagent — cài mate-polkit làm hộp thoại xác thực dự phòng"
+  dnf_install_safe mate-polkit || true
+fi
+
 # Fedora chỉ cho mỗi người dùng 128 inotify instance: desktop nhiều app (trình duyệt, VS Code,
 # app GTK theo dõi file cấu hình…) dễ cạn, khi đó app GNOME báo "Unable to find default local
 # file monitor type" rồi không mở được hoặc crash. Nâng lên 1024 (như VS Code khuyến nghị).
