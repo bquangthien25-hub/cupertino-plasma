@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-#  Cupertino Plasma — bộ cài. Phiên Hyprland + shell Quickshell riêng, giống macOS.
+#  MacLand — bộ cài. Phiên Hyprland + shell Quickshell riêng, giống macOS.
 #  (Thích giao diện hơn dòng lệnh? Chạy ./setup.sh — trình cài đặt có cửa sổ, làm đúng các việc dưới.)
 #
-#  ./install.sh [tuỳ chọn]              cài (hoặc cài lại) Cupertino
+#  ./install.sh [tuỳ chọn]              cài (hoặc cài lại) MacLand
 #  ./install.sh status                  đã cài chưa, repo ở đâu, phiên bản
 #  ./install.sh update                  git pull rồi cài lại (không đụng gói hệ thống)
 #  ./install.sh uninstall [--purge]     gỡ (--purge: xoá cả tuỳ chọn)
@@ -13,7 +13,7 @@
 #    --packages        chỉ cài gói hệ thống
 #    --themes          chỉ cài theme/icon/cursor/font (cấp user, không cần sudo)
 #    --apps            bộ app như macOS: App Store, Mail, ONLYOFFICE…
-#    --login-screen    màn hình đăng nhập Cupertino riêng (greetd), thay GDM/SDDM
+#    --login-screen    màn hình đăng nhập MacLand riêng (greetd), thay GDM/SDDM
 #    --dry-run         chỉ in ra những gì sẽ làm
 #    -y, --yes         không hỏi lại (dùng trong script / máy chủ cấu hình)
 #
@@ -47,7 +47,7 @@ case "${1:-}" in
     exit 0 ;;
   uninstall|remove)
     shift
-    installed || { echo "Chưa cài Cupertino Plasma."; exit 0; }
+    installed || { echo "Chưa cài MacLand."; exit 0; }
     args=() udry=0; for a in "$@"; do
       case "$a" in
         --dry-run|-n) udry=1; args+=("$a") ;;
@@ -57,7 +57,7 @@ case "${1:-}" in
       esac
     done
     if ((!YES)) && [[ -t 0 ]]; then
-      read -r -p "  Gỡ Cupertino Plasma? [y/N] " yn
+      read -r -p "  Gỡ MacLand? [y/N] " yn
       [[ "$yn" =~ ^[Yy] ]] || { echo "Đã huỷ."; exit 1; }
     fi
     bash "$ROOT/hyprland/uninstall.sh" "${args[@]}"; r=$?
@@ -74,7 +74,7 @@ case "${1:-}" in
     echo "==> Cài lại"
     exec bash "$0" ;;
   kde)
-    echo "Bản KDE đã bị bỏ: Cupertino Plasma giờ chỉ còn bản Hyprland. Chạy: ./install.sh --all" >&2
+    echo "Bản KDE đã bị bỏ: MacLand giờ chỉ còn bản Hyprland. Chạy: ./install.sh --all" >&2
     exit 2 ;;
   hyprland) shift ;;   # cú pháp cũ: ./install.sh hyprland [tuỳ chọn]
 esac
@@ -99,18 +99,19 @@ done
 bash "$ROOT/hyprland/install.sh" "${args[@]}"; r=$?
 if ((r == 0 && !dry)); then
   mkdir -p "$(dirname "$MARK")"; echo hyprland > "$MARK"
-  # Mục "Cupertino Plasma" trong Launchpad: mở trình cài đặt có giao diện (cập nhật, gỡ).
+  # App "MacLand" trong Launchpad: phiên bản, cập nhật (cửa sổ Quickshell); chưa chạy shell thì mở trình cài
   mkdir -p "$HOME/.local/share/applications"
-  cat > "$HOME/.local/share/applications/cupertino-setup.desktop" <<EOF
+  rm -f "$HOME/.local/share/applications/cupertino-setup.desktop"
+  cat > "$HOME/.local/share/applications/macland.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Cupertino Plasma
-Comment=Update or remove Cupertino Plasma
-Comment[vi]=Cập nhật hoặc gỡ Cupertino Plasma
-Exec=$HOME/.local/share/cupertino-plasma/setup.sh
-Icon=system-software-install
-Categories=Settings;
-Keywords=cupertino;macos;theme;uninstall;update;
+Name=MacLand
+Comment=Check for updates, reinstall or remove MacLand
+Comment[vi]=Kiểm tra bản cập nhật, cài lại hoặc gỡ MacLand
+Exec=sh -c "quickshell ipc call macland open 2>/dev/null || exec $HOME/.local/share/cupertino-plasma/setup.sh"
+Icon=$ROOT/hyprland/quickshell/assets/macland.png
+Categories=Settings;System;
+Keywords=macland;cupertino;macos;update;upgrade;uninstall;
 Terminal=false
 EOF
 fi

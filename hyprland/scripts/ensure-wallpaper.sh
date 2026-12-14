@@ -8,7 +8,7 @@ cur=$(sed -n 's/^\$wallpaper *= *//p' "$conf" 2>/dev/null | tail -1)
 cur="${cur/#\~/$HOME}"
 [[ -n "$cur" && -f "$cur" ]] && exit 0
 
-# Ảnh mặc định: bộ hình nền Cupertino (wallpapers/), rồi Fedora mới nhất, ảnh GNOME, ảnh của Hyprland
+# Ảnh mặc định: bộ hình nền MacLand (wallpapers/), rồi Fedora mới nhất, ảnh GNOME, ảnh của Hyprland
 pick=""
 own="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)/wallpapers/02-ribbon-midnight.jpg"
 [[ -f "$own" ]] && pick=$own

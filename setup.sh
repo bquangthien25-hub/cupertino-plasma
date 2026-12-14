@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-#  setup.sh — Trình cài đặt Cupertino Plasma có giao diện (cửa sổ, không cần gõ lệnh).
+#  setup.sh — Trình cài đặt MacLand có giao diện (cửa sổ, không cần gõ lệnh).
 #
-#  Cài, cập nhật hoặc gỡ Cupertino — bằng các hộp thoại.
+#  Cài, cập nhật hoặc gỡ MacLand — bằng các hộp thoại.
 #  Bên dưới nó chỉ gọi ./install.sh (xem ./install.sh --help), nên kết quả giống hệt
 #  khi dùng dòng lệnh.
 #
-#  Mở bằng cách: nhấp đúp "Cupertino Plasma Setup" trong thư mục repo,
-#  hoặc mục "Cupertino Plasma" trong Launchpad / menu ứng dụng sau khi đã cài,
+#  Mở bằng cách: nhấp đúp "MacLand Setup" trong thư mục repo,
+#  hoặc mục "MacLand" trong Launchpad / menu ứng dụng sau khi đã cài,
 #  hoặc chạy ./setup.sh.
 #  Cần zenity (GNOME/Hyprland) hoặc kdialog (KDE); không có cả hai thì mở Terminal.
 # ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
 ROOT="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 INSTALL="$ROOT/install.sh"
-APP="Cupertino Plasma"
+APP="MacLand"
 ICON="system-software-install"
 
 [[ $EUID -eq 0 ]] && { echo "Đừng chạy bằng root/sudo." >&2; exit 1; }
 
 # ── Ngôn ngữ: tiếng Việt nếu hệ thống dùng tiếng Việt, còn lại tiếng Anh ────
-# Thứ tự: CUPERTINO_LANG → ngôn ngữ đã chọn trong Cài đặt của Cupertino (shell.json) → hệ thống.
+# Thứ tự: CUPERTINO_LANG → ngôn ngữ đã chọn trong Cài đặt của MacLand (shell.json) → hệ thống.
 # Trong trình cài còn có dòng "Tiếng Việt / English" để đổi ngay.
 _pref=$(sed -n 's/.*"lang"[[:space:]]*:[[:space:]]*"\([a-zA-Z_]*\)".*/\1/p' \
   "${XDG_CONFIG_HOME:-$HOME/.config}/cupertino-plasma/shell.json" 2>/dev/null | head -1)
@@ -187,7 +187,7 @@ install_flow() {
                themes   "$(t "Theme, icon, con trỏ, font macOS" "macOS themes, icons, cursors, fonts")" on
                apps "$(t "Bộ app như macOS: App Store, Mail, ONLYOFFICE…" "macOS-like app set: App Store, Mail, ONLYOFFICE…")" on
                keeplo "$(t "Giữ LibreOffice (không gỡ khi cài ONLYOFFICE)" "Keep LibreOffice (don't remove it when ONLYOFFICE is installed)")" off
-               login "$(t "Màn hình đăng nhập Cupertino (thay GDM)" "Cupertino login screen (replaces GDM)")" on)
+               login "$(t "Màn hình đăng nhập MacLand (thay GDM)" "MacLand login screen (replaces GDM)")" on)
   opts=$(ui_check "$(t "Cài thêm những gì? (lần đầu cài: nên chọn hết)" "What else to install? (first install: keep all checked)")" "${items[@]}") || return 1
   local keeplo=0
   while IFS= read -r o; do
@@ -208,7 +208,7 @@ install_flow() {
   fi
 
   local msg
-  msg="$(t "Sẽ cài Cupertino Plasma." "This will install Cupertino Plasma.")"
+  msg="$(t "Sẽ cài MacLand." "This will install MacLand.")"
   ((needs_sudo)) && msg+="${NL}${NL}$(t "Cần mật khẩu của bạn để cài gói (dnf). Có thể mất 10–30 phút." "Your password is needed for packages (dnf). This can take 10–30 minutes.")"
   ui_yesno "$msg" "$(t "Cài đặt" "Install")" || return 1
   if ((needs_sudo)); then get_sudo || return 1; fi
@@ -222,23 +222,23 @@ install_flow() {
 
 uninstall_flow() {
   local args=(uninstall -y) o
-  o=$(ui_check "$(t "Gỡ Cupertino Plasma. Gói, theme, app đã cài và ~/Applications được giữ lại." "Remove Cupertino Plasma. Packages, themes, apps and ~/Applications are kept.")" \
+  o=$(ui_check "$(t "Gỡ MacLand. Gói, theme, app đã cài và ~/Applications được giữ lại." "Remove MacLand. Packages, themes, apps and ~/Applications are kept.")" \
     purge "$(t "Xoá cả tuỳ chọn (Cài đặt, hình nền…)" "Also delete preferences (settings, wallpaper…)")" off) || return 1
   [[ $o == *purge* ]] && args+=(--purge)
-  ui_yesno "$(t "Gỡ Cupertino Plasma khỏi máy này?" "Remove Cupertino Plasma from this computer?")" "$(t "Gỡ" "Remove")" || return 1
+  ui_yesno "$(t "Gỡ MacLand khỏi máy này?" "Remove MacLand from this computer?")" "$(t "Gỡ" "Remove")" || return 1
   run_job "$(t "Đang gỡ…" "Removing…")" "${args[@]}"
   done_dialog $? "$(t "Đã gỡ. Đăng xuất để hoàn tất." "Removed. Log out to finish.")" "$(t "Gỡ gặp lỗi." "Removal failed.")"
 }
 
 while :; do
   if [[ $cur == none ]]; then
-    act=$(ui_menu "$(t "Cupertino Plasma: desktop giống macOS trên Hyprland." "Cupertino Plasma: a macOS-like desktop on Hyprland.")" \
+    act=$(ui_menu "$(t "MacLand: desktop giống macOS trên Hyprland." "MacLand: a macOS-like desktop on Hyprland.")" \
       install "$(t "Cài đặt" "Install")" \
       lang    "$(t "🌐  English" "🌐  Tiếng Việt")") || exit 0
   else
     # "Cập nhật" cần bản tải bằng git; bản tải ZIP: tải ZIP mới rồi chọn "Cài lại"
     upd=(); [[ -d "$ROOT/.git" ]] && upd=(update "$(t "Cập nhật lên bản mới nhất" "Update to the latest version")")
-    act=$(ui_menu "$(t "Đã cài" "Installed"): <b>Cupertino Plasma</b>   ${ver:+($ver)}${NL}$(t "Bạn muốn làm gì?" "What would you like to do?")" \
+    act=$(ui_menu "$(t "Đã cài" "Installed"): <b>MacLand</b>   ${ver:+($ver)}${NL}$(t "Bạn muốn làm gì?" "What would you like to do?")" \
       "${upd[@]}" \
       reinstall "$(t "Cài lại / cài thêm gói, theme, app" "Reinstall / add packages, themes, apps")" \
       uninstall "$(t "Gỡ" "Remove")" \

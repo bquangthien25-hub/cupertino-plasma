@@ -1,6 +1,6 @@
 # Credits
 
-Cupertino Plasma is glue: configuration, scripts and a few QML components that tie
+MacLand is glue: configuration, scripts and a few QML components that tie
 together excellent open-source projects. It does **not** bundle their files — the
 installer downloads or installs them from their official sources.
 
@@ -23,6 +23,6 @@ installer downloads or installs them from their official sources.
 
 ## Trademarks
 
-macOS, Apple and Launchpad are trademarks of Apple Inc. Cupertino Plasma is an
+macOS, Apple and Launchpad are trademarks of Apple Inc. MacLand is an
 independent community project, not affiliated with or endorsed by Apple Inc.; the
 names are used only to describe the look and behaviour it is inspired by.

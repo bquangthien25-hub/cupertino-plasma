@@ -344,7 +344,7 @@ Row {
             it("Tìm kiếm", "Search", "Super+Space", "spotlight"),
             it("Trợ giúp " + app, app + " Help", "", "m:help"),
             sep(),
-            it("Hướng dẫn Cupertino Plasma", "Cupertino Plasma Help", "", "help")
+            it("Hướng dẫn MacLand", "MacLand Help", "", "help")
         ] });
         return out;
     }

@@ -67,6 +67,10 @@ ShellRoot {
         active: ShellState.clockOpen
         ClockApp { visible: true }
     }
+    LazyLoader {
+        active: ShellState.maclandOpen
+        MaclandApp { visible: true }
+    }
     AlarmAlert {}     // báo thức / hẹn giờ reo
 
     IpcHandler {
@@ -125,6 +129,12 @@ ShellRoot {
         // settings sheet wifi-details "<tên mạng>"  ·  settings sheet "" "" (đóng)
         function sheet(name: string, arg: string): void { if (name === "") ShellState.closeSheet(); else ShellState.openSheet(name, arg) }
         function sheetTab(tab: string): void { ShellState.settingsSheetTabRequested(tab) }
+    }
+    IpcHandler {
+        target: "macland"
+        // macland open — app MacLand (phiên bản, cập nhật)
+        function open(): void { ShellState.maclandOpen = true }
+        function close(): void { ShellState.maclandOpen = false }
     }
     IpcHandler {
         target: "clock"

@@ -71,7 +71,7 @@ fi
 # Quick Look (bấm Space trong Finder) xem tài liệu Office bằng ONLYOFFICE: Sushi gọi cứng
 # /usr/bin/libreoffice để đổi sang PDF → máy không có LibreOffice thật thì đặt scripts/office-preview.sh vào đó
 if flatpak info org.onlyoffice.desktopeditors >/dev/null 2>&1 && ! rpm -q libreoffice-core >/dev/null 2>&1; then
-  if [[ ! -e /usr/bin/libreoffice ]] || grep -q "Cupertino Plasma" /usr/bin/libreoffice 2>/dev/null; then
+  if [[ ! -e /usr/bin/libreoffice ]] || grep -qE "Cupertino Plasma|MacLand" /usr/bin/libreoffice 2>/dev/null; then
     log "Quick Look cho tài liệu Office (dùng ONLYOFFICE)"
     sudo install -m755 "$(dirname "$0")/office-preview.sh" /usr/bin/libreoffice || true
   fi

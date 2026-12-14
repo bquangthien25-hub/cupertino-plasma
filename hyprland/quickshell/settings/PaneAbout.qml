@@ -34,7 +34,7 @@ Column {
         SRow { title: Tr.t("Operating System", "Hệ điều hành"); Text { textFormat: Text.PlainText; text: About.os; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
         SRow { title: "Kernel"; Text { textFormat: Text.PlainText; text: About.kernel; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
         SRow { title: "Hyprland"; Text { textFormat: Text.PlainText; text: About.hyprland; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
-        SRow { title: "Cupertino Plasma"; Text { textFormat: Text.PlainText; text: About.cupertino || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
+        SRow { title: "MacLand"; Text { textFormat: Text.PlainText; text: About.cupertino || "—"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: 13 } }
     }
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -42,10 +42,11 @@ Column {
         SButton { text: Tr.t("System Report…", "Báo cáo hệ thống…"); onClicked: ShellState.settingsPane = "systemreport" }
         SButton { text: "GitHub…"; onClicked: Qt.openUrlExternally("https://github.com/bquangthien25-hub/macland") }
     }
-    // Trình cài đặt có giao diện (setup.sh): cập nhật, gỡ
+    // App MacLand: kiểm tra và cài bản mới, cài lại, gỡ
     SButton {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Tr.t("Update or Remove…", "Cập nhật hoặc gỡ…")
-        onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/share/cupertino-plasma/setup.sh"])
+        primary: true
+        text: Tr.t("Check for MacLand Updates…", "Kiểm tra bản cập nhật MacLand…")
+        onClicked: ShellState.maclandOpen = true
     }
 }

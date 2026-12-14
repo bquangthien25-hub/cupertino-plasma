@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tạo bộ hình nền Cupertino (gốc, GPL-3.0 cùng project) theo phong cách macOS.
+"""Tạo bộ hình nền MacLand (gốc, GPL-3.0 cùng project) theo phong cách macOS.
 
     python3 tools/gen-wallpapers.py [thư mục ra]      (cần numpy + pillow)
 

@@ -9,7 +9,7 @@ set -u
 BEGIN="/* cupertino-plasma:begin */" END="/* cupertino-plasma:end */"
 read -r -d '' CSS <<'EOF'
 /* cupertino-plasma:begin */
-/* Nút cửa sổ kiểu macOS — do Cupertino Plasma (Hyprland) thêm, xem scripts/firefox-macos.sh */
+/* Nút cửa sổ kiểu macOS — do MacLand (Hyprland) thêm, xem scripts/firefox-macos.sh */
 .titlebar-buttonbox-container { -moz-box-ordinal-group: 0 !important; order: -1 !important; }
 .titlebar-buttonbox { margin-inline: 10px 6px !important; gap: 0 !important; }
 .titlebar-button { padding: 0 4px !important; background: none !important; box-shadow: none !important;
