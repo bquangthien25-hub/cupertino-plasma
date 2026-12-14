@@ -36,7 +36,9 @@ _pending_update() {   # $1 = danh sách gói còn thiếu (mỗi dòng một gó
 }
 
 _dnf_run() {
-  local opts=(-y --skip-unavailable --skip-broken)
+  # allow_downgrade=0: không bao giờ hạ cấp gói đang có (vd cả bộ Qt) chỉ để vừa một gói phụ
+  # build theo thư viện cũ — gói đó bị bỏ qua và vào danh sách chờ thay vào đó.
+  local opts=(-y --skip-unavailable --skip-broken --setopt=allow_downgrade=0)
   sudo dnf install "${opts[@]}" "$@" && return 0
   _dnf_warn "dnf lỗi — làm mới metadata rồi thử lại"
   sudo dnf clean metadata >/dev/null 2>&1 || true
