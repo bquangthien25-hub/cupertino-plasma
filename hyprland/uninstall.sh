@@ -119,8 +119,7 @@ if grep -q cupertino-plasma /etc/greetd/config.toml 2>/dev/null; then
     || echo "  ! chưa trả lại được — chạy sau: $REPO_ROOT/hyprland/scripts/greeter.sh uninstall"
 fi
 
-# Đường dẫn cố định dùng chung với bản KDE: chỉ xoá khi bản KDE cũng không còn
-if [[ -L "$STABLE" && ! -e "$HOME/.local/share/kwin/scripts/cupertino-gestures" ]]; then
+if [[ -L "$STABLE" ]]; then
   run rm -f "$STABLE" && ok "xoá ${STABLE/#$HOME/\~}"
 fi
 run rm -f "$CONFIG/cupertino-plasma/edition" "$HOME/.local/share/applications/cupertino-setup.desktop"

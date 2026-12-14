@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bộ ứng dụng mặc định — tương đương các app có sẵn của macOS (CẦN SUDO cho phần DNF).
 #   bash ~/.local/share/cupertino-plasma/hyprland/scripts/install-apps.sh
-# Hoặc: ./install.sh hyprland --apps   (đã gồm trong --all)
+# Hoặc: ./install.sh --apps   (đã gồm trong --all)
 #
 #   macOS               →  app cài ở đây
 #   App Store           →  GNOME Software (Fedora + Flathub)
