@@ -13,6 +13,8 @@ installer downloads or installs them from their official sources.
 | [Quickshell](https://quickshell.org) | The whole shell: Menu Bar, Dock, Launchpad, Control Center, Settings | outfoxxed & contributors | LGPL-3.0 |
 | [MacShell](https://github.com/0-ss/MacShell) | Ideas: auto-restarting the shell after a crash, Dock window previews | Rickky (0-ss) | MIT |
 | [Hyprland](https://hyprland.org) & [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins) (hyprbars) | Hyprland session | Vaxry & contributors | BSD-3-Clause |
+| [Unicode emoji data](https://unicode.org/Public/emoji/latest/) & [CLDR annotations](https://cldr.unicode.org) | Emoji list and English/Vietnamese search keywords (`tools/gen-emoji.py`) | Unicode, Inc. | Unicode License v3 |
+| [cliphist](https://github.com/sentriz/cliphist) | Clipboard history storage | sentriz | GPL-3.0 |
 | [Inter](https://rsms.me/inter/) | UI font | Rasmus Andersson | OFL-1.1 |
 | [JetBrains Mono Nerd Font](https://www.nerdfonts.com) | Monospace font | JetBrains / Nerd Fonts | OFL-1.1 |
 | [Fcitx5 Unikey](https://github.com/fcitx/fcitx5-unikey) | Vietnamese input | — | LGPL-2.1 |
