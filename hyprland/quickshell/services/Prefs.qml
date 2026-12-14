@@ -18,6 +18,7 @@ Singleton {
     readonly property string weather: data.weather !== "" ? data.weather : (Quickshell.env("CUPERTINO_WEATHER") || "")
     readonly property bool desktopWidgets: data.desktopWidgets !== "" ? data.desktopWidgets === "on"
                                            : Quickshell.env("CUPERTINO_DESKTOP_WIDGETS") !== "0"
+    readonly property bool desktopIcons: data.desktopIcons !== "off"   // tệp trong thư mục Desktop
     readonly property bool dockMagnification: data.dockMagnification !== "off"
     // Tải về trên Dock: icon thư mục (mặc định) hay Stack (chồng các tệp mới nhất)
     readonly property bool dockDownloadsStack: data.dockDownloadsStack === "on"
@@ -71,6 +72,7 @@ Singleton {
             property string lang: ""               // "" | auto | vi | en
             property string weather: ""            // "" = theo IP · tên thành phố · "off"
             property string desktopWidgets: ""     // "" | on | off
+            property string desktopIcons: ""       // "" (= bật) | on | off
             property string dockMagnification: ""  // "" | on | off
             property string dockDownloadsStack: "" // "" (= thư mục) | on | off
             property string dockPreviews: ""       // "" (= bật) | on | off — xem trước cửa sổ khi rê chuột lên icon
