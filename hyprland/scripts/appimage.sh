@@ -8,6 +8,7 @@
 #   appimage.sh uninstall <id>    xoá AppImage đã cài (id = appimage-<tên>, mục .desktop)
 #   appimage.sh cleanup           bỏ mục Launchpad của AppImage đã bị xoá trong Finder
 set -u
+. "$(dirname "$(readlink -f "$0")")/lib-lang.sh"
 APPS="$HOME/Applications"
 DESK="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
@@ -36,8 +37,8 @@ open)
   if quickshell ipc call installer appimage "$f" >/dev/null 2>&1; then exit 0; fi
   if command -v zenity >/dev/null; then
     zenity --question --title "$(basename "$f")" \
-      --text "Chuyển “$(basename "$f")” vào thư mục Ứng dụng để mở từ Launchpad và Spotlight?" \
-      --ok-label "Chuyển vào Ứng dụng" --cancel-label "Mở" && exec "$0" install "$f"
+      --text "$(t "Move “$(basename "$f")” to Applications so you can open it from Launchpad and Spotlight?" "Chuyển “$(basename "$f")” vào thư mục Ứng dụng để mở từ Launchpad và Spotlight?")" \
+      --ok-label "$(t "Move to Applications" "Chuyển vào Ứng dụng")" --cancel-label "$(t "Open" "Mở")" && exec "$0" install "$f"
   fi
   run "$f" ;;
 
@@ -54,7 +55,7 @@ install)
   dst="$APPS/$base"
   if [[ "$src" != "$dst" ]]; then
     # chuyển (như kéo vào Applications); nguồn không ghi được (USB chỉ đọc…) thì sao chép
-    mv -f "$src" "$dst" 2>/dev/null || cp -f "$src" "$dst" || { notify "Không cài được" "$(basename "$src")"; exit 1; }
+    mv -f "$src" "$dst" 2>/dev/null || cp -f "$src" "$dst" || { notify "$(t "Couldn’t install" "Không cài được")" "$(basename "$src")"; exit 1; }
   fi
   chmod +x "$dst"
 
@@ -107,7 +108,7 @@ Terminal=false
 X-Cupertino-AppImage=$dst
 EOF
   update-desktop-database "$DESK" >/dev/null 2>&1 || true
-  notify "Đã cài “$title”" "Đã chuyển vào thư mục Ứng dụng. Mở từ Launchpad hoặc Spotlight." "$icon"
+  notify "$(t "Installed “$title”" "Đã cài “$title”")" "$(t "Moved to Applications. Open it from Launchpad or Spotlight." "Đã chuyển vào thư mục Ứng dụng. Mở từ Launchpad hoặc Spotlight.")" "$icon"
   run "$dst" ;;
 
 uninstall)

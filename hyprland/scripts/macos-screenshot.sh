@@ -6,6 +6,7 @@
 # Ảnh lưu vào ~/Pictures/Screenshots và đồng thời copy vào clipboard. Chụp xong KHÔNG mở cửa sổ nào;
 # muốn vẽ chú thích thì bấm nút "Chú thích" trên thông báo.
 set -euo pipefail
+. "$(dirname "$(readlink -f "$0")")/lib-lang.sh"
 
 mode="${1:-region}"
 pics="$(xdg-user-dir PICTURES 2>/dev/null)"; [[ -n "$pics" && "$pics" != "$HOME" ]] || pics="$HOME/Pictures"
@@ -28,7 +29,7 @@ case "$mode" in
     geom="$(slurp -d -b '#00000055' -c '#ffffffcc' -w 1)" || exit 0
     grim -g "$geom" - | satty --filename - --output-filename "$file" \
         --early-exit --copy-command wl-copy --init-tool arrow
-    [ -f "$file" ] && notify "Đã lưu ảnh chú thích" "$file"
+    [ -f "$file" ] && notify "$(t "Annotated screenshot saved" "Đã lưu ảnh chú thích")" "$file"
     exit 0
     ;;
   *)
@@ -41,8 +42,8 @@ command -v canberra-gtk-play >/dev/null && canberra-gtk-play -i screen-capture >
 # Thông báo có nút "Chú thích": chỉ mở satty khi người dùng bấm (chạy nền, không chặn phím tắt)
 if command -v notify-send >/dev/null; then
   (
-    act=$(timeout 120 notify-send -a Screenshot -i "$file" -A edit="Chú thích" \
-          "Đã chụp màn hình" "$(basename "$file") — đã copy vào clipboard" 2>/dev/null) || true
+    act=$(timeout 120 notify-send -a Screenshot -i "$file" -A edit="$(t "Annotate" "Chú thích")" \
+          "$(t "Screenshot taken" "Đã chụp màn hình")" "$(basename "$file") — $(t "copied to the clipboard" "đã copy vào clipboard")" 2>/dev/null) || true
     if [ "$act" = edit ] && command -v satty >/dev/null; then
       satty --filename "$file" --output-filename "$file" --early-exit --copy-command wl-copy --init-tool arrow
     fi
