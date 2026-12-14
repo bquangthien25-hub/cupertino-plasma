@@ -1,271 +1,221 @@
 # MacLand
 
-**Dùng Linux nhưng mê cái gọn gàng của macOS? Đây là bản desktop dành cho bạn.**
-MacLand (trước đây là *Cupertino Plasma*) biến Hyprland trên Fedora thành một chiếc "Mac":
-Dock, Launchpad, Mission Control, widget, Liquid Glass.
+**Love how polished macOS feels, but don't want to leave Linux? This desktop is for you.**
+MacLand (formerly *Cupertino Plasma*) turns Hyprland on Fedora into a Mac: Dock, Launchpad,
+Mission Control, desktop widgets and Liquid Glass, all built to *work* like macOS, not only look like it.
 
-![Desktop MacLand: Menu Bar, Dock, widget và cửa sổ với ba nút đèn giao thông](docs/screenshots/windows.jpg)
+![MacLand desktop: Menu Bar, Dock, widgets and windows with traffic-light buttons](docs/screenshots/windows.jpg)
 
-> [English below](#english) · Không liên quan đến Apple Inc. — xem [CREDITS.md](CREDITS.md).
+> 🇬🇧 English · 🇻🇳 [Tiếng Việt](README.vi.md) · Not affiliated with Apple Inc. — see [CREDITS.md](CREDITS.md).
 
-Mình làm Cupertino Plasma vì một lý do rất đơn giản: thích sự mượt mà, chỉn chu của macOS, nhưng
-không muốn rời Linux. Theme macOS trên mạng thì nhiều, nhưng phần lớn chỉ dừng ở chỗ *trông giống*.
-Mở app lên, bấm nút vàng, vuốt touchpad… là lộ ngay.
+There are plenty of macOS themes for Linux, but most of them stop at *looking* the part. Open an app,
+click the yellow button or swipe on the touchpad, and the illusion breaks.
 
-Cupertino Plasma đi xa hơn một bộ theme. Nó biến một máy Fedora mới cài thành một desktop **trông
-giống và dùng giống** macOS: Dock phóng to icon khi rê chuột, Launchpad, Spotlight, Control Center,
-cử chỉ touchpad bám tay, ba nút đèn giao thông chạy đúng với mọi app, và một app Cài đặt hệ thống
-riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
+MacLand goes further than a theme. It turns a fresh Fedora install into a desktop that **looks and
+behaves** like macOS: a Dock that magnifies under the pointer, Launchpad, Spotlight, Control Center,
+touchpad gestures that follow your fingers, traffic-light buttons that work in every app, and its own
+System Settings app. It is still entirely your Linux machine.
 
-## Ảnh chụp
+## Screenshots
 
 | | |
 |---|---|
 | ![Launchpad](docs/screenshots/launchpad.jpg) | ![Control Center](docs/screenshots/control-center.jpg) |
-| **Launchpad** — mọi app trên nền mờ, vuốt qua trang | **Control Center** — Wi-Fi, Bluetooth, VPN, pin, độ sáng, âm lượng |
+| **Launchpad** — every app on a blurred backdrop, swipe between pages | **Control Center** — Wi-Fi, Bluetooth, VPN, battery, brightness, volume |
 | ![Mission Control](docs/screenshots/mission-control.jpg) | ![Spotlight](docs/screenshots/spotlight.jpg) |
-| **Mission Control** — xem mọi cửa sổ và Space | **Spotlight** — tìm app, tính nhanh |
-| ![Cài đặt hệ thống](docs/screenshots/settings.jpg) | ![Desktop với widget](docs/screenshots/desktop.jpg) |
-| **Cài đặt hệ thống** tự làm, kiểu macOS | **Desktop** với widget đồng hồ, lịch, thời tiết, pin |
+| **Mission Control** — every window and Space at a glance | **Spotlight** — find apps and files, quick maths |
+| ![System Settings](docs/screenshots/settings.jpg) | ![Desktop with widgets](docs/screenshots/desktop.jpg) |
+| **System Settings**, built from scratch in the macOS style | **Desktop** with clock, calendar, weather and battery widgets |
 
-*Ảnh chụp trên Fedora 45.*
+*Screenshots taken on Fedora 45.*
 
-## Có gì bên trong
+## Features
 
-**Dock và Launchpad**
-- Dock nổi, kính mờ, icon phóng to theo con trỏ. Mỗi app một icon; mở nhiều cửa sổ thì hiện nhiều chấm.
-- Bấm app có nhiều cửa sổ → bảng chọn cửa sổ hiện ngay trên icon. App đang ở trước mặt thì bấm lần nữa
-  để thu xuống Dock, với hiệu ứng "thần đèn".
-- Kéo tệp thả lên icon app để mở bằng app đó, thả vào Thùng rác để xoá, thả vào Tải về để cất.
-  Icon Tải về là một chồng ảnh xem trước các tệp mới nhất, đúng kiểu Stacks.
-- Launchpad toàn màn hình trên nền mờ, vuốt qua trang theo đúng tay. Gõ là tìm. Giữ icon cho rung rồi
-  bấm ✕ để gỡ app.
+**Dock and Launchpad**
+- A floating, frosted Dock whose icons magnify under the pointer. One icon per app, with a dot for
+  each open window.
+- Click an app with several windows to pick one from a list above its icon. Click the app in front
+  again to minimise it to the Dock with a genie effect.
+- Drop files on an app icon to open them with it, on the Trash to delete them, or on Downloads to
+  file them. The Downloads icon is a stack of previews of your newest files, like Stacks.
+- A full-screen Launchpad that pages with your fingers. Start typing to search. Hold an icon until
+  it jiggles, then click ✕ to uninstall the app.
 
-**Spotlight, Control Center, thông báo**
-- `Super Space`: tìm app, tìm tệp theo tên **và theo nội dung bên trong**, tính nhanh, chạy lệnh.
-  Gõ `5 km`, `100 usd`, `500k đ sang usd`, `37 độ c`… là ra ngay kết quả đổi đơn vị, tiền tệ (Enter để chép).
-- Control Center: Wi-Fi, Bluetooth, VPN, độ sáng, âm lượng, chế độ pin, Sáng/Tối.
-- Trung tâm thông báo có nhóm theo app, chế độ Tập trung, widget lịch và thời tiết.
+**Spotlight, Control Center and notifications**
+- `Super Space`: find apps, find files by name **and by their contents**, do quick maths, run commands.
+  Type `5 km`, `100 usd` or `37 c` to convert units and currencies (Enter copies the result).
+- Control Center: Wi-Fi, Bluetooth, VPN, brightness, volume, power mode, Light/Dark.
+- A notification center grouped by app, with Focus mode and calendar and weather widgets.
 
-**Màn hình nền, widget và app Đồng hồ**
-- Widget kiểu macOS Sonoma: Đồng hồ, Lịch, Thời tiết, Pin, Đang phát (kèm lời bài hát chạy theo nhạc),
-  Ghi chú (gõ thẳng vào widget), Lời nhắc, Ảnh, Chứng khoán, Báo thức.
-- Chuột phải → **Sửa widget…**: kéo để dời (tự bắt dính lưới), kéo góc để đổi cỡ Nhỏ/Vừa/Lớn,
-  "−" để gỡ, bảng bên dưới để thêm widget mới.
-- Tệp trong ~/Desktop hiện trên màn hình nền như Finder: đổi tên tại chỗ (F2 hoặc bấm vào tên),
-  Space để Xem nhanh, kéo tệp ra app khác hoặc thả tệp vào, chuột phải chỗ trống → Thư mục mới.
-- App **Đồng hồ**: giờ thế giới, báo thức (lặp theo thứ, Báo lại 9 phút), bấm giờ có vòng, hẹn giờ.
-- **Hình nền động**: chọn một video trong Cài đặt → Hình nền. Tự tạm dừng khi có cửa sổ toàn màn hình
-  hoặc đang tiết kiệm pin.
+**Desktop, widgets and the Clock app**
+- macOS Sonoma-style widgets: Clock, Calendar, Weather, Batteries, Now Playing (with time-synced
+  lyrics), Notes (type straight into the widget), Reminders, Photo, Stocks and Alarms.
+- Right-click → **Edit Widgets…**: drag to move (snaps to a grid), drag the corner to switch between
+  Small, Medium and Large, "−" to remove, and the gallery at the bottom to add more.
+- Files in `~/Desktop` appear on the desktop like in Finder: rename in place (F2 or click the name),
+  Space for Quick Look, drag files out to other apps or drop them in, and right-click empty space for
+  New Folder.
+- A **Clock** app: world clock, alarms (repeat on chosen days, 9-minute snooze), a stopwatch with laps,
+  and timers.
+- **Live wallpapers**: pick a video in Settings → Wallpaper. It pauses while a window is full screen
+  or the laptop is in power-saver mode.
 
-**Cửa sổ như trên Mac**
-- 🔴 🟡 🟢 nằm bên trái và **chạy thật** với mọi app: Chrome, Firefox, VS Code, app GTK4, Qt, Electron.
-- 🟢 phóng vừa màn hình, không che Menu Bar; Dock tự ẩn (rê chuột xuống mép dưới để hiện). Bấm lần nữa để trả về cỡ cũ.
-- Chia đôi màn hình: `Super ←` / `Super →`, hoặc menu Cửa sổ → Xếp sang trái/phải. Bấm lại để trả cỡ cũ.
-- Vuốt hai ngón để lùi/tiến trong Firefox và Chrome. App khác thì gán "Lùi lại / Tiến tới" cho cử chỉ
-  ba hoặc bốn ngón trong Cài đặt → Trackpad.
-- Mission Control, chuyển Space bằng ba ngón tay, góc nóng.
-- Thanh menu tự ẩn khi xem video/app toàn màn hình, chạm mép trên là hiện lại; hoặc ẩn luôn để app
-  dùng hết màn hình (Cài đặt → Màn hình nền & Dock → Thanh menu).
+**Windows that behave like a Mac's**
+- 🔴 🟡 🟢 sit on the left and **really work** in every app: Chrome, Firefox, VS Code, GTK4, Qt and
+  Electron apps.
+- 🟢 fills the screen without covering the Menu Bar, and the Dock hides itself (move the pointer to the
+  bottom edge to show it). Click again to restore the previous size.
+- Split the screen with `Super ←` / `Super →`, or Window → Tile Left/Right in the menu bar. Repeat to
+  restore the previous size.
+- Two-finger swipe to go back and forward in Firefox and Chrome. For other apps, assign "Back /
+  Forward" to a three- or four-finger gesture in Settings → Trackpad.
+- Mission Control, three-finger swipes between Spaces, and hot corners.
+- The Menu Bar hides for full-screen video and apps and comes back when you touch the top edge. You
+  can also hide it permanently (Settings → Desktop & Dock → Menu Bar).
 
-**Màn hình đăng nhập, tiếng khởi động và app mặc định như macOS**
-- Màn hình đăng nhập riêng (tuỳ chọn): hình nền làm mờ, đồng hồ lớn, ảnh đại diện,
-  nút Ngủ / Khởi động lại / Tắt máy, chọn được phiên khác (GNOME…). Thay GDM, gỡ là trả lại GDM.
-- Tiếng chuông ngắn khi đăng nhập (tự sáng tác, tắt được trong Cài đặt → Âm thanh).
-- Thư mục mở bằng Finder, ảnh bằng Xem ảnh, PDF bằng Papers, văn bản bằng Text Editor, kể cả
-  khi cài thêm kitty, GIMP hay ONLYOFFICE (các app này hay tự giành quyền mở).
+**Login screen, startup chime and default apps**
+- An optional login screen of its own: blurred wallpaper, a large clock, your user picture,
+  Sleep / Restart / Shut Down buttons and a session picker (GNOME and others). It replaces GDM, and
+  uninstalling it brings GDM back.
+- A short chime when you log in (an original composition; turn it off in Settings → Sound).
+- Folders open in Finder, images in the image viewer, PDFs in Papers and text in Text Editor, even after
+  installing kitty, GIMP or ONLYOFFICE (which like to take over file types).
 
-**Thêm chút "độ" kiểu Compiz** (bật sẵn, tắt từng cái trong Cài đặt → Màn hình nền & Dock → Hiệu ứng)
-- Chuyển Space xoay như khối lập phương.
-- Bấm nút đỏ hay Alt+F4 thì cửa sổ bốc cháy thành tro.
-- Mở app thì cửa sổ lượn tới, dựng dần lên.
-- Alt+Tab kiểu Cover Flow: cửa sổ xếp nghiêng 3D có bóng phản chiếu (đổi về dải icon kiểu macOS được).
+**A little Compiz flair** (on by default; turn each one off in Settings → Desktop & Dock → Effects)
+- Switching Spaces rotates a 3D cube.
+- A Cover Flow Alt+Tab: windows tilted in 3D with reflections (or switch to the macOS icon strip).
 
-**Cài đặt hệ thống tự làm, không mượn app khác**
-- Wi-Fi, Bluetooth, Mạng & VPN (nhập tệp WireGuard / OpenVPN), Pin, Âm thanh, Màn hình, Night Shift,
-  Hình nền, Dock, Bàn phím & phím tắt, Chuột & touchpad, Máy in, Người dùng (đổi ảnh, đổi mật khẩu).
-- **Dung lượng**: xem ổ đĩa đang bị cái gì chiếm, dọn Thùng rác và bộ nhớ đệm.
-- **Cập nhật phần mềm**: app cập nhật ngay; gói hệ thống tải về rồi cài khi khởi động lại, giống
-  macOS. Bộ giao diện Hyprland được giữ nguyên để một lần cập nhật không làm hỏng desktop.
-- **Báo cáo hệ thống**, thời gian chờ màn hình khoá, góc nóng…
+**Its own System Settings, no borrowed apps**
+- Wi-Fi, Bluetooth, Network & VPN (import WireGuard / OpenVPN files), Battery, Sound, Displays,
+  Night Shift, Wallpaper, Dock, Keyboard & shortcuts, Mouse & trackpad, Printers, Users (change your
+  picture and password).
+- **Storage**: see what fills your disk, empty the Trash and clear caches.
+- **Software Update**: apps update right away; system packages download first and install on restart,
+  like macOS. The Hyprland stack is held back so that an update can't break the desktop.
+- **System Report**, lock-screen timeout, hot corners and more.
 
-**Dành riêng cho người Việt**
-- Gõ tiếng Việt có sẵn (Unikey). Chỉnh Telex/VNI, kiểm tra chính tả, kiểu bỏ dấu ngay trong Cài đặt.
-- Giao diện tiếng Việt hoặc tiếng Anh, theo ngôn ngữ máy hoặc tự chọn.
+**Vietnamese out of the box**
+- Vietnamese typing (Unikey) is ready to use. Choose Telex or VNI, spell checking and tone placement
+  in Settings.
+- The interface is in English or Vietnamese, following the system language or your choice.
 
-**Những thứ nhỏ nhưng đáng giá**
-- Chụp màn hình: `Print` cả màn hình, `Shift Print` hoặc `Super Shift S` chọn vùng. Ảnh tự lưu và
-  copy sẵn, không bật cửa sổ nào làm phiền. Muốn vẽ chú thích thì bấm nút trên thông báo.
-- Quay màn hình: `Super Alt R` chọn màn hình rồi quay, bấm lần nữa để dừng. Menu Bar hiện nút đỏ
-  đếm giờ, bấm vào cũng dừng. Video lưu vào Video/Screen Recordings.
-- Lịch sử clipboard (`Super V`): tìm lại mọi thứ đã copy, cả ảnh, Enter là dán thẳng vào app.
-- Liquid Glass như macOS Tahoe: Dock, menu, Control Center, Spotlight… trong hơn, mép kính bắt sáng.
-  Thích kiểu cũ thì chọn "Mờ" trong Cài đặt → Giao diện.
-- Widget Đang phát: ảnh bìa, điều khiển nhạc và lời bài hát chạy theo nhạc (Spotify, YouTube, mọi
-  trình phát hỗ trợ MPRIS).
-- Tệp trong thư mục Desktop hiện ngay trên màn hình nền, xếp từ góc phải như Mac: nhấp đúp để mở,
-  chuột phải để hiện trong Finder hoặc bỏ vào Thùng rác.
-- Emoji (`Super .`): gõ "tim", "cuoi", "heart"… là ra, Enter để chèn.
-- Quick Look: chọn tệp, bấm Space để xem nhanh ảnh, PDF, video, cả tài liệu Word/Excel.
-- Chữ trong mọi app và trang web hiển thị gọn như trên Mac.
-- Bộ app đi kèm kiểu macOS: App Store, Mail, Lịch, Bản đồ, Ảnh, ONLYOFFICE…
+**Small things that add up**
+- Screenshots: `Print` for the whole screen, `Shift Print` or `Super Shift S` for an area. Shots are
+  saved and copied automatically with no window in your way; click the notification to annotate.
+- Screen recording: `Super Alt R`, choose a screen and record; press again to stop. A red timer in the
+  Menu Bar stops it too. Videos go to Videos/Screen Recordings.
+- Clipboard history (`Super V`): search everything you copied, images included, and press Enter to
+  paste it into the app.
+- Liquid Glass like macOS Tahoe: the Dock, menus, Control Center, Spotlight and more are clearer, with
+  edges that catch the light. Prefer the old look? Choose "Frosted" in Settings → Appearance.
+- Emoji picker (`Super .`): type "heart", "smile" (or Vietnamese words) and press Enter to insert.
+- Quick Look: select a file and press Space to preview images, PDFs, videos and Word/Excel documents.
+- Text renders crisply in every app and web page, as on a Mac.
+- A macOS-like app set: App Store, Mail, Calendar, Maps, Photos, ONLYOFFICE and more.
 
-## Cần gì để chạy
+## Requirements
 
-- **Fedora 44 hoặc 45.** Trình cài dùng `dnf`. Distro khác vẫn dùng được cấu hình, nhưng bạn phải tự
-  cài gói (danh sách ở cuối trang).
-- Hyprland 0.57 trở lên (trình cài tự lấy từ COPR `sdegler/hyprland`).
-- Laptop hay máy bàn đều được. Nhiều màn hình thì mỗi màn có Menu Bar và Dock riêng. Màn tỉ lệ 1x,
-  1.25x, 2x đều chạy. Bàn phím, thư mục (Tải về, Ảnh…) theo đúng cài đặt của máy. Máy không có pin,
-  touchpad hay chỉnh độ sáng thì các mục đó tự ẩn.
-- Card NVIDIA: cài driver từ RPM Fusion (`akmod-nvidia`) trước. Máy chỉ có card NVIDIA thì cấu hình
-  tự bật các tuỳ chỉnh Hyprland khuyên dùng; laptop hai card thì vẫn để card Intel/AMD lo màn hình cho
-  đỡ tốn pin.
+- **Fedora 44 or 45.** The installer uses `dnf`. Other distributions can use the configuration, but you
+  have to install the packages yourself (see the end of this page).
+- Hyprland 0.57 or newer (the installer gets it from the `sdegler/hyprland` COPR).
+- Laptops and desktops both work. With several monitors, each one gets its own Menu Bar and Dock.
+  Scales of 1×, 1.25× and 2× all work. Keyboard layout and folders (Downloads, Pictures…) follow your
+  system settings. Items for a battery, touchpad or brightness control hide themselves when the
+  machine has none.
+- NVIDIA graphics: install the RPM Fusion driver (`akmod-nvidia`) first. On NVIDIA-only machines the
+  configuration turns on the settings Hyprland recommends; on hybrid laptops the Intel/AMD GPU keeps
+  driving the screen to save battery.
 
-## Cài đặt
+## Installation
 
-### Cách 1 — bấm chuột, không cần gõ lệnh
+### Option 1 — point and click, no terminal
 
-1. Trên GitHub bấm **Code → Download ZIP** rồi giải nén. Nên để thư mục ở thư mục nhà
-   (vd. `~/cupertino-plasma`), đừng để trong Tải về.
-2. Mở thư mục và chạy trình cài:
-   - **Files (GNOME):** chuột phải `setup.sh` → **Chạy như một chương trình**.
-3. Để nguyên các mục được đánh dấu, bấm **Cài đặt**, nhập mật khẩu khi được hỏi.
-4. **Đăng xuất**, ở màn hình đăng nhập chọn phiên **Hyprland** (không chọn "Hyprland (uwsm)").
+1. On GitHub, click **Code → Download ZIP** and extract it. Put the folder in your home folder
+   (e.g. `~/macland`), not in Downloads.
+2. Open the folder and run the installer:
+   - **Files (GNOME):** right-click `setup.sh` → **Run as a Program**.
+3. Keep the ticked items, click **Install**, and enter your password when asked.
+4. **Log out**, and on the login screen pick the **Hyprland** session (not "Hyprland (uwsm)").
 
-Cài xong **đừng xoá thư mục đó**: desktop dùng trực tiếp từ nó.
+**Don't delete the folder** after installing: the desktop runs from it.
 
-### Cách 2 — dòng lệnh
+### Option 2 — terminal
 
-Chạy bằng tài khoản thường, **không** dùng `sudo`. Trình cài tự hỏi mật khẩu khi cần.
+Run as your normal user, **not** with `sudo`. The installer asks for your password when it needs it.
 
 ```bash
-git clone https://github.com/bquangthien25-hub/macland.git ~/cupertino-plasma
-cd ~/cupertino-plasma
+git clone https://github.com/bquangthien25-hub/macland.git ~/macland
+cd ~/macland
 ./install.sh --all
 ```
 
-| Lệnh | Làm gì |
+| Command | What it does |
 |---|---|
-| `./install.sh status` | Xem đã cài chưa, phiên bản nào |
-| `./install.sh update` | Lấy bản mới nhất và cài lại (không đụng gói hệ thống) |
-| `./install.sh uninstall` | Gỡ |
+| `./install.sh status` | Shows whether it is installed, and which version |
+| `./install.sh update` | Fetches the latest version and reinstalls (leaves system packages alone) |
+| `./install.sh uninstall` | Removes it |
 
-Tuỳ chọn thêm: `--packages`, `--themes`, `--apps`, `--login-screen` (màn hình đăng nhập riêng),
-`--dry-run`,
-`-y` (cài không hỏi). Xem đủ bằng `./install.sh --help`.
+More options: `--packages`, `--themes`, `--apps`, `--login-screen` (the custom login screen),
+`--dry-run` and `-y` (don't ask). See them all with `./install.sh --help`.
 
-### Cập nhật và gỡ
+### Updating and removing
 
-Mở **Cupertino Plasma** trong Launchpad, hoặc *Cài đặt → Giới thiệu*.
-Ở đó bạn cập nhật, cài lại hoặc gỡ, tất cả bằng cửa sổ. Gỡ thì giao diện trở về như cũ;
-gói, theme và app đã cài vẫn được giữ.
+Open **Cupertino Plasma** (MacLand's former name) from Launchpad, or *Settings → About*. From there
+you can update, reinstall or remove it, all in a window. Removing it restores your previous
+desktop; installed packages, themes and apps are kept.
 
-## Hỏi nhanh
+## FAQ
 
-**Có làm hỏng máy không?**
-Trình cài chạy lại bao nhiêu lần cũng được. File nào bị thay đều được sao lưu vào
-`~/.config_backup_<thời gian>/`. Phiên GNOME hay KDE cũ của bạn vẫn còn nguyên ở màn hình đăng nhập.
+**Can it break my machine?**
+You can run the installer as many times as you like. Every file it replaces is backed up to
+`~/.config_backup_<time>/`. Your existing GNOME or KDE session stays available on the login screen.
 
-**Cập nhật Fedora xong có vỡ giao diện không?**
-Cupertino giữ nguyên bộ Hyprland/Quickshell khi cập nhật thường. Muốn lên bản mới thì chạy
-`cupertino-update hyprland`: nó chụp snapshot, nâng cấp, kiểm tra cấu hình và tự quay lại bản cũ nếu
-có lỗi.
+**Will a Fedora update break the desktop?**
+Routine updates leave the Hyprland/Quickshell stack alone. To move to a newer one, run
+`cupertino-update hyprland`: it takes a snapshot, upgrades, checks the configuration, and rolls back
+automatically if anything fails.
 
-**Phím tắt có phải học lại kiểu Mac không?**
-Không. Copy/paste vẫn `Ctrl C / Ctrl V`, phím Super đóng vai ⌘ cho các thao tác hệ thống
-(Spotlight, Launchpad, Mission Control…). Mọi phím tắt đổi được trong Cài đặt → Bàn phím.
+**Do I have to learn Mac shortcuts?**
+No. Copy and paste are still `Ctrl C / Ctrl V`; the Super key plays the role of ⌘ for system actions
+(Spotlight, Launchpad, Mission Control…). Every shortcut can be changed in Settings → Keyboard.
 
-**Máy mình là laptop Lenovo / ASUS / Dell…?**
-Các tính năng theo phần cứng tự bật khi máy hỗ trợ: giới hạn sạc 80%, chỉ báo card rời NVIDIA, màn
-hình nhỏ thì Dock tự thu gọn.
+**I have a Lenovo / ASUS / Dell laptop. Anything special?**
+Hardware features switch on when the machine supports them: an 80% charge limit, an NVIDIA
+discrete-GPU indicator, and a more compact Dock on small screens.
 
-## Giới hạn hiện tại
+## Known limitations
 
-Nói trước cho rõ, để bạn khỏi bất ngờ:
+To set expectations:
 
-- Menu trên Menu Bar là bộ menu chuẩn File · Edit · View…, không phải menu riêng của
-  từng app, vì app Linux trên Wayland không xuất menu ra ngoài.
-- App GTK3/Qt đang mở chỉ đổi Sáng/Tối ở lần mở sau.
-- Chưa kéo cửa sổ ra mép màn hình để chia đôi được (Hyprland chưa báo sự kiện thả chuột); dùng `Super ←/→`.
-- Vuốt hai ngón để lùi/tiến chỉ có ở app tự hỗ trợ (Firefox, Chrome).
-- Chưa thử trên máy NVIDIA thật và màn hình ngoài thật. Hiện mới được dùng hằng ngày trên một máy (Fedora 45). Rất mong anh em báo lỗi kèm phiên
-  bản Fedora, Hyprland và kết quả `hyprctl configerrors`.
-
-Chi tiết từng phím tắt, kiến trúc và cách tuỳ biến: [hyprland/README.md](hyprland/README.md).
-
-## Góp ý và hỗ trợ
-
-Gặp lỗi hay muốn đề xuất tính năng, cứ mở **Issue** trên GitHub. Ảnh chụp màn hình, hỗ trợ distro
-khác (Arch, openSUSE) và bản dịch đều rất được hoan nghênh. Nếu bạn sửa trình cài, nhớ thử trên một
-tài khoản người dùng mới.
-
-## Giấy phép và thương hiệu
-
-Mã nguồn phát hành theo [GPL-3.0-or-later](LICENSE). Theme, font và phần mềm bên thứ ba giữ giấy phép
-riêng của chúng, xem [CREDITS.md](CREDITS.md). Trình cài tải chúng từ nguồn chính thức chứ không đóng
-gói kèm.
-
-macOS, Apple và Launchpad là thương hiệu của Apple Inc. Cupertino Plasma là dự án độc lập, không liên
-kết và không được Apple bảo trợ. Các tên này chỉ dùng để mô tả phong cách mà dự án lấy cảm hứng.
-
-### Gói cần cho distro khác
-
-Xem [hyprland/packages.txt](hyprland/packages.txt).
-
----
-
-## English
-
-**Cupertino Plasma turns a fresh Fedora install into a desktop that looks *and works* like macOS,
-while it stays your Linux machine.** Screenshots are in the [gallery above](#ảnh-chụp).
-
-It goes beyond a theme pack:
-- a magnifying Dock with one icon per app and a dot for each window;
-- Launchpad, Control Center and a notification center;
-- Spotlight that finds files by name and content and converts units and currencies;
-- Liquid Glass panels with light-catching edges, like macOS Tahoe (or the classic frosted look);
-- a Now Playing widget with time-synced lyrics;
-- files from your Desktop folder shown on the desktop, macOS-style;
-- clipboard history with image previews (`Super V`) and an emoji picker (`Super .`);
-- drag files onto Dock icons, plus a Downloads stack;
-- side-by-side window tiling (`Super ←/→`);
-- 1:1 touchpad gestures;
-- traffic-light buttons that really work in every app (Chrome, Firefox, VS Code, GTK4, Qt, Electron);
-- optional Compiz-style effects, on by default: desktop cube and a Cover Flow Alt+Tab;
-- an optional macOS-style login screen (`--login-screen`) that replaces GDM:
-  blurred wallpaper, big clock, user picture, Sleep/Restart/Shut Down and a session picker;
-- its own macOS-style System Settings, covering Wi-Fi, VPN import, storage, software updates, printers,
-  password change, Vietnamese input and more, without opening other apps.
-
-It runs on Hyprland with its own Quickshell-based shell. So far it has been used daily on one machine.
-
-**Requirements:** Fedora 44/45 and Hyprland 0.57+ (installed automatically from COPR `sdegler/hyprland`).
-
-**Install:** download the ZIP and run `setup.sh`.
-Or from a terminal, as your normal user (not `sudo`):
-
-```bash
-git clone https://github.com/bquangthien25-hub/macland.git ~/cupertino-plasma
-cd ~/cupertino-plasma && ./install.sh --all
-```
-
-Then log out and choose **Hyprland** (not "Hyprland (uwsm)"). Keep the folder:
-the desktop runs from it.
-
-- **Update or remove:** open *Cupertino Plasma* from Launchpad, or run
-  `./install.sh update | uninstall`.
-- **Backups:** every replaced file is saved to `~/.config_backup_<time>/`, and your existing GNOME/KDE
-  session is left untouched.
-- **More detail:** see [hyprland/README.md](hyprland/README.md) for shortcuts and internals, and
-  `./install.sh --help` for all options.
-
-**Known limitations:**
-- The menu bar shows standard menus, not each app's own menu.
+- The Menu Bar shows the standard File · Edit · View… menus, not each app's own menus, because Linux
+  apps on Wayland don't export their menus.
 - GTK3/Qt apps that are already open switch Light/Dark the next time you open them.
+- Dragging a window to a screen edge to tile it isn't supported yet (Hyprland doesn't report the
+  drop); use `Super ←/→`.
+- Two-finger back/forward only works in apps that support it themselves (Firefox, Chrome).
+- Not yet tested on real NVIDIA hardware or external monitors; so far it is used daily on one machine.
+  Bug reports are very welcome: please include your Fedora and Hyprland versions and the output of
+  `hyprctl configerrors`.
 
-Bug reports are very welcome: please include your Fedora and Hyprland versions and `hyprctl configerrors`.
+Every shortcut, the architecture and how to customise it are documented (in Vietnamese) in
+[hyprland/README.md](hyprland/README.md).
 
-Licensed [GPL-3.0-or-later](LICENSE); third-party themes, fonts and programs keep their own licenses
-([CREDITS.md](CREDITS.md)). macOS, Apple and Launchpad are trademarks of Apple Inc. This is an
-independent project, not affiliated with or endorsed by Apple.
+## Feedback and contributing
+
+Found a bug or have an idea? Open an **Issue** on GitHub. Screenshots, support for other distributions
+(Arch, openSUSE) and translations are all very welcome. If you change the installer, please test it on
+a fresh user account.
+
+## License and trademarks
+
+The source code is released under [GPL-3.0-or-later](LICENSE). Third-party themes, fonts and software
+keep their own licenses; see [CREDITS.md](CREDITS.md). The installer downloads them from their official
+sources instead of bundling them.
+
+macOS, Apple and Launchpad are trademarks of Apple Inc. MacLand is an independent project, not
+affiliated with or endorsed by Apple. These names are used only to describe the style that inspired
+the project.
+
+### Packages for other distributions
+
+See [hyprland/packages.txt](hyprland/packages.txt).
