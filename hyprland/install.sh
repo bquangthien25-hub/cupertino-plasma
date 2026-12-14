@@ -204,6 +204,9 @@ fi
 log "VS Code: thanh tiêu đề kiểu macOS"
 if ((DRY)); then python3 "$DOTFILES/scripts/vscode-native-titlebar.py" --dry-run
 else python3 "$DOTFILES/scripts/vscode-native-titlebar.py"; fi
+log "VS Code: lưu mật khẩu vào keyring (không hỏi \"OS keyring couldn't be identified\")"
+if ((DRY)); then python3 "$DOTFILES/scripts/vscode-keyring.py" --dry-run
+else python3 "$DOTFILES/scripts/vscode-keyring.py"; fi
 
 # ── 3. Avatar cho màn hình khoá (~/.face) ────────────────────────────────────
 log "Avatar màn hình khoá"

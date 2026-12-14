@@ -31,7 +31,13 @@ hl.on("hyprland.start", function()
     else
         hl.exec_cmd("fcitx5 -d --replace")
     end
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")    -- hộp thoại xác thực
+    -- Secret Service (keyring GNOME, đã mở khoá lúc đăng nhập qua PAM): VS Code, Chrome, GNOME
+    -- Online Accounts… lưu mật khẩu ở đây. GNOME tự bật qua autostart OnlyShowIn=GNOME, Hyprland thì không.
+    hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
+    -- hộp thoại xác thực: hyprpolkitagent; nếu chưa cài được (COPR chưa build theo Qt mới)
+    -- thì dùng mate-polkit (GTK, không phụ thuộc Qt) — xem scripts/install-system-packages.sh
+    hl.exec_cmd("sh -c 'systemctl --user start hyprpolkitagent 2>/dev/null"
+        .. " || exec /usr/libexec/polkit-mate-authentication-agent-1'")
     -- org.gnome.SessionManager tối giản: App Store "Cập nhật & Khởi động lại" (và app khác) gọi
     -- Reboot/Shutdown qua đây → systemd-logind. Không có thì App Store huỷ cập nhật, im lặng.
     hl.exec_cmd(DOTFILES .. "/scripts/session-manager.py")

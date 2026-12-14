@@ -88,7 +88,7 @@ elif cmd == "apps":
 elif cmd == "system":
     excl = "--exclude=" + ",".join(STACK)
     # một lần pkexec: tải + chuẩn bị giao dịch offline, rồi khởi động lại để cài
-    script = f"dnf upgrade --offline --refresh -y {excl} && dnf offline reboot -y"
+    script = f"dnf upgrade --offline --refresh -y --skip-broken {excl} && dnf offline reboot -y"
     r = subprocess.run(["pkexec", "/bin/sh", "-c", script])
     sys.exit(r.returncode)
 elif cmd == "cancel":

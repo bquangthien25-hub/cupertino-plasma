@@ -26,7 +26,7 @@ rule({
     match = { title = "^(Open File|Open Folder|Save As|Save File|File Upload|Choose Files?|Select a File|Properties|Preferences)(.*)$" },
     float = true, center = true,
 })
-rule({ name = "polkit", match = { class = "^(hyprpolkitagent|org.hyprland.hyprpolkitagent|polkit-gnome-authentication-agent-1)$" },
+rule({ name = "polkit", match = { class = "^(hyprpolkitagent|org.hyprland.hyprpolkitagent|polkit-gnome-authentication-agent-1|polkit-mate-authentication-agent-1)$" },
     float = true, center = true, stay_focused = true })
 rule({ name = "pip", match = { title = "^(Picture-in-Picture|Picture in picture)$" },
     float = true, pin = true, keep_aspect_ratio = true })

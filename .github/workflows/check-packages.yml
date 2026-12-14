@@ -1,0 +1,58 @@
+# Kiểm tra hằng tuần: mọi gói trong hyprland/packages.txt còn cài được trên Fedora mới nhất không.
+#  - gói bị gỡ khỏi Fedora/COPR (vd polkit-gnome) → workflow FAIL (GitHub gửi email) → sửa packages.txt
+#  - cài thật bằng lib-dnf.sh: thiếu gói bắt buộc (hyprland, quickshell) → FAIL
+#  - gói lỗi phụ thuộc tạm thời (vd fcitx5-qt6 chờ rebuild) → chỉ cảnh báo; máy người dùng tự cài
+#    lại qua cupertino-update khi Fedora sửa xong
+name: Check packages
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # 10h sáng thứ Hai (giờ Việt Nam)
+  push:
+    paths:
+      - hyprland/packages.txt
+      - hyprland/scripts/lib-dnf.sh
+      - .github/workflows/check-packages.yml
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Bật COPR sdegler/hyprland
+        run: |
+          dnf install -y -q dnf-plugins-core
+          dnf copr enable -y sdegler/hyprland
+
+      - name: Gói đã bị gỡ khỏi repo
+        run: |
+          missing=()
+          while read -r p; do
+            [ -z "$(dnf repoquery -q --whatprovides "$p")" ] && missing+=("$p")
+          done < <(grep -Ev '^\s*(#|$)' hyprland/packages.txt | sed 's/\s*#.*//')
+          if [ ${#missing[@]} -gt 0 ]; then
+            for p in "${missing[@]}"; do echo "::error file=hyprland/packages.txt::Không còn trong Fedora/COPR: $p"; done
+            exit 1
+          fi
+          echo "Mọi gói đều còn trong repo"
+
+      - name: Cài thật bằng chính script của dự án (container dùng xong bỏ)
+        run: |
+          # container chạy bằng root, không có sudo → shim
+          command -v sudo >/dev/null || { printf '#!/bin/sh\nexec "$@"\n' > /usr/local/bin/sudo; chmod +x /usr/local/bin/sudo; }
+          export HOME=/root XDG_STATE_HOME=/tmp/state
+          mapfile -t P < <(grep -Ev '^\s*(#|$)' hyprland/packages.txt | sed 's/\s*#.*//')
+          source hyprland/scripts/lib-dnf.sh
+          rc=0
+          CUPERTINO_REQUIRED="hyprland quickshell" dnf_install_safe "${P[@]}" > /tmp/dnf.log 2>&1 || rc=$?
+          tail -25 /tmp/dnf.log
+          if [ -s "$PENDING_FILE" ]; then
+            while read -r p; do echo "::warning file=hyprland/packages.txt::Tạm thời chưa cài được trên Fedora $(rpm -E %fedora): $p"; done < "$PENDING_FILE"
+          fi
+          [ $rc -eq 0 ] || { echo "::error::Thiếu gói BẮT BUỘC — người dùng sẽ không cài được Hyprland"; exit 1; }
