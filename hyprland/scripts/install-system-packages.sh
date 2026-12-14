@@ -10,7 +10,9 @@ DIR="$(cd "$(dirname "$0")/.." && pwd)"
 sudo dnf copr enable -y sdegler/hyprland
 
 mapfile -t PKGS < <(grep -Ev '^\s*(#|$)' "$DIR/packages.txt")
-sudo dnf install -y --skip-unavailable "${PKGS[@]}"
+# --skip-broken: một gói lỗi phụ thuộc trong repo Fedora (vd fcitx5-qt6 chờ rebuild theo Qt mới)
+# không được làm hỏng cả giao dịch; gói đó sẽ được cài ở lần chạy/cập nhật sau.
+sudo dnf install -y --skip-unavailable --skip-broken "${PKGS[@]}"
 
 # Fedora chỉ cho mỗi người dùng 128 inotify instance: desktop nhiều app (trình duyệt, VS Code,
 # app GTK theo dõi file cấu hình…) dễ cạn, khi đó app GNOME báo "Unable to find default local

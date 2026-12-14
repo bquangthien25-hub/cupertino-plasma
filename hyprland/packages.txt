@@ -23,7 +23,7 @@ brightnessctl
 playerctl
 grim
 slurp
-polkit-gnome
+# polkit-gnome: đã bị gỡ khỏi Fedora 44 — dùng hyprpolkitagent ở trên
 network-manager-applet
 blueman
 input-remapper
