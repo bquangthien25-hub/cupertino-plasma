@@ -98,6 +98,9 @@ hl.bind("Print",              hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh f
 hl.bind("SHIFT + Print",      hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region"),   { desc = "Chụp vùng" })
 hl.bind(super("SHIFT + S"),   hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region"),   { desc = "Chụp vùng" })
 hl.bind("CTRL + SHIFT + Print", hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate"), { desc = "Chụp vùng + chú thích" })
+-- Quay video màn hình (Super Shift 5 của macOS đã dùng cho "chuyển cửa sổ sang Space 5"):
+-- bấm vào màn hình = quay cả màn hình, kéo = một vùng; bấm lại hoặc nút ■ trên Menu Bar = dừng.
+hl.bind(super("ALT + R"),     hl.dsp.exec_cmd(SCRIPTS .. "/screen-record.sh toggle"),      { desc = "Quay màn hình (bật/tắt)" })
 
 -- ── Phiên làm việc ──────────────────────────────────────────────────────────
 hl.bind(super("L"), hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), { desc = "Khóa màn hình" })
