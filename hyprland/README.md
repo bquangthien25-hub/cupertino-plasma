@@ -112,8 +112,10 @@ scripts/greeter.sh uninstall   # trả lại GDM/SDDM như trước
  │                 │     ├─ FloatingDock (ghim · đang chạy · Downloads/Thùng rác) │
  │                 │     ├─ SpotlightModal · Launchpad · MissionControl              │
  │                 │     ├─ AppSwitcher (Alt+Tab) · OSD (HUD âm lượng/độ sáng)          │
- │                 │     ├─ DesktopWidgets (đồng hồ · lịch · đang phát · thời tiết · pin) │
- │                 │     ├─ DesktopIcons (tệp trong ~/Desktop) · ClipboardPanel · Emoji │
+ │                 │     ├─ DesktopWidgets (lưới, sửa widget; widgets.json)            │
+ │                 │     ├─ DesktopIcons (~/Desktop: đổi tên, Xem nhanh, kéo thả)      │
+ │                 │     ├─ ClockApp + AlarmAlert (services/Clock) · LiveWallpaper     │
+ │                 │     ├─ ClipboardPanel · EmojiPicker                               │
  │                 │     └─ NotificationPopup + NotificationCenter (services/Notifs) │
  │                 │        services/: SysInfo ◄── scripts/qs-status.sh (5s)         │
  │                 ├─► hyprpaper  (hình nền, hypr/wallpaper.conf)                    │
@@ -122,7 +124,8 @@ scripts/greeter.sh uninstall   # trả lại GDM/SDDM như trước
  └─────────────────┴─────────────────────────────────────────────────────────────────┘
    kitty (Wayland native trong Hyprland, XWayland trong GNOME) · fuzzel (dự phòng Spotlight)
    scripts/: spotlight · mission-control · macos-screenshot · gpu-status ·
-             toggle-conservation · vpn-toggle · clipboard-history · clipboard.py · emoji-picker · set-wallpaper
+             toggle-conservation · vpn-toggle · clipboard-history · clipboard.py · emoji-picker · set-wallpaper (ảnh/video)
+             stocks.py (Yahoo Finance) · tzoffsets.py (giờ thế giới) · lyrics.py (LRCLIB)
 ```
 
 ## Phím tắt
@@ -156,6 +159,9 @@ phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app l
 | `Ctrl Alt Delete` | Đăng xuất |
 | `Super Shift R` | Nạp lại Hyprland |
 | Bấm **đồng hồ** trên Menu Bar | Notification Center (thông báo + widget, nút Tập trung) |
+| Chuột phải widget → **Sửa widget…** | Kéo để dời, kéo góc để đổi cỡ, "−" để gỡ, bảng dưới để thêm; Esc / Xong để thoát (`quickshell ipc call widgets edit`) |
+| Bấm widget Đồng hồ / Báo thức | App Đồng hồ: giờ thế giới, báo thức, bấm giờ, hẹn giờ (`quickshell ipc call clock open alarms`) |
+| Tệp trên màn hình nền: `Space` · `F2` · `Ctrl ⌫` | Xem nhanh · đổi tên · vào Thùng rác |
 | Phím âm lượng / độ sáng | Đổi mức kèm HUD giữa màn hình như macOS |
 
 ### Spaces & Mission Control
