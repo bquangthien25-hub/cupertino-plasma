@@ -16,7 +16,7 @@ die() { echo "system-settings: $*" >&2; exit 2; }
 
 is_bool()  { [[ $1 == 0 || $1 == 1 ]]; }
 is_int()   { [[ $1 =~ ^[0-9]{1,5}$ ]] && (( 10#$1 >= $2 && 10#$1 <= $3 )); }
-is_num()   { [[ $1 =~ ^-?[0-9]{1,2}(\.[0-9]{1,3})?$ ]] && awk -v v="$1" -v lo="$2" -v hi="$3" 'BEGIN { exit !(v >= lo && v <= hi) }'; }
+is_num()   { [[ $1 =~ ^-?[0-9]{1,2}(\.[0-9]{1,6})?$ ]] && awk -v v="$1" -v lo="$2" -v hi="$3" 'BEGIN { exit !(v >= lo && v <= hi) }'; }
 is_combo() { [[ $1 =~ ^((SUPER|CTRL|SHIFT|ALT)\ \+\ ){1,3}[A-Za-z0-9_]{1,16}$ ]]; }
 
 GESTURE_ACTIONS="none spaces hidden_windows mission_control launchpad spotlight notifications control_center prev_space next_space close_window minimize zoom fullscreen terminal screenshot lock back forward"

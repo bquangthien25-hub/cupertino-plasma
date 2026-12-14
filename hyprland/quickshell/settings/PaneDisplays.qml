@@ -75,7 +75,6 @@ Column {
         const m = rates.find(x => Math.abs(x.r - rate) < 0.6);
         return m ? m.value : "";
     }
-    function setMode(v) { SystemConf.set(key + ".mode", v) }
 
     // ── "Độ phân giải" kiểu Mac = tỉ lệ: các mức cho ra kích thước logic là số nguyên ──
     readonly property real scaleNow: ipc.scale || (mon ? mon.scale : 1)
@@ -339,8 +338,8 @@ Column {
                 value: root.pw + "x" + root.ph
                 onPicked: v => {
                     const m = root.modes.find(x => x.w + "x" + x.h === v);
-                    root.setMode(m ? m.value : v + "@60");
-                    SystemConf.unset(root.key + ".scale");   // độ phân giải mới: để Hyprland tự chọn thu phóng
+                    // độ phân giải mới: để Hyprland tự chọn thu phóng; hỏi giữ / hoàn tác
+                    DisplayChange.apply(root.mon.name, { mode: m ? m.value : v + "@60", scale: null });
                 }
             }
         }
@@ -353,7 +352,7 @@ Column {
                 implicitWidth: 160
                 options: root.rates.map(m => ({ value: m.value, label: (Math.round(m.r * 100) / 100) + " Hz" }))
                 value: root.currentMode
-                onPicked: v => root.setMode(v)
+                onPicked: v => DisplayChange.apply(root.mon.name, { mode: v })
             }
         }
         SRow {
@@ -362,7 +361,9 @@ Column {
             subtitle: Tr.t("Return to what this display recommends", "Trả về thiết lập khuyên dùng của màn hình")
             SButton {
                 text: Tr.t("Restore Defaults", "Khôi phục mặc định")
-                onClicked: { SystemConf.unset(root.key + ".mode"); SystemConf.unset(root.key + ".scale") }
+                onClicked: SystemConf.get(root.key + ".mode", "") !== ""
+                           ? DisplayChange.apply(root.mon.name, { mode: null, scale: null })
+                           : SystemConf.unset(root.key + ".scale")
             }
         }
     }
