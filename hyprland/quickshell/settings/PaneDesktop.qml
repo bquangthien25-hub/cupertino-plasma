@@ -50,19 +50,9 @@ Column {
             }
         }
     }
-    // Hiệu ứng kiểu Compiz (hypr/conf/windowfx.lua + components/Fx*.qml), mặc định bật
+    // Hiệu ứng kiểu Compiz (hypr/conf/windowfx.lua + components/FxCube.qml), mặc định bật
     SGroup {
         title: Tr.t("Effects", "Hiệu ứng")
-        SRow {
-            title: Tr.t("Burn windows when closing", "Cửa sổ cháy khi đóng")
-            subtitle: Tr.t("Red button or Alt+F4", "Nút đỏ hoặc Alt+F4")
-            MacSwitch { checked: SystemConf.getBool("fx.burn", true); onToggled: v => SystemConf.set("fx.burn", v ? 1 : 0) }
-        }
-        SRow {
-            title: Tr.t("Glide windows when opening", "Mở cửa sổ kiểu lượn")
-            subtitle: Tr.t("New windows swing up into place", "Cửa sổ mới bay tới, dựng dần lên")
-            MacSwitch { checked: SystemConf.getBool("fx.glide", true); onToggled: v => SystemConf.set("fx.glide", v ? 1 : 0) }
-        }
         SRow {
             title: Tr.t("Desktop cube", "Chuyển Space kiểu khối lập phương")
             subtitle: Tr.t("Off: Spaces slide and follow your fingers", "Tắt: Space trượt ngang, bám theo tay khi vuốt")
