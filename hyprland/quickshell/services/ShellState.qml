@@ -8,6 +8,8 @@ import Quickshell.Io
 Singleton {
     id: root
     property bool spotlightOpen: false
+    property bool clipboardOpen: false     // lịch sử clipboard (Super+V)
+    property bool emojiOpen: false         // bảng Emoji (Super+.)
 
     // ── Quay màn hình (scripts/screen-record.sh): nút ■ + thời gian trên Menu Bar ──
     // Script báo qua IPC: quickshell ipc call recording set <0|1> <giây bắt đầu>. Quickshell khởi động
@@ -85,8 +87,10 @@ Singleton {
     signal toggleAppleMenu()
     signal toggleStatusMenu(string name)   // "wifi" | "bluetooth" | "battery" (IPC menubar)
 
-    function closeOverlays() { spotlightOpen = false; launchpadOpen = false; missionControlOpen = false; notificationCenterOpen = false }
+    function closeOverlays() { spotlightOpen = false; clipboardOpen = false; emojiOpen = false; launchpadOpen = false; missionControlOpen = false; notificationCenterOpen = false }
     function toggleNotificationCenter() { const v = !notificationCenterOpen; closeOverlays(); notificationCenterOpen = v }
+    function toggleClipboard() { const v = !clipboardOpen; closeOverlays(); clipboardOpen = v }
+    function toggleEmoji() { const v = !emojiOpen; closeOverlays(); emojiOpen = v }
     function toggleSpotlight() { const v = !spotlightOpen; closeOverlays(); spotlightOpen = v }
     function toggleLaunchpad() { const v = !launchpadOpen; closeOverlays(); launchpadOpen = v }
     function toggleMissionControl() { const v = !missionControlOpen; closeOverlays(); missionControlOpen = v }

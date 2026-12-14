@@ -20,7 +20,7 @@ is_num()   { [[ $1 =~ ^-?[0-9]{1,2}(\.[0-9]{1,3})?$ ]] && awk -v v="$1" -v lo="$
 is_combo() { [[ $1 =~ ^((SUPER|CTRL|SHIFT|ALT)\ \+\ ){1,3}[A-Za-z0-9_]{1,16}$ ]]; }
 
 GESTURE_ACTIONS="none spaces hidden_windows mission_control launchpad spotlight notifications control_center prev_space next_space close_window minimize zoom fullscreen terminal screenshot lock back forward"
-SHORTCUTS="spotlight launchpad mission_control terminal clipboard screenshot_full screenshot_region screenshot_annotate screen_record lock force_quit"
+SHORTCUTS="spotlight launchpad mission_control terminal clipboard emoji screenshot_full screenshot_region screenshot_annotate screen_record lock force_quit"
 
 valid() {   # valid KEY VALUE
     local k=$1 v=$2
