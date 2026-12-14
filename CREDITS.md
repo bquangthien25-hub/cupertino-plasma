@@ -13,7 +13,7 @@ installer downloads or installs them from their official sources.
 | [apple_cursor](https://github.com/ful1e5/apple_cursor) | Cursor theme | ful1e5 | GPL-3.0 |
 | [Crystal Dock](https://github.com/dangvd/crystal-dock) | Dock with parabolic zoom (KDE) | dangvd | GPL-3.0 |
 | [Quickshell](https://quickshell.org) | Launchpad, System menu, Hyprland shell | outfoxxed & contributors | LGPL-3.0 |
-| [MacShell](https://github.com/0-ss/MacShell) | Ideas: auto-restarting the shell after a crash | Rickky (0-ss) | MIT |
+| [MacShell](https://github.com/0-ss/MacShell) | Ideas: auto-restarting the shell after a crash, Dock window previews | Rickky (0-ss) | MIT |
 | [KDE Plasma](https://kde.org/plasma-desktop/) / KWin | Desktop, Magic Lamp, Cover Switch, scripting API | KDE | GPL-2.0+/LGPL |
 | [Hyprland](https://hyprland.org) & [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins) (hyprbars) | Hyprland session | Vaxry & contributors | BSD-3-Clause |
 | [Inter](https://rsms.me/inter/) | UI font | Rasmus Andersson | OFL-1.1 |
