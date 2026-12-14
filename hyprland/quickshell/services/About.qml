@@ -73,7 +73,7 @@ print("|".join(out))')"
             echo "kernel=$(uname -r)"
             echo "hypr=$(hyprctl version 2>/dev/null | sed -n 's/^Hyprland \\([0-9.]*\\).*/\\1/p' | head -1)"
             echo "disk=$(df -h --output=avail,size / | tail -1 | awk '{print $1" / "$2}')"
-            echo "cup=$(git -C "$HOME/.local/share/cupertino-plasma" describe --tags --always 2>/dev/null)"
+            v=$(git -C "$HOME/.local/share/cupertino-plasma" describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null); echo "cup=\${v#v}"
         `]
         stdout: StdioCollector {
             onStreamFinished: {
