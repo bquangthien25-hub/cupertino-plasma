@@ -21,6 +21,7 @@ Singleton {
     readonly property bool dockMagnification: data.dockMagnification !== "off"
     // Tải về trên Dock: icon thư mục (mặc định) hay Stack (chồng các tệp mới nhất)
     readonly property bool dockDownloadsStack: data.dockDownloadsStack === "on"
+    readonly property bool dockPreviews: data.dockPreviews !== "off"
     // Tai thỏ kiểu MacBook giữa Menu Bar: off (mặc định) | static | live (nở ra khi phát nhạc)
     // Tự động ẩn thanh menu: never | fullscreen (mặc định, như macOS) | always
     readonly property string menuBarAutoHide: ["never", "always"].includes(data.menuBarAutoHide) ? data.menuBarAutoHide : "fullscreen"
@@ -72,6 +73,7 @@ Singleton {
             property string desktopWidgets: ""     // "" | on | off
             property string dockMagnification: ""  // "" | on | off
             property string dockDownloadsStack: "" // "" (= thư mục) | on | off
+            property string dockPreviews: ""       // "" (= bật) | on | off — xem trước cửa sổ khi rê chuột lên icon
             property string menuBarAutoHide: ""    // "" (= fullscreen) | never | fullscreen | always
             property string notch: ""              // "" (= off) | static | live
             property string startupSound: ""       // "" (= on) | on | off  (scripts/startup-sound.sh)
