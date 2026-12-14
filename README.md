@@ -85,6 +85,8 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
   copy sẵn, không bật cửa sổ nào làm phiền. Muốn vẽ chú thích thì bấm nút trên thông báo.
 - Quay màn hình: `Super Alt R` chọn màn hình rồi quay, bấm lần nữa để dừng. Menu Bar hiện nút đỏ
   đếm giờ, bấm vào cũng dừng. Video lưu vào Video/Screen Recordings.
+- Lịch sử clipboard (`Super V`): tìm lại mọi thứ đã copy, cả ảnh, Enter là dán thẳng vào app.
+- Emoji (`Super .`): gõ "tim", "cuoi", "heart"… là ra, Enter để chèn.
 - Quick Look: chọn tệp, bấm Space để xem nhanh ảnh, PDF, video, cả tài liệu Word/Excel.
 - Chữ trong mọi app và trang web hiển thị gọn như trên Mac.
 - Bộ app đi kèm kiểu macOS: App Store, Mail, Lịch, Bản đồ, Ảnh, ONLYOFFICE…
@@ -203,6 +205,7 @@ It goes beyond a theme pack:
 - a magnifying Dock with one icon per app and a dot for each window;
 - Launchpad, Control Center and a notification center;
 - Spotlight that finds files by name and content and converts units and currencies;
+- clipboard history with image previews (`Super V`) and an emoji picker (`Super .`);
 - drag files onto Dock icons, plus a Downloads stack;
 - side-by-side window tiling (`Super ←/→`);
 - 1:1 touchpad gestures;

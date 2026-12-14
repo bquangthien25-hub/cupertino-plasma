@@ -38,6 +38,7 @@ local SHORTCUTS = {
     screenshot_full     = { "Print",               hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh full") },
     screenshot_region   = { "SHIFT + Print",       hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh region") },
     screenshot_annotate = { "CTRL + SHIFT + Print", hl.dsp.exec_cmd(SCRIPTS .. "/macos-screenshot.sh annotate") },
+    emoji               = { "SUPER + period",      hl.dsp.exec_cmd(SCRIPTS .. "/emoji-picker.sh") },
     screen_record       = { "SUPER + ALT + R",     hl.dsp.exec_cmd(SCRIPTS .. "/screen-record.sh toggle") },
     lock                = { "SUPER + L",           hl.dsp.exec_cmd("pidof hyprlock || hyprlock") },
     force_quit          = { "CTRL + ALT + Escape", hl.dsp.window.kill() },

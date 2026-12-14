@@ -21,6 +21,7 @@ Column {
         { id: "mission_control", name: "Mission Control", def: "SUPER + Tab" },
         { id: "terminal", name: "Terminal", def: "CTRL + ALT + T" },
         { id: "clipboard", name: Tr.t("Clipboard history", "Lịch sử clipboard"), def: "SUPER + V" },
+        { id: "emoji", name: Tr.t("Emoji & Symbols", "Emoji & ký hiệu"), def: "SUPER + period" },
         { id: "screenshot_full", name: Tr.t("Screenshot: whole screen", "Chụp toàn màn hình"), def: "Print" },
         { id: "screenshot_region", name: Tr.t("Screenshot: selected area", "Chụp vùng đã chọn"), def: "SHIFT + Print" },
         { id: "screenshot_annotate", name: Tr.t("Screenshot & markup", "Chụp và chú thích"), def: "CTRL + SHIFT + Print" },

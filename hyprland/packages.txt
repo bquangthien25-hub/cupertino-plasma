@@ -19,6 +19,7 @@ fuzzel
 kitty
 wl-clipboard
 cliphist
+wtype
 brightnessctl
 playerctl
 grim
