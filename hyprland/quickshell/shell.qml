@@ -68,6 +68,10 @@ ShellRoot {
         ClockApp { visible: true }
     }
     LazyLoader {
+        active: ShellState.aboutOpen
+        AboutWindow { visible: true }
+    }
+    LazyLoader {
         active: ShellState.maclandOpen
         MaclandApp { visible: true }
     }
@@ -130,6 +134,11 @@ ShellRoot {
         // settings sheet wifi-details "<tên mạng>"  ·  settings sheet "" "" (đóng)
         function sheet(name: string, arg: string): void { if (name === "") ShellState.closeSheet(); else ShellState.openSheet(name, arg) }
         function sheetTab(tab: string): void { ShellState.settingsSheetTabRequested(tab) }
+    }
+    IpcHandler {
+        target: "about"
+        function open(): void { ShellState.aboutOpen = true }
+        function close(): void { ShellState.aboutOpen = false }
     }
     IpcHandler {
         target: "macland"

@@ -45,6 +45,7 @@ Singleton {
     // System Settings: mở một mục (wifi, bluetooth, battery, sound, displays…)
     property bool settingsOpen: false
     property bool maclandOpen: false         // app MacLand (cập nhật, components/MaclandApp.qml)
+    property bool aboutOpen: false           // "About This Computer" (components/AboutWindow.qml)
     property bool clockOpen: false           // app Đồng hồ (components/ClockApp.qml)
     property string clockTab: "world"        // world | alarms | stopwatch | timers
     property bool widgetEdit: false          // chế độ sửa widget màn hình nền
