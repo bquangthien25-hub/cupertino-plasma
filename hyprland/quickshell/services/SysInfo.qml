@@ -10,6 +10,18 @@ Singleton {
     id: root
 
     readonly property string scripts: Quickshell.env("HOME") + "/.local/share/cupertino-plasma/hyprland/scripts"
+    // Thư mục Desktop theo ngôn ngữ máy (xdg-user-dir), cho icon trên màn hình nền
+    property string desktopDir: Quickshell.env("HOME") + "/Desktop"
+    Process {
+        running: true
+        command: ["xdg-user-dir", "DESKTOP"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const d = text.trim();
+                if (d !== "" && d !== Quickshell.env("HOME")) root.desktopDir = d;
+            }
+        }
+    }
 
     property string gpu: "none"         // none | off | idle | on
     property string vpnIf: ""
