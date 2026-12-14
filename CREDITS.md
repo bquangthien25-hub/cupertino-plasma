@@ -11,6 +11,7 @@ installer downloads or installs them from their official sources.
 | [WhiteSur icon theme](https://github.com/vinceliuice/WhiteSur-icon-theme) | Icons | vinceliuice | GPL-3.0 |
 | [apple_cursor](https://github.com/ful1e5/apple_cursor) | Cursor theme | ful1e5 | GPL-3.0 |
 | [Quickshell](https://quickshell.org) | The whole shell: Menu Bar, Dock, Launchpad, Control Center, Settings | outfoxxed & contributors | LGPL-3.0 |
+| [MacShell](https://github.com/0-ss/MacShell) | Ideas: auto-restarting the shell after a crash, Dock window previews | Rickky (0-ss) | MIT |
 | [Hyprland](https://hyprland.org) & [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins) (hyprbars) | Hyprland session | Vaxry & contributors | BSD-3-Clause |
 | [Inter](https://rsms.me/inter/) | UI font | Rasmus Andersson | OFL-1.1 |
 | [JetBrains Mono Nerd Font](https://www.nerdfonts.com) | Monospace font | JetBrains / Nerd Fonts | OFL-1.1 |

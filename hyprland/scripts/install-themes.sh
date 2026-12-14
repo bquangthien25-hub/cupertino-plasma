@@ -48,7 +48,7 @@ if [[ ! -d "$ICONS/macOS" ]]; then
 else log "apple_cursor: đã có, bỏ qua"; fi
 
 # 4. JetBrainsMono Nerd Font
-if ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
+if ! grep -qi "JetBrainsMono Nerd Font" < <(fc-list); then
   log "JetBrainsMono Nerd Font"
   mkdir -p "$FONTS/JetBrainsMonoNerd"
   curl -fsSL -o "$WORK/jbm.tar.xz" \
