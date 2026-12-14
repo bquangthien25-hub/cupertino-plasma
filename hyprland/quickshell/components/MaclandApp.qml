@@ -96,7 +96,8 @@ FloatingWindow {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 textFormat: Text.PlainText
-                text: Tr.t("Version ", "Phiên bản ") + (win.info.version || "…") + (win.info.date ? " · " + win.info.date : "")
+                text: Tr.t("Version ", "Phiên bản ") + (win.info.version || (win.info.git === undefined ? "…" : Tr.t("in development", "đang phát triển")))
+                      + (win.info.version && win.info.date ? " · " + win.info.date : "")
                 color: Theme.textDim; font.family: Theme.font; font.pixelSize: 12
             }
         }
@@ -136,7 +137,7 @@ FloatingWindow {
                             : !win.info.git ? Tr.t("Not installed from git", "Không cài từ git")
                             : win.info.error ? Tr.t("Couldn't reach GitHub", "Không kết nối được GitHub")
                             : win.upToDate ? Tr.t("MacLand is up to date", "MacLand đã là bản mới nhất")
-                            : Tr.t(win.behind + " update" + (win.behind > 1 ? "s" : "") + " available", "Có " + win.behind + " bản cập nhật mới")
+                            : Tr.t("MacLand " + (win.info.latest || "") + " is available", "Đã có MacLand " + (win.info.latest || ""))
                         color: Theme.text; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold
                     }
                     Text {
@@ -167,7 +168,7 @@ FloatingWindow {
             anchors.top: status.bottom; anchors.topMargin: 16
             textFormat: Text.PlainText
             text: win.phase === "updating" || win.phase === "failed" ? Tr.t("Progress", "Tiến trình")
-                : win.behind > 0 ? Tr.t("What's New", "Có gì mới") : Tr.t("Recent changes are listed here when an update is available.", "Khi có bản mới, các thay đổi hiện ở đây.")
+                : win.behind > 0 ? Tr.t("What's New", "Có gì mới") : Tr.t("Release notes appear here when a new version is out.", "Khi có bản phát hành mới, ghi chú hiện ở đây.")
             color: win.behind > 0 || win.phase !== "idle" ? Theme.text : Theme.textDim
             font.family: Theme.font; font.pixelSize: 13; font.weight: win.behind > 0 || win.phase !== "idle" ? Font.Bold : Font.Normal
         }
@@ -205,12 +206,14 @@ FloatingWindow {
                         visible: !parent.isLog
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
-                        Rectangle { width: 6; height: 6; radius: 3; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+                        Rectangle { visible: !(parent.parent.modelData || {}).head; width: 6; height: 6; radius: 3; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
                         Text {
                             width: lv.width - 110; elide: Text.ElideRight
                             textFormat: Text.PlainText
                             text: parent.parent.isLog ? "" : parent.parent.modelData.subject
-                            color: Theme.text; font.family: Theme.font; font.pixelSize: 12
+                            color: Theme.text; font.family: Theme.font
+                            font.pixelSize: !parent.parent.isLog && parent.parent.modelData.head ? 13 : 12
+                            font.weight: !parent.parent.isLog && parent.parent.modelData.head ? Font.Bold : Font.Normal
                         }
                         Text {
                             textFormat: Text.PlainText

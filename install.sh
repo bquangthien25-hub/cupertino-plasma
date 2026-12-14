@@ -39,7 +39,7 @@ YES=0; for a in "$@"; do [[ "$a" == -y || "$a" == --yes ]] && YES=1; done
 case "${1:-}" in
   status)
     if installed; then cur=hyprland; else cur=none; fi
-    ver=$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo "?")
+    ver=$(git -C "$ROOT" describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo "?"); ver=${ver#v}
     if [[ "${2:-}" == --short ]]; then echo "$cur"; exit 0; fi
     echo "edition: $cur"
     echo "repo:    $ROOT"
@@ -65,9 +65,11 @@ case "${1:-}" in
     exit $r ;;
   update)
     installed || { echo "Chưa cài — chạy ./install.sh trước." >&2; exit 1; }
-    if [[ -d "$ROOT/.git" ]]; then
-      echo "==> Tải bản mới (git pull)"
-      git -C "$ROOT" pull --ff-only || { echo "git pull lỗi (repo có thay đổi riêng?) — dừng." >&2; exit 1; }
+    if [[ -n "${MACLAND_NO_PULL:-}" ]]; then
+      :   # app MacLand đã chuyển tới bản phát hành mới
+    elif [[ -d "$ROOT/.git" ]]; then
+      # lên bản phát hành mới nhất (tag vX.Y.Z), giống nút "Update Now" trong app MacLand
+      exec bash "$ROOT/hyprland/scripts/macland-update.sh" update
     else
       echo "==> Repo không phải bản git — chỉ cài lại từ file hiện có"
     fi

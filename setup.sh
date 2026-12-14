@@ -177,7 +177,7 @@ done_dialog() {   # done_dialog rc "thành công" "thất bại"
 
 # ── Luồng chính ──────────────────────────────────────────────────────────────
 cur=$("$INSTALL" status --short 2>/dev/null || echo none)
-ver=$(git -C "$ROOT" describe --tags --always 2>/dev/null || true)
+ver=$(git -C "$ROOT" describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true); ver=${ver#v}
 
 toggle_lang() { if [[ "$LNG" == vi* ]]; then LNG=en; else LNG=vi; fi; }
 
