@@ -84,7 +84,7 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
 - Chụp màn hình: `Print` cả màn hình, `Shift Print` hoặc `Super Shift S` chọn vùng. Ảnh tự lưu và
   copy sẵn, không bật cửa sổ nào làm phiền. Muốn vẽ chú thích thì bấm nút trên thông báo.
 - Quay màn hình: `Super Alt R` chọn màn hình rồi quay, bấm lần nữa để dừng. Menu Bar hiện nút đỏ
-  đếm giờ, bấm vào cũng dừng. Video lưu vào thư mục Video.
+  đếm giờ, bấm vào cũng dừng. Video lưu vào Video/Screen Recordings.
 - Quick Look: chọn tệp, bấm Space để xem nhanh ảnh, PDF, video, cả tài liệu Word/Excel.
 - Chữ trong mọi app và trang web hiển thị gọn như trên Mac.
 - Bộ app đi kèm kiểu macOS: App Store, Mail, Lịch, Bản đồ, Ảnh, ONLYOFFICE…
