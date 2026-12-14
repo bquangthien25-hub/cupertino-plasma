@@ -137,7 +137,8 @@ PanelWindow {
             padding: 10
             active: appleMenu.open
             onClicked: appleMenu.open = !appleMenu.open
-            Glyph { code: 0xF179; size: 16; anchors.verticalCenter: parent.verticalCenter }
+            // logo distro (Fedora…), không dùng logo Apple — xem services/About.qml
+            Glyph { code: About.logoGlyph; size: 16; anchors.verticalCenter: parent.verticalCenter }
         }
         // Menu ứng dụng: [Tên app] Tệp Sửa Xem (Đi) Cửa sổ Trợ giúp
         AppMenus {

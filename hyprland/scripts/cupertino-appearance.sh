@@ -16,10 +16,10 @@ export GSETTINGS_BACKEND=keyfile
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 if [[ $MODE == dark ]]; then
-  V=Dark; ICONS=WhiteSur-dark; SCHEME=prefer-dark; PREFER=1
+  V=Dark; ICONS=Cupertino-Dark; SCHEME=prefer-dark; PREFER=1
   BAR="rgba(2a2a2cd9)"; BARTEXT="rgba(ffffffd9)"; INACT="rgba(5a5a5eff)"
 else
-  V=Light; ICONS=WhiteSur-light; SCHEME=prefer-light; PREFER=0
+  V=Light; ICONS=Cupertino-Light; SCHEME=prefer-light; PREFER=0
   BAR="rgba(ececeee6)"; BARTEXT="rgba(000000d9)"; INACT="rgba(c7c7ccff)"
 fi
 GTK=MacTahoe-$V

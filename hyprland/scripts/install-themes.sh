@@ -32,12 +32,14 @@ if [[ ! -d "$THEMES/MacTahoe-Dark" || ! -d "$THEMES/MacTahoe-Light" ]]; then
     || warn "Cài MacTahoe lỗi — dùng WhiteSur thay thế"
 else log "MacTahoe GTK theme: đã có, bỏ qua"; fi
 
-# 2. WhiteSur icon theme (install.sh của repo chỉ copy file vào thư mục đích)
-if [[ ! -d "$ICONS/WhiteSur-dark" ]]; then
-  log "WhiteSur icon theme"
-  git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git "$WORK/icons"
-  (cd "$WORK/icons" && bash ./install.sh -d "$ICONS" -n WhiteSur)
-else log "WhiteSur icon theme: đã có, bỏ qua"; fi
+# 2. Bộ icon Cupertino của dự án (icons/ trong repo; icon chưa vẽ lấy của Papirus — gói
+#    papirus-icon-theme). Symlink vào repo: icon mới thêm vào repo hiện ra ngay.
+REPO_ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+for v in Dark Light; do
+  ln -sfn "$REPO_ROOT/icons/Cupertino-$v" "$ICONS/Cupertino-$v"
+done
+log "Bộ icon Cupertino → $ICONS/Cupertino-{Dark,Light}"
+[[ -d /usr/share/icons/Papirus-Dark ]] || warn "chưa có Papirus (sudo dnf install papirus-icon-theme papirus-icon-theme-dark papirus-icon-theme-light)"
 
 # 3. apple_cursor (macOS cursor)
 if [[ ! -d "$ICONS/macOS" ]]; then
@@ -48,7 +50,7 @@ if [[ ! -d "$ICONS/macOS" ]]; then
 else log "apple_cursor: đã có, bỏ qua"; fi
 
 # 4. JetBrainsMono Nerd Font
-if ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
+if ! grep -qi "JetBrainsMono Nerd Font" < <(fc-list); then
   log "JetBrainsMono Nerd Font"
   mkdir -p "$FONTS/JetBrainsMonoNerd"
   curl -fsSL -o "$WORK/jbm.tar.xz" \

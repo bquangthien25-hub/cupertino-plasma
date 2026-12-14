@@ -38,6 +38,11 @@ fcitx5-gtk
 fcitx5-qt
 fcitx5-qt6
 
+# --- Icon: bộ Cupertino của dự án kế thừa Papirus ---
+papirus-icon-theme
+papirus-icon-theme-dark
+papirus-icon-theme-light
+
 # --- Theme & font (WhiteSur, apple_cursor, Nerd Font cài user-level qua scripts/install-themes.sh) ---
 adw-gtk3-theme
 rsms-inter-fonts

@@ -98,6 +98,7 @@ if ((PKGS)); then
     source "$REPO_ROOT/hyprland/scripts/lib-dnf.sh"
     dnf_install_safe kvantum crystal-dock quickshell rsms-inter-fonts qt6-qttools \
       ibus ibus-unikey ibus-gtk3 ibus-gtk4 git curl sassc \
+      papirus-icon-theme papirus-icon-theme-dark papirus-icon-theme-light \
       && ok "đã cài gói cần thiết" || warn "cài một số gói thất bại"
   fi
 fi
@@ -185,7 +186,7 @@ for v in 3.0 4.0; do
   put "$CONFIG/gtk-$v/settings.ini" "GTK $v settings.ini" <<'EOF'
 [Settings]
 gtk-theme-name=MacTahoe-Dark
-gtk-icon-theme-name=WhiteSur-dark
+gtk-icon-theme-name=Cupertino-Dark
 gtk-cursor-theme-name=macOS
 gtk-cursor-theme-size=24
 gtk-font-name=Inter 11

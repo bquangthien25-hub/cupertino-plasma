@@ -34,8 +34,8 @@ plasma-apply-lookandfeel -a com.github.vinceliuice.MacTahoe-Dark --resetLayout \
 sleep 3
 
 # 2. Icon, con trỏ, font, style widget
-KW --file kdeglobals --group Icons --key Theme WhiteSur-dark
-[[ -x /usr/libexec/plasma-changeicons ]] && /usr/libexec/plasma-changeicons WhiteSur-dark
+KW --file kdeglobals --group Icons --key Theme Cupertino-Dark
+[[ -x /usr/libexec/plasma-changeicons ]] && /usr/libexec/plasma-changeicons Cupertino-Dark
 plasma-apply-cursortheme macOS || fail "Không áp dụng được con trỏ macOS."
 KW --file kdeglobals --group General --key font                 "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 KW --file kdeglobals --group General --key menuFont             "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"

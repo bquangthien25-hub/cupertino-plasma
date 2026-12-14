@@ -1,4 +1,4 @@
-//@ pragma IconTheme WhiteSur-dark
+//@ pragma IconTheme Cupertino-Dark
 
 // macOS Shell cho Hyprland — entry point.
 // Chạy: `quickshell` (tự động bởi hypr/conf/autostart.lua). Reload: lưu file là tự nạp lại.

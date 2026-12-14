@@ -9,7 +9,7 @@ installer downloads or installs them from their official sources.
 | [MacTahoe KDE](https://github.com/vinceliuice/MacTahoe-kde) | Plasma global theme, color scheme, Kvantum theme, window decorations, wallpaper | vinceliuice | GPL-3.0 |
 | [MacTahoe GTK](https://github.com/vinceliuice/MacTahoe-gtk-theme) | GTK / libadwaita theme | vinceliuice | GPL-3.0 |
 | [WhiteSur GTK](https://github.com/vinceliuice/WhiteSur-gtk-theme) | Fallback GTK theme | vinceliuice | GPL-3.0 |
-| [WhiteSur icon theme](https://github.com/vinceliuice/WhiteSur-icon-theme) | Icons | vinceliuice | GPL-3.0 |
+| [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) | Icons not yet drawn in the project's own Cupertino icon set (`icons/`) | Papirus Development Team | GPL-3.0 |
 | [apple_cursor](https://github.com/ful1e5/apple_cursor) | Cursor theme | ful1e5 | GPL-3.0 |
 | [Crystal Dock](https://github.com/dangvd/crystal-dock) | Dock with parabolic zoom (KDE) | dangvd | GPL-3.0 |
 | [Quickshell](https://quickshell.org) | Launchpad, System menu, Hyprland shell | outfoxxed & contributors | LGPL-3.0 |

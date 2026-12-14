@@ -18,6 +18,24 @@ Singleton {
     property string disk: ""
     property string cupertino: ""
     property bool loaded: false
+
+    // Logo distro cho góc trái Menu Bar (glyph Nerd Font, đơn sắc theo màu chữ). Đọc ngay khi khởi
+    // động (blockLoading) để logo không nhấp nháy. Distro lạ: thử ID_LIKE, rồi chim cánh cụt Tux.
+    FileView { id: osRelease; path: "/etc/os-release"; blockLoading: true }
+    function osField(k) {
+        const m = (osRelease.text() || "").match(new RegExp("^" + k + "=\"?([^\"\\n]*)", "m"));
+        return m ? m[1].toLowerCase() : "";
+    }
+    readonly property var distroGlyphs: ({
+        fedora: 0xF30A, ubuntu: 0xF31B, arch: 0xF303, debian: 0xF306, opensuse: 0xF314,
+        "opensuse-tumbleweed": 0xF314, "opensuse-leap": 0xF314, suse: 0xF314, nixos: 0xF313,
+        manjaro: 0xF312, linuxmint: 0xF30E, centos: 0xF304, pop: 0xF32A
+    })
+    readonly property int logoGlyph: {
+        const ids = [osField("ID")].concat(osField("ID_LIKE").split(" "));
+        for (const id of ids) if (distroGlyphs[id]) return distroGlyphs[id];
+        return 0xF17C;
+    }
     function load() { if (!proc.running) proc.running = true }
     Component.onCompleted: load()
 
