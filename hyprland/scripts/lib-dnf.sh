@@ -35,18 +35,32 @@ _pending_update() {   # $1 = danh sách gói còn thiếu (mỗi dòng một gó
   [[ -s $PENDING_FILE ]] || rm -f "$PENDING_FILE"
 }
 
+_dnf_run() {
+  local opts=(-y --skip-unavailable --skip-broken)
+  sudo dnf install "${opts[@]}" "$@" && return 0
+  _dnf_warn "dnf lỗi — làm mới metadata rồi thử lại"
+  sudo dnf clean metadata >/dev/null 2>&1 || true
+  sleep 3
+  sudo dnf install "${opts[@]}" --refresh "$@" || _dnf_warn "dnf vẫn lỗi (mạng?)"
+  return 0
+}
+
 dnf_install_safe() {
   local want=() p
   for p in "$@"; do _pkg_present "$p" || want+=("$p"); done
   if ((${#want[@]} == 0)); then _dnf_log "Mọi gói đã được cài"; _pending_update ""; return 0; fi
 
-  local opts=(-y --skip-unavailable --skip-broken)
-  if ! sudo dnf install "${opts[@]}" "${want[@]}"; then
-    _dnf_warn "dnf lỗi — làm mới metadata rồi thử lại"
-    sudo dnf clean metadata >/dev/null 2>&1 || true
-    sleep 3
-    sudo dnf install "${opts[@]}" --refresh "${want[@]}" || _dnf_warn "dnf vẫn lỗi (mạng?)"
-  fi
+  # Gói BẮT BUỘC cài trước, trong giao dịch riêng: nếu cài chung, --skip-broken có thể hy sinh
+  # chính gói bắt buộc để giữ gói phụ đang xung đột với nó (đã gặp trên Fedora 45: quickshell
+  # cần Qt 6.12 nhưng hyprland-qt-support/qt6ct của COPR còn ghim Qt cũ → dnf bỏ quickshell).
+  local req_want=() rest=() req r
+  for p in "${want[@]}"; do
+    req=0
+    for r in ${CUPERTINO_REQUIRED:-}; do [[ $p == "$r" ]] && req=1; done
+    if ((req)); then req_want+=("$p"); else rest+=("$p"); fi
+  done
+  if ((${#req_want[@]})); then _dnf_run "${req_want[@]}"; fi
+  if ((${#rest[@]})); then _dnf_run "${rest[@]}"; fi
 
   local missing=()
   for p in "${want[@]}"; do _pkg_present "$p" || missing+=("$p"); done
