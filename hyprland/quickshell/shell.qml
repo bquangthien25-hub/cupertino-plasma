@@ -72,6 +72,7 @@ ShellRoot {
         MaclandApp { visible: true }
     }
     AlarmAlert {}     // báo thức / hẹn giờ reo
+    DisplayConfirm {} // giữ / hoàn tác sau khi đổi độ phân giải, tần số quét
 
     IpcHandler {
         target: "spotlight"
