@@ -15,7 +15,7 @@ WidgetCard {
 
     readonly property var players: Mpris.players.values.filter(p => (p.trackTitle || "") !== "")
     readonly property var player: players.find(p => p.isPlaying) || players[0] || null
-    visible: player !== null
+    // Không có gì phát: vẫn hiện (đã đặt trên màn hình nền), ghi "Không phát"
     onClicked: { if (player && player.canRaise) player.raise() }
 
     // Vị trí phát không tự cập nhật trong Quickshell: hỏi lại mỗi nửa giây khi đang phát
@@ -96,7 +96,7 @@ WidgetCard {
         Text {
             textFormat: Text.PlainText
             width: parent.width; elide: Text.ElideRight
-            text: root.player ? root.player.trackTitle : ""
+            text: root.player ? root.player.trackTitle : Tr.t("Not Playing", "Không phát")
             color: Theme.text
             font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold
         }
