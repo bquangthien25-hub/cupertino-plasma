@@ -2,8 +2,8 @@
 Type=Application
 Name=Cupertino Plasma Setup
 Name[vi]=Cài đặt Cupertino Plasma
-Comment=Install, switch or remove Cupertino Plasma — no terminal needed
-Comment[vi]=Cài, đổi bản hoặc gỡ Cupertino Plasma — không cần gõ lệnh
+Comment=Install, update or remove Cupertino Plasma — no terminal needed
+Comment[vi]=Cài, cập nhật hoặc gỡ Cupertino Plasma — không cần gõ lệnh
 Exec=sh -c "\\"\\$(dirname \\"\\$0\\")/setup.sh\\"" %k
 Icon=system-software-install
 Terminal=false
