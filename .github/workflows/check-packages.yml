@@ -11,6 +11,7 @@ on:
   push:
     paths:
       - hyprland/packages.txt
+      - hyprland/scripts/lib-dnf.sh
       - .github/workflows/check-packages.yml
   workflow_dispatch:
 
