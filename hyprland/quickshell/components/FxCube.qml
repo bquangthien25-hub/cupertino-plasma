@@ -71,11 +71,9 @@ Scope {
         busy = true;
         capLoader.active = false;
         capLoader.active = true;
-        noContent.restart();
     }
     function contentReady() {
         if (!busy || shown) return;
-        noContent.stop();
         shown = true;
         goPending = true;
     }

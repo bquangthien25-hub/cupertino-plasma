@@ -44,6 +44,11 @@ Singleton {
 
     // System Settings: mở một mục (wifi, bluetooth, battery, sound, displays…)
     property bool settingsOpen: false
+    property bool clockOpen: false           // app Đồng hồ (components/ClockApp.qml)
+    property string clockTab: "world"        // world | alarms | stopwatch | timers
+    property bool widgetEdit: false          // chế độ sửa widget màn hình nền
+    signal widgetAddRequested(string type)
+    function openClock(tab) { if (tab) clockTab = tab; clockOpen = true }
     // Dock → ô của từng cửa sổ thu nhỏ (address → [x, y, w, h], toạ độ toàn cục) cho hiệu ứng khôi phục
     property var dockMinRects: ({})
     property string settingsPane: "wifi"

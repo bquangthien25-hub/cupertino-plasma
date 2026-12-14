@@ -15,6 +15,7 @@ installer downloads or installs them from their official sources.
 | [Hyprland](https://hyprland.org) & [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins) (hyprbars) | Hyprland session | Vaxry & contributors | BSD-3-Clause |
 | [Unicode emoji data](https://unicode.org/Public/emoji/latest/) & [CLDR annotations](https://cldr.unicode.org) | Emoji list and English/Vietnamese search keywords (`tools/gen-emoji.py`) | Unicode, Inc. | Unicode License v3 |
 | [LRCLIB](https://lrclib.net) | Time-synced lyrics for the Now Playing widget (looked up by song title and artist; can be turned off) | LRCLIB contributors | Public API, lyrics belong to their owners |
+| [Yahoo Finance](https://finance.yahoo.com) | Quotes and intraday charts for the Stocks widget (fetched at most every 15 minutes, cached 5 minutes) | Yahoo | Unofficial public endpoint, data © its providers |
 | [cliphist](https://github.com/sentriz/cliphist) | Clipboard history storage | sentriz | GPL-3.0 |
 | [Inter](https://rsms.me/inter/) | UI font | Rasmus Andersson | OFL-1.1 |
 | [JetBrains Mono Nerd Font](https://www.nerdfonts.com) | Monospace font | JetBrains / Nerd Fonts | OFL-1.1 |

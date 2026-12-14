@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// Khung widget kiểu macOS Sonoma: bo 22px, kính mờ. Cỡ "small" 164×164, "medium" 344×164.
+// Khung widget kiểu macOS Sonoma: bo 22px, kính mờ. Cỡ "small" 164×164, "medium" 344×164, "large" 344×344.
 Rectangle {
     id: root
     default property alias content: inner.data
@@ -9,8 +9,8 @@ Rectangle {
     property int pad: 14
     readonly property int unit: 164
     readonly property int gap: 16
-    width: size === "medium" ? unit * 2 + gap : unit
-    height: unit
+    width: size === "medium" || size === "large" ? unit * 2 + gap : unit
+    height: size === "large" ? unit * 2 + gap : unit
     radius: 22
     color: Theme.glass
     LiquidGlass { radius: parent.radius }

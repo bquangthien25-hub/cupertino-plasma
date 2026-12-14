@@ -12,6 +12,11 @@ import qs.services
 import qs.settings
 
 ShellRoot {
+    // Hình nền động (video) — chỉ hiện khi đã chọn video làm hình nền
+    Variants {
+        model: Quickshell.screens
+        LiveWallpaper {}
+    }
     // Menu Bar + Dock trên mọi màn hình
     Variants {
         model: Quickshell.screens
@@ -27,11 +32,11 @@ ShellRoot {
     }
     Variants {
         model: Quickshell.screens
-        DesktopWidgets {}
+        DesktopIcons {}   // tệp trong thư mục Desktop (Cài đặt → Màn hình nền & Dock); khai báo trước để widget nằm trên
     }
     Variants {
         model: Quickshell.screens
-        DesktopIcons {}   // tệp trong thư mục Desktop (Cài đặt → Màn hình nền & Dock)
+        DesktopWidgets {}
     }
     Variants {
         model: Quickshell.screens
@@ -58,6 +63,11 @@ ShellRoot {
         active: ShellState.settingsOpen
         SettingsWindow { visible: true }
     }
+    LazyLoader {
+        active: ShellState.clockOpen
+        ClockApp { visible: true }
+    }
+    AlarmAlert {}     // báo thức / hẹn giờ reo
 
     IpcHandler {
         target: "spotlight"
@@ -115,6 +125,22 @@ ShellRoot {
         // settings sheet wifi-details "<tên mạng>"  ·  settings sheet "" "" (đóng)
         function sheet(name: string, arg: string): void { if (name === "") ShellState.closeSheet(); else ShellState.openSheet(name, arg) }
         function sheetTab(tab: string): void { ShellState.settingsSheetTabRequested(tab) }
+    }
+    IpcHandler {
+        target: "clock"
+        // clock open [world|alarms|stopwatch|timers]
+        function open(tab: string): void { ShellState.openClock(tab) }
+        function close(): void { ShellState.clockOpen = false }
+        function stop(): void { Clock.stopRing() }
+        // clock timer <giây> — đặt hẹn giờ (kiểm thử)
+        function timer(sec: int): void { Clock.addTimer(sec * 1000, "") }
+    }
+    IpcHandler {
+        target: "widgets"
+        function edit(): void { ShellState.widgetEdit = !ShellState.widgetEdit }
+        function done(): void { ShellState.widgetEdit = false }
+        // widgets add notes|reminders|photo|stocks|alarms|clock|calendar|weather|music|battery
+        function add(type: string): void { ShellState.widgetAddRequested(type) }
     }
     IpcHandler {
         target: "notificationcenter"
