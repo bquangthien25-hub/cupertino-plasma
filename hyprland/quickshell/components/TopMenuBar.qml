@@ -137,7 +137,8 @@ PanelWindow {
             padding: 10
             active: appleMenu.open
             onClicked: appleMenu.open = !appleMenu.open
-            Glyph { code: 0xF179; size: 16; anchors.verticalCenter: parent.verticalCenter }
+            // Logo: Apple · distro đang chạy · MacLand · ảnh tự chọn (Cài đặt → Màn hình nền & Dock → Thanh menu)
+            MenuLogo { anchors.verticalCenter: parent.verticalCenter }
         }
         // Menu ứng dụng: [Tên app] Tệp Sửa Xem (Đi) Cửa sổ Trợ giúp
         AppMenus {

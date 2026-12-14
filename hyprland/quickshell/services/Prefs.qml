@@ -29,6 +29,9 @@ Singleton {
     // Tự động ẩn thanh menu: never | fullscreen (mặc định, như macOS) | always
     readonly property string menuBarAutoHide: ["never", "always"].includes(data.menuBarAutoHide) ? data.menuBarAutoHide : "fullscreen"
     readonly property string notch: ["static", "live"].includes(data.notch) ? data.notch : "off"
+    // Logo góc trái Menu Bar: apple (mặc định) | distro | macland | custom (ảnh menuLogoPath)
+    readonly property string menuLogo: ["distro", "macland", "custom"].includes(data.menuLogo) ? data.menuLogo : "apple"
+    readonly property string menuLogoPath: data.menuLogoPath
     readonly property bool startupSound: data.startupSound !== "off"   // tiếng khởi động khi đăng nhập
     readonly property bool banners: data.banners !== "off"
     readonly property bool showKdeApps: data.showKdeApps === "on"
@@ -86,6 +89,8 @@ Singleton {
             property string banners: ""            // "" | on | off  (banner thông báo)
             property string showKdeApps: ""        // "" | on | off  (hiện app KDE trùng chức năng)
             property string appearance: ""         // "" (= dark) | light | dark | auto
+            property string menuLogo: ""           // "" (= apple) | apple | distro | macland | custom
+            property string menuLogoPath: ""       // ảnh tự chọn (png, svg, jpg…) khi menuLogo = custom
             property string dockPins: ""           // "" = mặc định · "a|b|app:x.desktop…" · "-" = trống
         }
     }
