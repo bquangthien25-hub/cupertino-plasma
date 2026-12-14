@@ -129,8 +129,10 @@ Column {
         SRow {
             title: Tr.t("Key repeat rate", "Tốc độ lặp phím")
             subtitle: Math.round(root.rate) + Tr.t(" per second", " lần/giây")
-            MacSlider {
-                implicitWidth: 240
+            SSlider {
+                implicitWidth: 260
+                ticks: 8
+                minLabel: Tr.t("Slow", "Chậm"); maxLabel: Tr.t("Fast", "Nhanh")
                 value: (root.rate - 10) / 70
                 onMoved: v => SystemConf.setSoon("input.repeat_rate", Math.round(10 + v * 70))
             }
@@ -138,10 +140,13 @@ Column {
         SRow {
             title: Tr.t("Delay until repeat", "Thời gian chờ lặp")
             subtitle: Math.round(root.delay) + " ms"
-            MacSlider {
-                implicitWidth: 240
-                value: (root.delay - 150) / 850
-                onMoved: v => SystemConf.setSoon("input.repeat_delay", Math.round((150 + v * 850) / 10) * 10)
+            SSlider {
+                implicitWidth: 260
+                ticks: 6
+                // như macOS: trái = chờ lâu, phải = ngắn
+                minLabel: Tr.t("Long", "Lâu"); maxLabel: Tr.t("Short", "Ngắn")
+                value: 1 - (root.delay - 150) / 850
+                onMoved: v => SystemConf.setSoon("input.repeat_delay", Math.round((150 + (1 - v) * 850) / 10) * 10)
             }
         }
     }

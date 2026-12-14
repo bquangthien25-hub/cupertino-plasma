@@ -38,9 +38,10 @@ Column {
         title: Tr.t("Point & Click", "Trỏ & Bấm")
         SRow {
             title: Tr.t("Tracking speed", "Tốc độ di chuyển")
-            subtitle: (root.speed > 0 ? "+" : "") + root.speed.toFixed(2)
-            MacSlider {
-                implicitWidth: 240
+            SSlider {
+                implicitWidth: 260
+                ticks: 10
+                minLabel: Tr.t("Slow", "Chậm"); maxLabel: Tr.t("Fast", "Nhanh")
                 value: (root.speed + 1) / 2
                 onMoved: v => SystemConf.setSoon("input.sensitivity", (Math.round((v * 2 - 1) * 20) / 20).toFixed(2))
             }
@@ -100,9 +101,10 @@ Column {
         SRow {
             visible: root.hasTouchpad
             title: Tr.t("Scrolling speed", "Tốc độ cuộn")
-            subtitle: root.scroll.toFixed(2) + "×"
-            MacSlider {
-                implicitWidth: 240
+            SSlider {
+                implicitWidth: 260
+                ticks: 8
+                minLabel: Tr.t("Slow", "Chậm"); maxLabel: Tr.t("Fast", "Nhanh")
                 value: (root.scroll - 0.2) / 1.8
                 onMoved: v => SystemConf.setSoon("touchpad.scroll_factor", (Math.round((0.2 + v * 1.8) * 20) / 20).toFixed(2))
             }

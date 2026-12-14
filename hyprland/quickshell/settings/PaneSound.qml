@@ -20,9 +20,9 @@ Column {
         title: Tr.t("Output", "Đầu ra")
         SRow {
             title: Tr.t("Output volume", "Âm lượng đầu ra")
-            MacSlider {
-                implicitWidth: 240
-                iconCode: 0xF057E
+            SSlider {
+                implicitWidth: 260
+                minIcon: 0xF057F; maxIcon: 0xF057E
                 value: root.sink && root.sink.audio ? root.sink.audio.volume : 0
                 onMoved: v => { if (root.sink && root.sink.audio) root.sink.audio.volume = v }
             }
@@ -60,9 +60,9 @@ Column {
         title: Tr.t("Input", "Đầu vào")
         SRow {
             title: Tr.t("Input volume", "Âm lượng đầu vào")
-            MacSlider {
-                implicitWidth: 240
-                iconCode: 0xF036C
+            SSlider {
+                implicitWidth: 260
+                minIcon: 0xF036C; maxIcon: 0xF036C
                 value: root.source && root.source.audio ? root.source.audio.volume : 0
                 onMoved: v => { if (root.source && root.source.audio) root.source.audio.volume = v }
             }

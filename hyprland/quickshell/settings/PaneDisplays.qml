@@ -142,9 +142,9 @@ Column {
         SRow {
             visible: root.builtin && SysInfo.brightness >= 0
             title: Tr.t("Brightness", "Độ sáng")
-            MacSlider {
-                implicitWidth: 280
-                iconCode: 0xF00DF
+            SSlider {
+                implicitWidth: 300
+                minIcon: 0xF00DE; maxIcon: 0xF00E0
                 value: SysInfo.brightness / 100
                 onMoved: v => SysInfo.setBrightness(Math.round(v * 100))
             }
@@ -292,12 +292,13 @@ Column {
             visible: root.hasSunset
             title: Tr.t("Colour temperature", "Nhiệt độ màu")
             subtitle: Math.round(SystemConf.getNum("night.temperature", 4500)) + " K"
-            MacSlider {
-                implicitWidth: 240
-                // trái = ấm (2500 K), phải = lạnh hơn (6500 K)
-                value: (SystemConf.getNum("night.temperature", 4500) - 2500) / 4000
+            SSlider {
+                implicitWidth: 260
+                // như macOS: trái = ít ấm (6500 K), phải = ấm hơn (2500 K)
+                minLabel: Tr.t("Less Warm", "Ít ấm"); maxLabel: Tr.t("More Warm", "Ấm hơn")
+                value: 1 - (SystemConf.getNum("night.temperature", 4500) - 2500) / 4000
                 onMoved: v => {
-                    SystemConf.setSoon("night.temperature", Math.round((2500 + v * 4000) / 100) * 100);
+                    SystemConf.setSoon("night.temperature", Math.round((2500 + (1 - v) * 4000) / 100) * 100);
                     if (!SystemConf.getBool("night.enabled", false)) SystemConf.setSoon("night.enabled", 1);
                 }
             }
