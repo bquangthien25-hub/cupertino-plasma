@@ -2,11 +2,11 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  setup.sh — Trình cài đặt Cupertino Plasma có giao diện (cửa sổ, không cần gõ lệnh).
 #
-#  Cài một bản (KDE hoặc Hyprland), cập nhật, đổi bản hoặc gỡ — bằng các hộp thoại.
+#  Cài, cập nhật hoặc gỡ Cupertino — bằng các hộp thoại.
 #  Bên dưới nó chỉ gọi ./install.sh (xem ./install.sh --help), nên kết quả giống hệt
 #  khi dùng dòng lệnh.
 #
-#  Mở bằng cách: nhấp đúp "Cupertino Plasma Setup" trong thư mục repo (KDE/Dolphin),
+#  Mở bằng cách: nhấp đúp "Cupertino Plasma Setup" trong thư mục repo,
 #  hoặc mục "Cupertino Plasma" trong Launchpad / menu ứng dụng sau khi đã cài,
 #  hoặc chạy ./setup.sh.
 #  Cần zenity (GNOME/Hyprland) hoặc kdialog (KDE); không có cả hai thì mở Terminal.
@@ -176,32 +176,18 @@ done_dialog() {   # done_dialog rc "thành công" "thất bại"
 }
 
 # ── Luồng chính ──────────────────────────────────────────────────────────────
-name() { [[ $1 == kde ]] && echo "KDE Plasma" || echo "Hyprland"; }
-other() { [[ $1 == kde ]] && echo hyprland || echo kde; }
 cur=$("$INSTALL" status --short 2>/dev/null || echo none)
 ver=$(git -C "$ROOT" describe --tags --always 2>/dev/null || true)
 
-lang_row() { echo lang; t "🌐  English" "🌐  Tiếng Việt"; }
 toggle_lang() { if [[ "$LNG" == vi* ]]; then LNG=en; else LNG=vi; fi; }
-pick_edition() {
-  local rows=(); mapfile -t rows < <(lang_row)
-  ui_menu "$(t "Chọn MỘT bản để cài (mỗi máy chỉ một bản):" "Choose ONE edition (one per computer):")" \
-    kde      "$(t "KDE Plasma — ổn định, giữ app và cài đặt của KDE" "KDE Plasma — stable, keeps KDE apps and settings")" \
-    hyprland "$(t "Hyprland — beta, giống macOS nhất" "Hyprland — beta, closest to macOS")" \
-    "${rows[@]}"
-}
 
-install_flow() {   # install_flow edition [--switch]
-  local ed="$1" sw="${2:-}" opts args=() needs_sudo=0
+install_flow() {
+  local opts args=() needs_sudo=0
   local items=(packages "$(t "Gói hệ thống (cần mật khẩu, Fedora)" "System packages (needs password, Fedora)")" on
-               themes   "$(t "Theme, icon, con trỏ, font macOS" "macOS themes, icons, cursors, fonts")" on)
-  if [[ $ed == hyprland ]]; then
-    items+=(apps "$(t "Bộ app như macOS: App Store, Mail, ONLYOFFICE…" "macOS-like app set: App Store, Mail, ONLYOFFICE…")" on
-            keeplo "$(t "Giữ LibreOffice (không gỡ khi cài ONLYOFFICE)" "Keep LibreOffice (don't remove it when ONLYOFFICE is installed)")" off
-            login "$(t "Màn hình đăng nhập Cupertino (thay GDM)" "Cupertino login screen (replaces GDM)")" on)
-  else
-    items+=(login "$(t "Màn hình đăng nhập Plasma Login Manager" "Plasma Login Manager login screen")" off)
-  fi
+               themes   "$(t "Theme, icon, con trỏ, font macOS" "macOS themes, icons, cursors, fonts")" on
+               apps "$(t "Bộ app như macOS: App Store, Mail, ONLYOFFICE…" "macOS-like app set: App Store, Mail, ONLYOFFICE…")" on
+               keeplo "$(t "Giữ LibreOffice (không gỡ khi cài ONLYOFFICE)" "Keep LibreOffice (don't remove it when ONLYOFFICE is installed)")" off
+               login "$(t "Màn hình đăng nhập Cupertino (thay GDM)" "Cupertino login screen (replaces GDM)")" on)
   opts=$(ui_check "$(t "Cài thêm những gì? (lần đầu cài: nên chọn hết)" "What else to install? (first install: keep all checked)")" "${items[@]}") || return 1
   local keeplo=0
   while IFS= read -r o; do
@@ -209,11 +195,10 @@ install_flow() {   # install_flow edition [--switch]
       packages) args+=(--packages); needs_sudo=1 ;;
       themes)   args+=(--themes) ;;
       apps)     args+=(--apps); needs_sudo=1 ;;
-      login)    [[ $ed == hyprland ]] && args+=(--login-screen) || args+=(--login-manager); needs_sudo=1 ;;
+      login)    args+=(--login-screen); needs_sudo=1 ;;
       keeplo)   keeplo=1 ;;
     esac
   done <<<"$opts"
-  [[ -n $sw ]] && args+=(--switch)
   # Cài xong, hệ thống dùng thẳng thư mục này (qua ~/.local/share/cupertino-plasma) — nhắc đừng
   # để nó ở thư mục Tải về rồi lỡ xoá.
   local dl; dl=$(xdg-user-dir DOWNLOAD 2>/dev/null); [[ -z $dl || $dl == "$HOME" ]] && dl="$HOME/Downloads"
@@ -223,58 +208,49 @@ install_flow() {   # install_flow edition [--switch]
   fi
 
   local msg
-  msg="$(t "Sẽ cài bản" "This will install") $(name "$ed")."
-  [[ -n $sw ]] && msg+="${NL}$(t "Bản" "The") $(name "$(other "$ed")") $(t "đang cài sẽ được gỡ trước." "edition will be removed first.")"
+  msg="$(t "Sẽ cài Cupertino Plasma." "This will install Cupertino Plasma.")"
   ((needs_sudo)) && msg+="${NL}${NL}$(t "Cần mật khẩu của bạn để cài gói (dnf). Có thể mất 10–30 phút." "Your password is needed for packages (dnf). This can take 10–30 minutes.")"
   ui_yesno "$msg" "$(t "Cài đặt" "Install")" || return 1
   if ((needs_sudo)); then get_sudo || return 1; fi
 
   export CUPERTINO_KEEP_LIBREOFFICE=$keeplo
-  run_job "$(t "Đang cài" "Installing") $(name "$ed")…" "$ed" "${args[@]}" -y
+  run_job "$(t "Đang cài…" "Installing…")" hyprland "${args[@]}" -y
   done_dialog $? \
-    "$(t "Đã cài xong bản" "Installed") $(name "$ed").${NL}${NL}$(t "Đăng xuất rồi chọn phiên" "Log out and pick the") $([[ $ed == hyprland ]] && echo "“Hyprland”" || echo "“Plasma”") $(t "ở màn hình đăng nhập" "session on the login screen")$([[ $ed == hyprland ]] && t " (không chọn “Hyprland (uwsm-managed)”)." " (not “Hyprland (uwsm-managed)”)." || echo .)" \
+    "$(t "Đã cài xong.${NL}${NL}Đăng xuất rồi chọn phiên “Hyprland” ở màn hình đăng nhập (không chọn “Hyprland (uwsm-managed)”)." "Installed.${NL}${NL}Log out and pick the “Hyprland” session on the login screen (not “Hyprland (uwsm-managed)”).")" \
     "$(t "Cài đặt gặp lỗi." "Installation failed.")"
 }
 
 uninstall_flow() {
-  local args=(uninstall -y)
-  if [[ $cur == hyprland ]]; then
-    local o; o=$(ui_check "$(t "Gỡ bản Hyprland. Gói, theme, app đã cài và ~/Applications được giữ lại." "Remove the Hyprland edition. Packages, themes, apps and ~/Applications are kept.")" \
-      purge "$(t "Xoá cả tuỳ chọn (Cài đặt, hình nền…)" "Also delete preferences (settings, wallpaper…)")" off) || return 1
-    [[ $o == *purge* ]] && args+=(--purge)
-  fi
-  ui_yesno "$(t "Gỡ bản" "Remove the") $(name "$cur") $(t "khỏi máy này?" "edition from this computer?")" "$(t "Gỡ" "Remove")" || return 1
-  run_job "$(t "Đang gỡ" "Removing") $(name "$cur")…" "${args[@]}"
+  local args=(uninstall -y) o
+  o=$(ui_check "$(t "Gỡ Cupertino Plasma. Gói, theme, app đã cài và ~/Applications được giữ lại." "Remove Cupertino Plasma. Packages, themes, apps and ~/Applications are kept.")" \
+    purge "$(t "Xoá cả tuỳ chọn (Cài đặt, hình nền…)" "Also delete preferences (settings, wallpaper…)")" off) || return 1
+  [[ $o == *purge* ]] && args+=(--purge)
+  ui_yesno "$(t "Gỡ Cupertino Plasma khỏi máy này?" "Remove Cupertino Plasma from this computer?")" "$(t "Gỡ" "Remove")" || return 1
+  run_job "$(t "Đang gỡ…" "Removing…")" "${args[@]}"
   done_dialog $? "$(t "Đã gỡ. Đăng xuất để hoàn tất." "Removed. Log out to finish.")" "$(t "Gỡ gặp lỗi." "Removal failed.")"
 }
 
-if [[ $cur == none ]]; then
-  while :; do
-    ed=$(pick_edition) || exit 0
-    [[ $ed == lang ]] && { toggle_lang; continue; }
-    [[ -n $ed ]] && install_flow "$ed"
-    exit 0
-  done
-fi
-
 while :; do
-  oth=$(other "$cur")
-  # "Cập nhật" cần bản tải bằng git; bản tải ZIP: tải ZIP mới rồi chọn "Cài lại"
-  upd=(); [[ -d "$ROOT/.git" ]] && upd=(update "$(t "Cập nhật lên bản mới nhất" "Update to the latest version")")
-  act=$(ui_menu "$(t "Đang cài" "Installed"): <b>$(name "$cur")</b>   ${ver:+($ver)}${NL}$(t "Bạn muốn làm gì?" "What would you like to do?")" \
-    "${upd[@]}" \
-    reinstall "$(t "Cài lại / cài thêm gói, theme, app" "Reinstall / add packages, themes, apps")" \
-    switch    "$(t "Đổi sang bản" "Switch to") $(name "$oth")" \
-    uninstall "$(t "Gỡ" "Remove") $(name "$cur")" \
-    lang      "$(t "🌐  English" "🌐  Tiếng Việt")") || exit 0
+  if [[ $cur == none ]]; then
+    act=$(ui_menu "$(t "Cupertino Plasma: desktop giống macOS trên Hyprland." "Cupertino Plasma: a macOS-like desktop on Hyprland.")" \
+      install "$(t "Cài đặt" "Install")" \
+      lang    "$(t "🌐  English" "🌐  Tiếng Việt")") || exit 0
+  else
+    # "Cập nhật" cần bản tải bằng git; bản tải ZIP: tải ZIP mới rồi chọn "Cài lại"
+    upd=(); [[ -d "$ROOT/.git" ]] && upd=(update "$(t "Cập nhật lên bản mới nhất" "Update to the latest version")")
+    act=$(ui_menu "$(t "Đã cài" "Installed"): <b>Cupertino Plasma</b>   ${ver:+($ver)}${NL}$(t "Bạn muốn làm gì?" "What would you like to do?")" \
+      "${upd[@]}" \
+      reinstall "$(t "Cài lại / cài thêm gói, theme, app" "Reinstall / add packages, themes, apps")" \
+      uninstall "$(t "Gỡ" "Remove")" \
+      lang      "$(t "🌐  English" "🌐  Tiếng Việt")") || exit 0
+  fi
   case "$act" in
     lang) toggle_lang; continue ;;
     update)
       run_job "$(t "Đang cập nhật…" "Updating…")" update
       done_dialog $? "$(t "Đã cập nhật. Đăng xuất rồi đăng nhập lại để dùng bản mới." "Updated. Log out and back in to use it.")" \
         "$(t "Cập nhật gặp lỗi." "Update failed.")" ;;
-    reinstall) install_flow "$cur" ;;
-    switch)    install_flow "$oth" --switch && exit 0 ;;
+    install|reinstall) install_flow; [[ $act == install ]] && exit 0 ;;
     uninstall) uninstall_flow && exit 0 ;;
     *) exit 0 ;;
   esac

@@ -1,7 +1,7 @@
 # Cupertino Plasma — phiên Hyprland (Fedora) · beta
 
 > **Bản thử nghiệm.** Xem danh sách đã/chưa kiểm chứng và giới hạn đã biết trong
-> [README chính](../README.md#hyprland-beta-status).
+> [README chính](../README.md#giới-hạn-hiện-tại).
 
 Desktop Wayland mang trải nghiệm macOS Sonoma/Sequoia: Menu Bar, Dock nổi,
 Control Center, Spotlight, Mission Control, phím `Command`, vuốt 3 ngón 1:1.
@@ -12,25 +12,21 @@ Chạy song song với GNOME: GNOME không bị thay đổi.
 
 ## Cài đặt
 
-**Bằng giao diện:** chạy `setup.sh` ở thư mục gốc repo (KDE: nhấp đúp *Cài đặt Cupertino Plasma*) →
-chọn Hyprland → Cài đặt. Sau khi cài: *Cài đặt hệ thống → Giới thiệu → Cập nhật, đổi bản hoặc gỡ…*,
+**Bằng giao diện:** chạy `setup.sh` ở thư mục gốc repo → Cài đặt.
+Sau khi cài: *Cài đặt hệ thống → Giới thiệu → Cập nhật hoặc gỡ…*,
 hoặc mở app **Cupertino Plasma** trong Launchpad.
 
 **Bằng dòng lệnh:**
 
 ```bash
 # từ thư mục gốc của repo:
-./install.sh hyprland --all       # gói DNF (sudo) + bộ app + font Office + theme + symlink
-./install.sh hyprland --apps      # chỉ bộ app như macOS (App Store, Mail, Maps, ONLYOFFICE…) + font
-./install.sh hyprland             # chỉ symlink (chạy lại bao nhiêu lần cũng được)
-./install.sh hyprland --dry-run   # xem trước, không thay đổi gì
-./install.sh hyprland --switch    # đang dùng bản KDE: gỡ bản KDE rồi cài bản này
+./install.sh --all       # gói DNF (sudo) + bộ app + font Office + theme + symlink
+./install.sh --apps      # chỉ bộ app như macOS (App Store, Mail, Maps, ONLYOFFICE…) + font
+./install.sh -y          # chỉ symlink (chạy lại bao nhiêu lần cũng được)
+./install.sh --dry-run   # xem trước, không thay đổi gì
 ./install.sh update               # git pull rồi cài lại
 ./install.sh uninstall            # gỡ (--purge xoá cả tuỳ chọn; ./hyprland/uninstall.sh --dry-run xem trước)
 ```
-
-> **Mỗi máy chỉ cài một bản** (KDE *hoặc* Hyprland). Bộ cài từ chối cài bản Hyprland khi máy
-> đang có bản KDE, trừ khi dùng `--switch`.
 
 ### Bộ ứng dụng (`--apps`)
 
@@ -379,7 +375,7 @@ rồi đăng nhập lại hoặc chạy `scripts/hypr-appearance.sh && systemctl
 * **System Settings** là app riêng viết bằng Quickshell (`quickshell/settings/`), tự vẽ
   đèn giao thông nên hyprbars bỏ qua lớp `org.quickshell`. Mạng có dây, Người dùng,
   Bàn di chuột, Máy in vẫn mở trang tương ứng của GNOME Settings.
-* **App KDE**: máy cài cả phiên KDE Plasma sẽ có nhiều app KDE. Thành phần hệ thống của
+* **App KDE**: máy có cài KDE Plasma (vd. Fedora KDE) sẽ có nhiều app KDE. Thành phần hệ thống của
   Plasma (System Settings, Discover, Kvantum…) luôn ẩn khỏi Launchpad/Spotlight; app KDE trùng
   chức năng với bộ app kiểu macOS cũng ẩn. Bật lại: System Settings › Màn hình nền & Dock ›
   *Hiện app của KDE Plasma*.
