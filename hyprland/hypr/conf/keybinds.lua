@@ -18,6 +18,7 @@ hl.bind(super("A"),        hl.dsp.exec_cmd("quickshell ipc call launchpad toggle
 hl.bind("CTRL + ALT + T",  hl.dsp.exec_cmd(terminal),                                     { desc = "Terminal" })
 hl.bind(super("E"),        hl.dsp.exec_cmd("nautilus --new-window"),                       { desc = "Trình quản lý tệp" })
 hl.bind(super("V"),        hl.dsp.exec_cmd(SCRIPTS .. "/clipboard-history.sh"),           { desc = "Lịch sử clipboard" })
+hl.bind(super("period"),   hl.dsp.exec_cmd(SCRIPTS .. "/emoji-picker.sh"),                { desc = "Emoji" })
 hl.bind(super("I"),        hl.dsp.exec_cmd("quickshell ipc call settings open \"\""),   { desc = "Cài đặt hệ thống" })
 
 -- ── Cửa sổ ──────────────────────────────────────────────────────────────────

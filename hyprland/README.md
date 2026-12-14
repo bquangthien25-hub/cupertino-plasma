@@ -121,7 +121,7 @@ scripts/greeter.sh uninstall   # trả lại GDM/SDDM như trước
  └─────────────────┴─────────────────────────────────────────────────────────────────┘
    kitty (Wayland native trong Hyprland, XWayland trong GNOME) · fuzzel (dự phòng Spotlight)
    scripts/: spotlight · mission-control · macos-screenshot · gpu-status ·
-             toggle-conservation · vpn-toggle · clipboard-history · set-wallpaper
+             toggle-conservation · vpn-toggle · clipboard-history · clipboard.py · emoji-picker · set-wallpaper
 ```
 
 ## Phím tắt
@@ -148,7 +148,8 @@ phím, **Super** = phím Windows. Sao chép, dán, hoàn tác… do từng app l
 | `Super F` | Toàn màn hình |
 | `Super Shift F` | Thả nổi / xếp lát |
 | `Super` + kéo chuột trái / phải | Di chuyển / đổi kích thước cửa sổ |
-| `Super V` \* | Lịch sử clipboard |
+| `Super V` \* | Lịch sử clipboard: tìm, xem trước (cả ảnh), Enter dán vào app, ⇧Enter chỉ sao chép, Delete xoá mục |
+| `Super .` \* | Emoji: tìm bằng tiếng Anh hoặc tiếng Việt (không dấu cũng được), Enter chèn vào app |
 | `Ctrl Alt Esc` \* | Buộc thoát cửa sổ bị treo |
 | `Super L` \* | Khoá màn hình |
 | `Ctrl Alt Delete` | Đăng xuất |
