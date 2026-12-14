@@ -35,7 +35,7 @@ FLATPAK_APPS=(
 )
 
 log "Cài app từ Fedora (DNF)"
-sudo dnf install -y --skip-unavailable "${DNF_APPS[@]}"
+sudo dnf install -y --skip-unavailable --skip-broken "${DNF_APPS[@]}"
 
 if [[ "${CUPERTINO_SKIP_FLATPAK:-0}" != 1 ]]; then
   log "Bật Flathub (để App Store có đủ ứng dụng)"
