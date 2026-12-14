@@ -6,13 +6,16 @@
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
-# COPR solopasha/hyprland đã ngừng (không có Fedora 45) -> dùng sdegler/hyprland
-sudo dnf copr enable -y sdegler/hyprland
+# shellcheck source=lib-dnf.sh
+source "$DIR/scripts/lib-dnf.sh"
 
-mapfile -t PKGS < <(grep -Ev '^\s*(#|$)' "$DIR/packages.txt")
-# --skip-broken: một gói lỗi phụ thuộc trong repo Fedora (vd fcitx5-qt6 chờ rebuild theo Qt mới)
-# không được làm hỏng cả giao dịch; gói đó sẽ được cài ở lần chạy/cập nhật sau.
-sudo dnf install -y --skip-unavailable --skip-broken "${PKGS[@]}"
+# COPR solopasha/hyprland đã ngừng (không có Fedora 45) -> dùng sdegler/hyprland
+sudo dnf copr enable -y sdegler/hyprland || _dnf_warn "không bật được COPR sdegler/hyprland (mạng?)"
+
+mapfile -t PKGS < <(grep -Ev '^\s*(#|$)' "$DIR/packages.txt" | sed 's/\s*#.*//')
+# Một gói hỏng trong repo không làm hỏng cả lần cài; gói thiếu được cupertino-update cài lại sau.
+# Chỉ dừng nếu thiếu thứ tối thiểu để đăng nhập được vào Hyprland.
+CUPERTINO_REQUIRED="hyprland quickshell" dnf_install_safe "${PKGS[@]}"
 
 # Fedora chỉ cho mỗi người dùng 128 inotify instance: desktop nhiều app (trình duyệt, VS Code,
 # app GTK theo dõi file cấu hình…) dễ cạn, khi đó app GNOME báo "Unable to find default local

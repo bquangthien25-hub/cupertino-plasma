@@ -18,6 +18,8 @@
 # Đặt CUPERTINO_SKIP_FLATPAK=1 để bỏ qua phần Flathub.
 set -euo pipefail
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+# shellcheck source=lib-dnf.sh
+source "$(dirname "$0")/lib-dnf.sh"
 
 DNF_APPS=(
   gnome-software
@@ -35,7 +37,7 @@ FLATPAK_APPS=(
 )
 
 log "Cài app từ Fedora (DNF)"
-sudo dnf install -y --skip-unavailable --skip-broken "${DNF_APPS[@]}"
+dnf_install_safe "${DNF_APPS[@]}"
 
 if [[ "${CUPERTINO_SKIP_FLATPAK:-0}" != 1 ]]; then
   log "Bật Flathub (để App Store có đủ ứng dụng)"
@@ -44,7 +46,10 @@ if [[ "${CUPERTINO_SKIP_FLATPAK:-0}" != 1 ]]; then
   sudo flatpak remote-modify --enable flathub || true
 
   log "Cài app từ Flathub: ${FLATPAK_APPS[*]}"
-  sudo flatpak install -y --noninteractive flathub "${FLATPAK_APPS[@]}"
+  # từng app một: một app Flathub lỗi không chặn app còn lại
+  for app in "${FLATPAK_APPS[@]}"; do
+    sudo flatpak install -y --noninteractive flathub "$app" || printf '\033[1;33m!\033[0m Chưa cài được %s (Flathub)\n' "$app" >&2
+  done
 
   # App Flatpak đọc font người dùng (~/.local/share/fonts) — cần cho ONLYOFFICE
   # nhận font Office cài bằng scripts/install-fonts.sh

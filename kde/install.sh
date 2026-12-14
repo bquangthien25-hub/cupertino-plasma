@@ -94,7 +94,9 @@ if ((PKGS)); then
     if ! rpm -q plasma-workspace >/dev/null 2>&1; then
       sudo dnf install -y @kde-desktop-environment || warn "cài KDE Plasma thất bại"
     else ok "KDE Plasma đã có"; fi
-    sudo dnf install -y kvantum crystal-dock quickshell rsms-inter-fonts qt6-qttools \
+    # shellcheck source=../hyprland/scripts/lib-dnf.sh
+    source "$REPO_ROOT/hyprland/scripts/lib-dnf.sh"
+    dnf_install_safe kvantum crystal-dock quickshell rsms-inter-fonts qt6-qttools \
       ibus ibus-unikey ibus-gtk3 ibus-gtk4 git curl sassc \
       && ok "đã cài gói cần thiết" || warn "cài một số gói thất bại"
   fi
@@ -108,7 +110,7 @@ if ((DM)); then
   DM_NOW=$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)
   if [[ "$DM_NOW" == */plasmalogin.service ]]; then ok "đã là Plasma Login Manager"
   else
-    rpm -q plasma-login-manager >/dev/null 2>&1 || sudo dnf install -y plasma-login-manager
+    rpm -q plasma-login-manager >/dev/null 2>&1 || sudo dnf install -y --skip-broken plasma-login-manager || true
     if systemctl cat plasmalogin.service >/dev/null 2>&1 \
        && sudo systemctl enable --force plasmalogin.service \
        && [[ "$(readlink -f /etc/systemd/system/display-manager.service)" == */plasmalogin.service ]]; then
