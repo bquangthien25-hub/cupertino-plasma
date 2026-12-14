@@ -106,9 +106,11 @@ cmd_install() {
   [[ -f /etc/fedora-release ]] || die "chỉ hỗ trợ Fedora"
   local prev; prev="$(current_dm)"
   echo "Cài màn hình đăng nhập Cupertino (cần sudo)…"
-  sudo dnf install -y greetd greetd-selinux quickshell rsms-inter-fonts adwaita-cursor-theme \
+  # shellcheck source=lib-dnf.sh
+  source "$(dirname "$(readlink -f "$0")")/lib-dnf.sh"
+  CUPERTINO_REQUIRED="greetd quickshell" dnf_install_safe greetd greetd-selinux quickshell rsms-inter-fonts adwaita-cursor-theme \
     qt6-qtimageformats kf6-kimageformats \
-    policycoreutils-python-utils
+    policycoreutils-python-utils || die "thiếu gói bắt buộc cho màn hình đăng nhập — giữ màn hình đăng nhập cũ"
 
   # mã greeter: greetd chạy với tài khoản riêng, không đọc được /home → chép vào /usr/share
   sudo rm -rf "$dst"

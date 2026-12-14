@@ -13,6 +13,8 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+# shellcheck source=lib-dnf.sh
+source "$DIR/lib-dnf.sh"
 HYPR_CONF="$HOME/.config/hypr/hyprland.lua"
 # Bộ "dính chùm": nâng lẻ một gói là dễ lệch ABI / đổi API cấu hình
 STACK=(hyprland hyprland-devel hyprland-plugins hyprland-plugin-hyprbars hyprland-uwsm hyprland-guiutils
@@ -94,7 +96,9 @@ cmd_update() {
     sudo dnf versionlock list 2>/dev/null | grep -q '^hyprland-0:' \
         || warn "Bộ Hyprland CHƯA được khóa — chạy 'cupertino-update setup' trước cho an toàn"
     log "Cập nhật hệ thống (bộ Hyprland + Quickshell giữ nguyên)"
-    sudo dnf upgrade --refresh -y
+    # --skip-broken: một gói Fedora chưa build lại không chặn cả lần cập nhật
+    sudo dnf upgrade --refresh -y --skip-broken
+    dnf_retry_pending
     verify_config || warn "Cấu hình lỗi sau update — 'cupertino-update rollback' để quay lại"
     plugins_stale && rebuild_plugins
     ok "Cập nhật xong. Khởi động lại máy nếu có kernel mới."
@@ -139,6 +143,7 @@ cmd_status() {
     echo "Hyprland:  $(rpm -q hyprland)    Quickshell: $(rpm -q quickshell)"
     echo "Plugin build cho: $(cat "$HOME/.local/lib/hyprland/.built-for" 2>/dev/null || echo '?')"
     echo; echo "Gói đang khóa:"; sudo dnf versionlock list 2>/dev/null | sed 's/^/  /' || true
+    if [[ -s $PENDING_FILE ]]; then echo; echo "Gói chờ cài lại (repo đang lỗi):"; sed 's/^/  /' "$PENDING_FILE"; fi
     if have_snapper; then echo; echo "Snapshot gần đây:"; sudo snapper -c root list | tail -6; fi
 }
 

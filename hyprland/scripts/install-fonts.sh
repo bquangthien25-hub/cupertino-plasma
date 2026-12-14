@@ -13,11 +13,13 @@
 # phát hành lại trong một dự án công khai. Script chỉ tải/chép trên máy của chính bạn.
 set -euo pipefail
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+# shellcheck source=lib-dnf.sh
+source "$(dirname "$0")/lib-dnf.sh"
 DEST="$HOME/.local/share/fonts/cupertino-office"
 mkdir -p "$DEST"
 
 log "Font thay thế tự do (DNF)"
-sudo dnf install -y --skip-unavailable google-carlito-fonts google-crosextra-caladea-fonts \
+dnf_install_safe google-carlito-fonts google-crosextra-caladea-fonts \
   liberation-fonts-all dejavu-fonts-all google-noto-sans-fonts google-noto-serif-fonts cabextract
 
 if ! fc-list | grep -qi "Times New Roman"; then
