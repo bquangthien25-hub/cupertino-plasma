@@ -434,78 +434,26 @@ end
 -- App xin kích hoạt (mở link → Chrome, app chạy nền tải xong, thông báo…): conf/look.lua tắt
 -- focus_on_activate vì nó kéo luôn sang Space của app → "tự chuyển desktop". Ở đây chỉ đưa cửa sổ
 -- lên trước khi nó nằm trên Space đang xem; ở Space khác thì để yên (bấm Dock để tới).
-local function FX_GLIDE_PENDING(addr) return FX_GLIDE ~= nil and FX_GLIDE[addr] ~= nil end
 hl.on("window.urgent", function(w)
     if w == nil or w.workspace == nil then return end
     local cur = hl.get_active_workspace()
-    if cur ~= nil and w.workspace.id == cur.id and not FX_GLIDE_PENDING(w.address) then
+    if cur ~= nil and w.workspace.id == cur.id then
         hl.dispatch(hl.dsp.focus({ window = sel(w) }))
     end
 end)
 
--- ── Hiệu ứng kiểu Compiz (Quickshell vẽ: components/FxBurn.qml, FxGlide.qml, FxCube.qml) ──
--- Bật/tắt trong Cài đặt → Màn hình nền & Dock → Hiệu ứng (fx.burn / fx.glide / fx.cube, mặc định bật;
+-- ── Hiệu ứng kiểu Compiz (Quickshell vẽ: components/FxCube.qml) ──
+-- Bật/tắt trong Cài đặt → Màn hình nền & Dock → Hiệu ứng (fx.cube, mặc định bật;
 -- conf/user.lua cập nhật CUPERTINO_FX). Quickshell chưa sẵn sàng thì mọi thứ chạy như bình thường.
-CUPERTINO_FX = CUPERTINO_FX or { burn = true, glide = true, cube = true }
+CUPERTINO_FX = CUPERTINO_FX or { cube = true }
 CUPERTINO_FX_READY = CUPERTINO_FX_READY or false
 function cupertino_fx_ready(on) CUPERTINO_FX_READY = on and true or false end
-FX_CLOSE = FX_CLOSE or {}   -- address → true: đang chờ lớp cháy chụp xong rồi mới đóng thật
-FX_GLIDE = FX_GLIDE or {}   -- address → true: cửa sổ mới đang ẩn chờ lớp lượn chạy xong
-
-local function close_now(addr)
-    hl.dispatch(hl.dsp.window.close({ window = "address:" .. addr }))
-end
-local function on_normal_space(w)
-    return w.workspace ~= nil and (w.workspace.id or 0) > 0 and (w.fullscreen or 0) == 0
-end
-
--- Đóng cửa sổ (nút đỏ, Alt+F4): cửa sổ bốc cháy thành tro. Quickshell chụp vùng cửa sổ rồi
--- gọi cupertino_fx_close; không chụp được trong 250 ms thì đóng thẳng. App hỏi "Lưu thay đổi?"
--- mà không đóng thì cửa sổ vẫn còn đó khi lửa tắt.
+-- Đóng cửa sổ (nút đỏ, Alt+F4, vuốt đóng)
 function cupertino_close(w)
     w = w or hl.get_active_window()
     if w == nil then return end
-    local addr = w.address
-    if not (CUPERTINO_FX.burn and CUPERTINO_FX_READY and on_normal_space(w)) then close_now(addr); return end
-    local g, bar = geom(w), has_titlebar(w) and TITLEBAR or 0
-    FX_CLOSE[addr] = true
-    emit("cupertino:fx:burn:" .. addr .. ":" .. n(g.x) .. ":" .. n(g.y - bar) .. ":" .. n(g.w) .. ":" .. n(g.h + bar))
-    hl.timer(function()
-        if FX_CLOSE[addr] then FX_CLOSE[addr] = nil; close_now(addr) end
-    end, { timeout = 250, type = "oneshot" })
+    hl.dispatch(hl.dsp.window.close({ window = "address:" .. w.address }))
 end
-function cupertino_fx_close(addr)
-    if not FX_CLOSE[addr] then return end
-    FX_CLOSE[addr] = nil
-    close_now(addr)
-end
-
--- Mở cửa sổ kiểu lượn: cửa sổ mới được đẩy tạm ra ngoài mép màn hình (vẫn ở Space hiện tại nên app
--- vẫn được vẽ; giấu vào Space ẩn thì app GTK4 không vẽ gì cho tới khi hiện ra). Quickshell chụp nó,
--- chờ app vẽ xong rồi vẽ nó bay tới hơi nghiêng 3D, xong gọi cupertino_fx_reveal để đưa về đúng chỗ.
--- Quá 900 ms (app chưa vẽ gì…) thì tự hiện.
-function cupertino_fx_reveal(addr)
-    local st = FX_GLIDE[addr]
-    if not st then return end
-    FX_GLIDE[addr] = nil
-    local w = hl.get_window("address:" .. addr)
-    if w == nil then return end
-    pcall(hl.config, { animations = { enabled = false } })
-    place(w, st.g.x, st.g.y, st.g.w, st.g.h)
-    pcall(hl.config, { animations = { enabled = true } })
-    hl.dispatch(hl.dsp.focus({ window = "address:" .. addr }))
-end
-hl.on("window.open", function(w)
-    if w == nil or not (CUPERTINO_FX.glide and CUPERTINO_FX_READY) then return end
-    if not w.floating or not on_normal_space(w) or w.size.x < 200 or w.size.y < 120 then return end
-    local addr, g, bar = w.address, geom(w), has_titlebar(w) and TITLEBAR or 0
-    FX_GLIDE[addr] = { ws = w.workspace.id, g = g }
-    -- Đẩy tạm ra ngoài mép màn hình, vẫn ở Space hiện tại: app vẫn nhận nhịp vẽ nên vẽ xong giao diện
-    -- trong lúc chờ. (Giấu vào Space ẩn thì app GTK4 không vẽ gì → lượn một khung đen trống.)
-    warp(w, g.x + 40000, g.y, g.w, g.h)
-    emit("cupertino:fx:glide:" .. addr .. ":" .. n(g.x) .. ":" .. n(g.y - bar) .. ":" .. n(g.w) .. ":" .. n(g.h + bar) .. ":" .. bar)
-    hl.timer(function() cupertino_fx_reveal(addr) end, { timeout = 900, type = "oneshot" })
-end)
 
 -- Chuyển Space kiểu khối lập phương: Quickshell chụp Space hiện tại, ghép sẵn Space đích, che màn
 -- hình rồi gọi cupertino_fx_cube_go để chuyển thật (không animation, đang bị che) trong lúc khối xoay.

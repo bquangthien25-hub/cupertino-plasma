@@ -229,14 +229,12 @@ tỷ giá từ open.er-api.com, lưu đệm 12 giờ ở `~/.cache/cupertino-pla
 
 ### Hiệu ứng kiểu Compiz
 
-Bật sẵn; tắt từng cái trong Cài đặt → Màn hình nền & Dock → Hiệu ứng (`fx.burn`, `fx.glide`, `fx.cube`,
+Bật sẵn; tắt từng cái trong Cài đặt → Màn hình nền & Dock → Hiệu ứng (`fx.cube`,
 `switcher.style` trong `system.conf`). Hyprland (`hypr/conf/windowfx.lua`) phát sự kiện, Quickshell vẽ
-bằng hình chụp cửa sổ (`components/FxBurn.qml`, `FxGlide.qml`, `FxCube.qml`, `AppSwitcher.qml`).
+bằng hình chụp cửa sổ (`components/FxCube.qml`, `AppSwitcher.qml`).
 
 | Hiệu ứng | Khi nào | Ghi chú |
 |---|---|---|
-| Cháy khi đóng | Nút đỏ, Alt F4 | Đóng từ trong app (Ctrl Q, Ctrl W) thì app tự đóng, không có lửa. App hỏi "Lưu thay đổi?" thì cửa sổ vẫn còn sau khi lửa tắt |
-| Mở kiểu lượn | Cửa sổ nổi mới (từ 200×120) | Cửa sổ được đẩy tạm ra ngoài mép màn hình cho tới khi app vẽ xong, rồi mới lượn vào (không còn khung đen trống) |
 | Khối lập phương | `Ctrl Alt ←/→`, `Super 1..9`, vuốt ngang | Space đích được ghép từ hình nền + hình chụp từng cửa sổ |
 | Cover Flow | Alt Tab | Cửa sổ mới nhất của mỗi app, chụp trực tiếp |
 
