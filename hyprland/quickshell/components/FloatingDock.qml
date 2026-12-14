@@ -249,7 +249,7 @@ PanelWindow {
             && c.at[1] + c.size[1] > top && c.at[0] < right && c.at[0] + c.size[0] > left);
     }
     property bool revealed: false
-    readonly property bool popupOpen: downloadsPopup.visible || dockMenu.open || winPicker.open || dropArea.containsDrag
+    readonly property bool popupOpen: downloadsPopup.visible || dockMenu.open || winPicker.open || preview.open || dropArea.containsDrag
     readonly property bool hidden: windowTouches && !revealed && !popupOpen && !ShellState.launchpadOpen
 
     Timer { id: revealTimer; interval: 90; onTriggered: dock.revealed = true }
@@ -381,8 +381,10 @@ PanelWindow {
                         stack: cell.modelData.kind === "downloads" && Prefs.dockDownloadsStack ? dock.dlFiles : []
                         dropHover: dock.dropIndex === cell.index
                         Connections { target: dock; function onBounceRequested(i) { if (i === cell.index) icon.bounce() } }
+                        onHoveredChanged: dock.iconHover(icon, cell.modelData, hovered, wins.length)
 
                         onClicked: mouse => {
+                            dock.closePreview();
                             const m = cell.modelData;
                             if (mouse.button === Qt.RightButton && m.kind === "app") {
                                 dockMenu.show(icon, m, wins, entry);
@@ -423,7 +425,7 @@ PanelWindow {
         property var wins: []
         property var entry: null
         readonly property bool pinnedItem: (item.key || "").startsWith("pin:")
-        function show(it, m, w, e) { anchorItem = it; item = m; wins = w; entry = e; open = true }
+        function show(it, m, w, e) { dock.closePreview(); anchorItem = it; item = m; wins = w; entry = e; open = true }
         visible: open
         color: "transparent"
         anchor.window: dock
@@ -491,6 +493,156 @@ PanelWindow {
         }
     }
 
+    // ── Xem trước cửa sổ: rê chuột lên icon app đang chạy ~0,45 s → ảnh chụp từng cửa sổ phía trên icon.
+    // Bấm ảnh → tới cửa sổ đó (Apps.bringHere), × → đóng cửa sổ. Ảnh chụp MỘT lần lúc mở (live: false),
+    // không chụp liên tục (tốn CPU). Khi có cửa sổ vừa đóng thì tạm nhả mọi ảnh chụp 0,5 s: chụp đúng lúc
+    // cửa sổ đang đóng có thể làm Quickshell crash (MacShell ghi nhận lỗi này với Hyprland 0.56).
+    // Tắt trong Cài đặt → Màn hình nền & Dock → Xem trước cửa sổ.
+    property Item pvIcon: null
+    property var pvModel: null
+    function iconHover(it, m, on, nWins) {
+        if (on && Prefs.dockPreviews && m.kind === "app" && nWins > 0 && !dockMenu.open && !winPicker.open) {
+            pvLeave.stop();
+            dock.pvIcon = it; dock.pvModel = m;
+            if (preview.open) preview.show(it, m);     // đang mở → chuyển ngay sang app khác
+            else pvEnter.restart();
+        } else {
+            pvEnter.stop();
+            if (preview.open) pvLeave.restart();
+        }
+    }
+    function closePreview() { pvEnter.stop(); pvLeave.stop(); preview.open = false }
+    Timer { id: pvEnter; interval: 450; onTriggered: if (dock.pvIcon && !dockMenu.open && !winPicker.open) preview.show(dock.pvIcon, dock.pvModel) }
+    Timer { id: pvLeave; interval: 260; onTriggered: if (!pvHover.hovered) preview.open = false }
+    function toplevelFor(addr) {
+        const a = String(addr || "").replace(/^0x/, "");
+        const t = Hyprland.toplevels.values.find(t => String(t.address || "").replace(/^0x/, "") === a);
+        return t ? t.wayland : null;
+    }
+    property bool captureHold: false
+    Timer { id: captureRelease; interval: 500; onTriggered: dock.captureHold = false }
+    Connections {
+        target: Hyprland
+        function onRawEvent(ev) {
+            if (ev.name === "closewindow") { dock.captureHold = true; captureRelease.restart() }
+        }
+    }
+
+    PopupWindow {
+        id: preview
+        property bool open: false
+        property Item anchorItem: null
+        property var item: ({})
+        readonly property var wins: { Apps.clients; return open ? dock.windowsFor(item).slice(0, 6) : [] }
+        function show(it, m) { anchorItem = it; item = m; open = true }
+        onWinsChanged: if (open && wins.length === 0) open = false
+        visible: open
+        color: "transparent"
+        anchor.window: dock
+        anchor.item: anchorItem
+        anchor.edges: Edges.Top
+        anchor.gravity: Edges.Top
+        anchor.margins.top: -10
+        implicitWidth: Math.max(160, pvRow.implicitWidth + 24)
+        implicitHeight: pvRow.implicitHeight + 24
+
+        HoverHandler {
+            id: pvHover
+            onHoveredChanged: if (hovered) pvLeave.stop(); else pvLeave.restart()
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radiusPanel
+            color: Theme.glassStrong
+            border.width: 1
+            border.color: Theme.border
+
+            Row {
+                id: pvRow
+                x: 12; y: 12
+                spacing: 10
+                Repeater {
+                    model: preview.wins
+                    delegate: Item {
+                        id: card
+                        required property var modelData
+                        readonly property bool minimized: Apps.isMinimized(modelData)
+                        readonly property real aspect: modelData.size && modelData.size[1] > 0 ? modelData.size[0] / modelData.size[1] : 1.6
+                        readonly property int thumbH: 110
+                        width: Math.round(Math.max(90, Math.min(220, thumbH * aspect)))
+                        height: thumbH + 24
+
+                        Rectangle {
+                            id: thumb
+                            width: parent.width; height: card.thumbH
+                            radius: 8
+                            clip: true
+                            color: Theme.fg(0.06)
+                            border.width: cma.containsMouse ? 2 : 1
+                            border.color: cma.containsMouse ? Theme.accent : Theme.border
+                            ScreencopyView {
+                                id: shot
+                                anchors.fill: parent
+                                anchors.margins: 1
+                                live: false
+                                captureSource: preview.open && !card.minimized && !dock.captureHold
+                                    ? dock.toplevelFor(card.modelData.address) : null
+                            }
+                            IconImage {
+                                visible: !shot.hasContent
+                                anchors.centerIn: parent
+                                implicitSize: 44
+                                source: Apps.iconFor(card.modelData.class)
+                                opacity: card.minimized ? 0.6 : 1
+                            }
+                        }
+                        Text {
+                            textFormat: Text.PlainText
+                            anchors.top: thumb.bottom; anchors.topMargin: 6
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            text: (card.minimized ? Tr.t("Minimized · ", "Đã thu nhỏ · ") : "") + (card.modelData.title || preview.item.name || "")
+                            color: card.minimized ? Theme.textDim : Theme.text
+                            font.family: Theme.font; font.pixelSize: 11
+                        }
+                        MouseArea {
+                            id: cma
+                            anchors.fill: thumb
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                            onClicked: mouse => {
+                                preview.open = false;
+                                if (mouse.button === Qt.MiddleButton)
+                                    Apps.dispatch(`hl.dsp.window.close({ window = "address:${card.modelData.address}" })`);
+                                else Apps.bringHere(card.modelData);
+                            }
+                        }
+                        // nút đóng (×) góc trên trái, hiện khi rê chuột lên ảnh
+                        Rectangle {
+                            visible: cma.containsMouse || xma.containsMouse
+                            x: 6; y: 6
+                            width: 18; height: 18; radius: 9
+                            color: xma.containsMouse ? "#ff5f57" : Qt.rgba(0, 0, 0, 0.55)
+                            Text {
+                                anchors.centerIn: parent
+                                text: "×"
+                                color: "white"
+                                font.pixelSize: 14; font.bold: true
+                            }
+                            MouseArea {
+                                id: xma
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: Apps.dispatch(`hl.dsp.window.close({ window = "address:${card.modelData.address}" })`)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // IPC: mở bảng chọn cửa sổ của một app từ ngoài (phím tắt, kiểm thử):
     //   quickshell ipc call dock windows google-chrome     (id .desktop hoặc một phần tên app)
     IpcHandler {
@@ -507,6 +659,20 @@ PanelWindow {
             winPicker.show(it, dock.items[i], it.entry);
             return "ok";
         }
+        // quickshell ipc call dock previews code      (mở bảng xem trước như khi rê chuột; "" = đóng)
+        function previews(app: string): string {
+            if (app === "") { dock.closePreview(); return "closed"; }
+            const q = app.toLowerCase();
+            const i = dock.items.findIndex(m => m.kind === "app"
+                && ((m.entryId || m.appKey || "").toLowerCase() === q || (m.name || "").toLowerCase().includes(q)));
+            if (i < 0) return "not found";
+            const cellItem = Array.from(row.children).find(c => c.modelData && c.modelData.key === dock.items[i].key);
+            const it = cellItem ? Array.from(cellItem.children).find(c => c.wins !== undefined) : null;
+            if (!it || it.wins.length === 0) return "no windows";
+            dock.revealed = true;
+            preview.show(it, dock.items[i]);
+            return "windows: " + it.wins.length;
+        }
     }
 
     // ── Bảng chọn cửa sổ (bấm trái icon của app có ≥ 2 cửa sổ), kính mờ ngay trên icon ──
@@ -520,7 +686,7 @@ PanelWindow {
         property var entry: null
         // danh sách sống: cập nhật khi cửa sổ đóng / đổi tiêu đề trong lúc bảng đang mở
         readonly property var wins: { Apps.clients; return open ? dock.windowsFor(item) : [] }
-        function show(it, m, e) { anchorItem = it; item = m; entry = e; open = true }
+        function show(it, m, e) { dock.closePreview(); anchorItem = it; item = m; entry = e; open = true }
         onWinsChanged: if (open && wins.length === 0) open = false
         visible: open
         color: "transparent"
