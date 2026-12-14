@@ -31,6 +31,10 @@ ShellRoot {
     }
     Variants {
         model: Quickshell.screens
+        DesktopIcons {}   // tệp trong thư mục Desktop (Cài đặt → Màn hình nền & Dock)
+    }
+    Variants {
+        model: Quickshell.screens
         HotCorners {}     // góc nóng (Cài đặt → Màn hình nền & Dock)
     }
 
