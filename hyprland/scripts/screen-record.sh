@@ -8,6 +8,7 @@
 # Không thu âm thanh; đặt CUPERTINO_RECORD_AUDIO=1 để thu âm thanh hệ thống (loa đang dùng).
 # Trạng thái báo cho Menu Bar qua: quickshell ipc call recording set <0|1> <giây bắt đầu>
 set -uo pipefail
+. "$(dirname "$(readlink -f "$0")")/lib-lang.sh"
 
 RUN="${XDG_RUNTIME_DIR:-/tmp}"
 PIDF="$RUN/cupertino-recording.pid"     # dòng 1: pid wf-recorder · dòng 2: tệp video · dòng 3: giây bắt đầu
@@ -33,8 +34,8 @@ stop() {
   tell_shell 0
   if [[ -s $file ]]; then
     (
-      act=$(timeout 120 notify-send -a "Screen Recording" -i video-x-generic -A open="Mở" -A folder="Hiện trong thư mục" \
-            "Đã lưu bản quay màn hình" "$(basename "$file")" 2>/dev/null) || true
+      act=$(timeout 120 notify-send -a "Screen Recording" -i video-x-generic -A open="$(t "Open" "Mở")" -A folder="$(t "Show in Folder" "Hiện trong thư mục")" \
+            "$(t "Screen recording saved" "Đã lưu bản quay màn hình")" "$(basename "$file")" 2>/dev/null) || true
       case $act in
         open) xdg-open "$file" ;;
         folder) gio open "$(dirname "$file")" ;;
@@ -42,12 +43,12 @@ stop() {
     ) >/dev/null 2>&1 &
     disown
   else
-    notify "Quay màn hình lỗi" "Không có video nào được ghi."
+    notify "$(t "Screen recording failed" "Quay màn hình lỗi")" "$(t "No video was recorded." "Không có video nào được ghi.")"
   fi
 }
 
 start() {
-  command -v wf-recorder >/dev/null || { notify "Thiếu wf-recorder" "sudo dnf install wf-recorder"; exit 1; }
+  command -v wf-recorder >/dev/null || { notify "$(t "wf-recorder is missing" "Thiếu wf-recorder")" "sudo dnf install wf-recorder"; exit 1; }
   # bấm vào một màn hình (-o) = cả màn hình; kéo = một vùng; Esc = huỷ
   local geom; geom=$(slurp -o -d -b '#00000055' -c '#ffffffcc' -w 1) || exit 0
   local vids; vids=$(xdg-user-dir VIDEOS 2>/dev/null); [[ -n $vids && $vids != "$HOME" ]] || vids="$HOME/Videos"
@@ -79,7 +80,7 @@ start() {
     fi
     rm -f "$file"                                    # bộ mã hoá này không chạy được → thử cái sau
   done
-  notify "Quay màn hình lỗi" "$(tail -3 "$RUN/cupertino-recording.log")"
+  notify "$(t "Screen recording failed" "Quay màn hình lỗi")" "$(tail -3 "$RUN/cupertino-recording.log")"
   exit 1
 }
 
