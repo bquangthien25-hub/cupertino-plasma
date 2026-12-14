@@ -40,7 +40,7 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 10
         SButton { text: Tr.t("System Report…", "Báo cáo hệ thống…"); onClicked: ShellState.settingsPane = "systemreport" }
-        SButton { text: "GitHub…"; onClicked: Qt.openUrlExternally("https://github.com/bquangthien25-hub/cupertino-plasma") }
+        SButton { text: "GitHub…"; onClicked: Qt.openUrlExternally("https://github.com/bquangthien25-hub/macland") }
     }
     // Trình cài đặt có giao diện (setup.sh): cập nhật, gỡ
     SButton {

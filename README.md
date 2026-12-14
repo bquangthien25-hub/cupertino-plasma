@@ -1,8 +1,10 @@
-# Cupertino Plasma
+# MacLand
 
 **Dùng Linux nhưng mê cái gọn gàng của macOS? Đây là bản desktop dành cho bạn.**
+MacLand (trước đây là *Cupertino Plasma*) biến Hyprland trên Fedora thành một chiếc "Mac":
+Dock, Launchpad, Mission Control, widget, Liquid Glass.
 
-![Desktop Cupertino Plasma: Menu Bar, Dock, widget và cửa sổ với ba nút đèn giao thông](docs/screenshots/windows.jpg)
+![Desktop MacLand: Menu Bar, Dock, widget và cửa sổ với ba nút đèn giao thông](docs/screenshots/windows.jpg)
 
 > [English below](#english) · Không liên quan đến Apple Inc. — xem [CREDITS.md](CREDITS.md).
 
@@ -138,7 +140,7 @@ Cài xong **đừng xoá thư mục đó**: desktop dùng trực tiếp từ nó
 Chạy bằng tài khoản thường, **không** dùng `sudo`. Trình cài tự hỏi mật khẩu khi cần.
 
 ```bash
-git clone https://github.com/bquangthien25-hub/cupertino-plasma.git ~/cupertino-plasma
+git clone https://github.com/bquangthien25-hub/macland.git ~/cupertino-plasma
 cd ~/cupertino-plasma
 ./install.sh --all
 ```
@@ -244,7 +246,7 @@ It runs on Hyprland with its own Quickshell-based shell. So far it has been used
 Or from a terminal, as your normal user (not `sudo`):
 
 ```bash
-git clone https://github.com/bquangthien25-hub/cupertino-plasma.git ~/cupertino-plasma
+git clone https://github.com/bquangthien25-hub/macland.git ~/cupertino-plasma
 cd ~/cupertino-plasma && ./install.sh --all
 ```
 
