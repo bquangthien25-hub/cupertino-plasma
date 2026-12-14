@@ -18,6 +18,8 @@ Singleton {
 
     // ── Chế độ Sáng / Tối (Cài đặt hệ thống → Giao diện) ──
     readonly property bool dark: Prefs.darkMode
+    // Kiểu kính: Liquid Glass (mặc định, trong hơn + viền sáng, components/LiquidGlass.qml) hoặc Mờ (cũ)
+    readonly property bool liquid: Prefs.glassStyle !== "frosted"
     // Lớp phủ trung tính: trắng trên nền tối, đen (nhạt hơn) trên nền sáng — như macOS.
     function fg(a) { return dark ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0, 0, Math.min(1, a * 0.65)) }
 
@@ -32,8 +34,10 @@ Singleton {
     readonly property color yellow: dark ? "#ffd60a" : "#ffcc00"
 
     readonly property color barBg: dark ? Qt.rgba(0.11, 0.11, 0.12, 0.45) : Qt.rgba(0.97, 0.97, 0.98, 0.5)
-    readonly property color glass: dark ? Qt.rgba(0.14, 0.14, 0.16, 0.62) : Qt.rgba(0.96, 0.96, 0.98, 0.68)        // panel lớn (Dock, CC, Spotlight)
-    readonly property color glassStrong: dark ? Qt.rgba(0.12, 0.12, 0.14, 0.82) : Qt.rgba(0.95, 0.95, 0.97, 0.88)  // menu thả xuống
+    readonly property color glass: liquid ? (dark ? Qt.rgba(0.13, 0.13, 0.15, 0.42) : Qt.rgba(0.97, 0.97, 0.99, 0.5))
+                                          : (dark ? Qt.rgba(0.14, 0.14, 0.16, 0.62) : Qt.rgba(0.96, 0.96, 0.98, 0.68))        // panel lớn (Dock, CC, Spotlight)
+    readonly property color glassStrong: liquid ? (dark ? Qt.rgba(0.12, 0.12, 0.14, 0.7) : Qt.rgba(0.96, 0.96, 0.98, 0.78))
+                                                : (dark ? Qt.rgba(0.12, 0.12, 0.14, 0.82) : Qt.rgba(0.95, 0.95, 0.97, 0.88))  // menu thả xuống
     readonly property color tile: fg(0.08)               // thẻ trong Control Center
     readonly property color tileHover: fg(0.14)
     readonly property color hover: fg(0.12)

@@ -39,6 +39,7 @@ Scope {
                     height: Math.max(64, content.implicitHeight + 22)
                     radius: Theme.radiusPanel
                     color: Theme.glass
+                    LiquidGlass { radius: parent.radius }
                     border.width: 1
                     border.color: Theme.border
                     opacity: 0

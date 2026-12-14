@@ -96,6 +96,7 @@ Scope {
             anchors.fill: parent
             radius: 22
             color: Theme.glass
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
             opacity: root.active ? 1 : 0

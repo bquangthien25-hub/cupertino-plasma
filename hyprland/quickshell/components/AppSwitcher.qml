@@ -122,6 +122,7 @@ Scope {
             height: win.iconSize + 24 + 34
             radius: 26
             color: Theme.glass
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
 
