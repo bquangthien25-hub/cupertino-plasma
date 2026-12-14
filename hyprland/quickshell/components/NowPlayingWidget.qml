@@ -177,7 +177,7 @@ WidgetCard {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             visible: root.synced.length === 0
-            text: root.player && root.player.trackAlbum ? root.player.trackAlbum : (root.player ? root.player.identity : "")
+            text: root.player && root.player.trackAlbum ? root.player.trackAlbum : ""
             color: Theme.textDim
             elide: Text.ElideRight
             font.family: Theme.font; font.pixelSize: 12
