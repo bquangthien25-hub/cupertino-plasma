@@ -14,6 +14,7 @@ import qs.services
 //    + Menu Bar và Dock cắt từ mặt A.
 // 3. Che màn hình bằng khối, gọi cupertino_fx_cube_go để chuyển Space thật (không animation) bên dưới.
 // 4. Xoay 90° (thu nhỏ nhẹ ở giữa chừng để thấy cả hai mặt như Compiz), xong thì gỡ lớp phủ.
+// Tệp này cũng báo cho Hyprland là lớp hiệu ứng đã sẵn sàng (cupertino_fx_ready).
 Scope {
     id: root
 
@@ -39,9 +40,12 @@ Scope {
         }
     }
 
+    function announce() { Quickshell.execDetached(["hyprctl", "eval", "cupertino_fx_ready(true)"]) }
+    Component.onCompleted: announce()
     Connections {
         target: Hyprland
         function onRawEvent(ev) {
+            if (ev.name === "configreloaded") { root.announce(); return; }
             if (ev.name !== "custom") return;
             const d = ev.data || "";
             if (d.startsWith("cupertino:fx:cube:")) root.start(d.slice(18));
