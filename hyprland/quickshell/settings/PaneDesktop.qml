@@ -24,6 +24,11 @@ Column {
             subtitle: Tr.t("Off: folder icon · On: the newest files stacked", "Tắt: icon thư mục · Bật: chồng các tệp mới nhất")
             MacSwitch { checked: Prefs.dockDownloadsStack; onToggled: v => Prefs.set("dockDownloadsStack", v ? "on" : "off") }
         }
+        SRow {
+            title: Tr.t("Show window previews", "Xem trước cửa sổ")
+            subtitle: Tr.t("Point at a running app to see its windows", "Rê chuột lên app đang chạy để xem các cửa sổ của nó")
+            MacSwitch { checked: Prefs.dockPreviews; onToggled: v => Prefs.set("dockPreviews", v ? "on" : "off") }
+        }
     }
     SGroup {
         title: Tr.t("Menu Bar", "Thanh menu")

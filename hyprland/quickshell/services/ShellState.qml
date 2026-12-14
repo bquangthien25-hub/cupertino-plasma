@@ -2,11 +2,35 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 
 // Trạng thái dùng chung giữa các thành phần (overlay nào đang mở…).
 Singleton {
     id: root
     property bool spotlightOpen: false
+
+    // ── Quay màn hình (scripts/screen-record.sh): nút ■ + thời gian trên Menu Bar ──
+    // Script báo qua IPC: quickshell ipc call recording set <0|1> <giây bắt đầu>. Quickshell khởi động
+    // lại giữa lúc đang quay (crash…) thì hỏi lại trạng thái một lần.
+    property bool recording: false
+    property real recordingSince: 0
+    IpcHandler {
+        target: "recording"
+        function set(on: string, since: string): void {
+            root.recording = on === "1";
+            root.recordingSince = Number(since) || Date.now() / 1000;
+        }
+    }
+    Process {
+        running: true
+        command: [Quickshell.env("HOME") + "/.local/share/cupertino-plasma/hyprland/scripts/screen-record.sh", "status"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = text.trim().match(/^recording (\d+)/);
+                if (m) { root.recording = true; root.recordingSince = Number(m[1]); }
+            }
+        }
+    }
     // Spotlight điều khiển từ IPC (script / kiểm thử): điền sẵn truy vấn, chạy kết quả đầu
     property string spotlightPrefill: ""
     property string spotlightTop: ""       // tên kết quả đang chọn (để kiểm thử qua IPC)
