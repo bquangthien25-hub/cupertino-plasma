@@ -1,4 +1,4 @@
--- Hyprland tối giản làm nền cho màn hình đăng nhập Cupertino (greeter/run.sh chạy file này).
+-- Hyprland tối giản làm nền cho màn hình đăng nhập MacLand (greeter/run.sh chạy file này).
 -- Chỉ có Quickshell (greeter/shell.qml): mỗi màn hình một lớp phủ, ô đăng nhập ở màn hình chính.
 -- Quickshell thoát (đã đăng nhập) → thoát Hyprland → greetd mở phiên của người dùng.
 local here = debug.getinfo(1, "S").source:match("^@(.*/)") or "./"

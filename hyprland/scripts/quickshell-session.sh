@@ -38,7 +38,7 @@ while :; do
   if ((now - start < 15)); then fast=$((fast + 1)); else fast=0; fi
   if ((fast >= 5)); then
     log "crash liên tục ngay khi mở — dừng"
-    notify-send -u critical -a "Cupertino Plasma" "Menu Bar và Dock không chạy được" \
+    notify-send -u critical -a "MacLand" "Menu Bar và Dock không chạy được" \
       "Quickshell crash liên tục. Xem nhật ký: $LOG" 2>/dev/null || true
     exit 1
   fi

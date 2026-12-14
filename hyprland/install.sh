@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-#  install.sh — Cupertino Plasma, phần Hyprland: liên kết cấu hình vào ~/.config (idempotent)
+#  install.sh — MacLand, phần Hyprland: liên kết cấu hình vào ~/.config (idempotent)
 #
 #  Cách dùng:
 #    ./install.sh               tạo symlink (sao lưu cấu hình cũ trước khi thay)
@@ -10,7 +10,7 @@
 #    ./install.sh --apps        + bộ app như macOS: App Store, Mail, Maps, ONLYOFFICE…
 #                                 và font Office (scripts/install-apps.sh, install-fonts.sh)
 #    ./install.sh --all         = --packages --themes --apps
-#    ./install.sh --login-screen + màn hình đăng nhập Cupertino thay GDM/SDDM (sudo,
+#    ./install.sh --login-screen + màn hình đăng nhập MacLand thay GDM/SDDM (sudo,
 #                                 scripts/greeter.sh; gỡ: scripts/greeter.sh uninstall)
 #
 #  Không đụng tới GNOME: environment.d/envvars.conf KHÔNG được link vào
@@ -263,7 +263,7 @@ if lspci 2>/dev/null | grep -qi "vga.*nvidia\|3d.*nvidia" && ! modinfo -n nvidia
 fi
 
 if ((LOGIN)); then
-  log "Màn hình đăng nhập Cupertino (cần sudo)"
+  log "Màn hình đăng nhập MacLand (cần sudo)"
   run bash "$DOTFILES/scripts/greeter.sh" install || { err "chưa đổi được màn hình đăng nhập"; fail=1; }
 fi
 

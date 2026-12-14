@@ -40,7 +40,7 @@ Column {
         onExited: code => {
             if (code !== 0) return;
             root.faceRev++;
-            // màn hình đăng nhập Cupertino (nếu đã cài) dùng cùng ảnh đại diện
+            // màn hình đăng nhập MacLand (nếu đã cài) dùng cùng ảnh đại diện
             Quickshell.execDetached([SysInfo.scripts + "/greeter.sh", "sync", "-q"]);
         }
     }

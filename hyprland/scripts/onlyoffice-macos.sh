@@ -36,7 +36,7 @@ for src in /var/lib/flatpak/exports/share/applications/org.onlyoffice.desktopedi
            /usr/share/applications/onlyoffice-desktopeditors.desktop; do
   [[ -f "$src" ]] || continue
   dst="$APPS/$(basename "$src")"
-  # tệp người dùng tự sửa (không có dấu của Cupertino) thì để yên
+  # tệp người dùng tự sửa (không có dấu của MacLand) thì để yên
   if [[ -f "$dst" ]] && ! grep -q '^X-Cupertino-Generated=onlyoffice-macos' "$dst"; then continue; fi
   mkdir -p "$APPS"
   sed -e '/--system-title-bar/!{

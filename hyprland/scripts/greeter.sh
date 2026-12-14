@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Màn hình đăng nhập Cupertino (greetd + Hyprland tối giản + Quickshell, mã ở hyprland/greeter/).
+# Màn hình đăng nhập MacLand (greetd + Hyprland tối giản + Quickshell, mã ở hyprland/greeter/).
 #   greeter.sh install     cài greetd, chép greeter vào /usr/share, đổi màn hình đăng nhập (cần sudo)
 #   greeter.sh uninstall   trả lại màn hình đăng nhập trước đó (GDM, SDDM, Plasma Login…)
 #   greeter.sh sync        chép hình nền + ảnh đại diện hiện tại cho màn hình đăng nhập (không cần sudo)
@@ -61,14 +61,14 @@ cmd_sync() {
     sync_to "$data/$me"
     [[ ${1:-} == -q ]] || ok "đã cập nhật hình nền + ảnh đại diện cho màn hình đăng nhập"
   elif [[ ${1:-} != -q ]]; then
-    warn "chưa cài màn hình đăng nhập Cupertino (greeter.sh install)"
+    warn "chưa cài màn hình đăng nhập MacLand (greeter.sh install)"
   fi
 }
 
 cmd_status() {
   local dm; dm="$(current_dm)"
   if [[ $dm == greetd.service ]] && grep -q cupertino-plasma "$conf" 2>/dev/null; then
-    ok "màn hình đăng nhập: Cupertino (greetd)"
+    ok "màn hình đăng nhập: MacLand (greetd)"
   else
     echo "màn hình đăng nhập: ${dm:-không rõ}"
   fi
@@ -105,7 +105,7 @@ cmd_test() {
 cmd_install() {
   [[ -f /etc/fedora-release ]] || die "chỉ hỗ trợ Fedora"
   local prev; prev="$(current_dm)"
-  echo "Cài màn hình đăng nhập Cupertino (cần sudo)…"
+  echo "Cài màn hình đăng nhập MacLand (cần sudo)…"
   # shellcheck source=lib-dnf.sh
   source "$(dirname "$(readlink -f "$0")")/lib-dnf.sh"
   CUPERTINO_REQUIRED="greetd quickshell" dnf_install_safe greetd greetd-selinux quickshell rsms-inter-fonts adwaita-cursor-theme \
@@ -142,7 +142,7 @@ cmd_install() {
   # cấu hình greetd (giữ bản gốc một lần)
   [[ -f $conf.cupertino-bak ]] || sudo cp -a "$conf" "$conf.cupertino-bak"
   sudo tee "$conf" >/dev/null <<EOF
-# Do Cupertino Plasma (hyprland/scripts/greeter.sh) ghi. Bản gốc: $conf.cupertino-bak
+# Do MacLand (hyprland/scripts/greeter.sh) ghi. Bản gốc: $conf.cupertino-bak
 [terminal]
 vt = 1
 
@@ -156,7 +156,7 @@ EOF
   # `enable --force` thay liên kết display-manager.service — KHÔNG gỡ GDM/SDDM, gỡ lại được
   sudo systemctl enable --force greetd.service
   [[ "$(current_dm)" == greetd.service ]] || die "không bật được greetd.service"
-  ok "màn hình đăng nhập: Cupertino (thay ${prev:-cũ}). Khởi động lại máy để thấy."
+  ok "màn hình đăng nhập: MacLand (thay ${prev:-cũ}). Khởi động lại máy để thấy."
   echo "  Thử trước không cần đăng xuất: $0 test"
   echo "  Lỡ có lỗi: Ctrl+Alt+F3 → đăng nhập → $0 uninstall"
 }

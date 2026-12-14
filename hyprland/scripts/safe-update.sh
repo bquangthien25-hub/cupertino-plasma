@@ -62,7 +62,7 @@ cmd_setup() {
         sudo snapper -c root set-config NUMBER_LIMIT=10 NUMBER_LIMIT_IMPORTANT=5 TIMELINE_CREATE=no
         sudo install -d /etc/dnf/libdnf5-plugins/actions.d
         sudo tee "$ACTIONS" >/dev/null <<'EOF'
-# Cupertino Plasma: snapshot Btrfs trước/sau mỗi giao dịch dnf (cupertino-update rollback để quay lại)
+# MacLand: snapshot Btrfs trước/sau mỗi giao dịch dnf (cupertino-update rollback để quay lại)
 pre_transaction::::/usr/bin/sh -c echo\ "tmp.cupertino_cmd=$(ps\ -o\ command\ --no-headers\ -p\ '${pid}')"
 pre_transaction::::/usr/bin/sh -c echo\ "tmp.cupertino_pre=$(snapper\ -c\ root\ create\ -t\ pre\ -c\ number\ -p\ -d\ '${tmp.cupertino_cmd}')"
 post_transaction::::/usr/bin/sh -c [\ -n\ "${tmp.cupertino_pre}"\ ]\ &&\ snapper\ -c\ root\ create\ -t\ post\ -c\ number\ --pre-number\ "${tmp.cupertino_pre}"\ -d\ "${tmp.cupertino_cmd}"\ ;\ echo\ tmp.cupertino_pre\ ;\ echo\ tmp.cupertino_cmd
@@ -72,7 +72,7 @@ EOF
     lock_stack
     # Quick Look xem tài liệu Office bằng ONLYOFFICE (xem scripts/office-preview.sh)
     if flatpak info org.onlyoffice.desktopeditors >/dev/null 2>&1 && ! rpm -q libreoffice-core >/dev/null 2>&1 \
-       && { [[ ! -e /usr/bin/libreoffice ]] || grep -q "Cupertino Plasma" /usr/bin/libreoffice; }; then
+       && { [[ ! -e /usr/bin/libreoffice ]] || grep -qE "Cupertino Plasma|MacLand" /usr/bin/libreoffice; }; then
         sudo install -m755 "$DIR/office-preview.sh" /usr/bin/libreoffice
         ok "Quick Look xem được .docx/.xlsx/.pptx (bằng ONLYOFFICE)"
     fi

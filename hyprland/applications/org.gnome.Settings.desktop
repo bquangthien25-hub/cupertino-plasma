@@ -1,6 +1,6 @@
 [Desktop Entry]
 # Bản ghi đè (dotfiles): mọi lối vào "Cài đặt" (Spotlight, Launchpad, Dock, app khác gọi
-# org.gnome.Settings) đều mở System Settings của Cupertino Plasma (Quickshell) — không cần
+# org.gnome.Settings) đều mở System Settings của MacLand (Quickshell) — không cần
 # gnome-control-center hay KDE. Không DBusActivatable: kích hoạt qua D-Bus sẽ gọi app GNOME.
 Type=Application
 Name=System Settings

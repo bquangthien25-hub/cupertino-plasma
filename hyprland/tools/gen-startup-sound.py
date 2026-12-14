@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Sinh tiếng khởi động của Cupertino Plasma (âm thanh tự tổng hợp, không lấy từ đâu):
+# Sinh tiếng khởi động của MacLand (âm thanh tự tổng hợp, không lấy từ đâu):
 # chuỗi chuông C5–E5–G5–C6 rải nhẹ, âm sắc chuông (bội âm hơi lệch) + tiếng vang ngắn.
 #   python3 tools/gen-startup-sound.py  →  sounds/startup.wav  (rồi ffmpeg → startup.oga)
 import math, os, wave

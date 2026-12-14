@@ -78,7 +78,7 @@ g++ -shared -fPIC -O2 -std=c++23 -Wno-narrowing $(pkg-config --cflags $DEPS) -I"
     ./*.cpp -o "$WORK/libhyprbars.so"
 install -Dm755 "$WORK/libhyprbars.so" "$OUT"
 
-# Plugin riêng của Cupertino: bật nút 🟡 thu nhỏ cho app GTK4/libadwaita (cùng cây header)
+# Plugin riêng của MacLand: bật nút 🟡 thu nhỏ cho app GTK4/libadwaita (cùng cây header)
 MIN_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/plugins/cupertino-minimize/main.cpp"
 MIN_OUT="$(dirname "$OUT")/libcupertino-minimize.so"
 if [[ -f "$MIN_SRC" ]]; then

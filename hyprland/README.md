@@ -1,4 +1,4 @@
-# Cupertino Plasma — phiên Hyprland (Fedora) · beta
+# MacLand — phiên Hyprland (Fedora) · beta
 
 > **Bản thử nghiệm.** Xem danh sách đã/chưa kiểm chứng và giới hạn đã biết trong
 > [README chính](../README.vi.md#giới-hạn-hiện-tại).
@@ -14,7 +14,7 @@ Chạy song song với GNOME: GNOME không bị thay đổi.
 
 **Bằng giao diện:** chạy `setup.sh` ở thư mục gốc repo → Cài đặt.
 Sau khi cài: *Cài đặt hệ thống → Giới thiệu → Cập nhật hoặc gỡ…*,
-hoặc mở app **Cupertino Plasma** trong Launchpad.
+hoặc mở app **MacLand** trong Launchpad.
 
 **Bằng dòng lệnh:**
 
@@ -61,7 +61,7 @@ Cấu hình cũ bị thay được chuyển vào `~/.config_backup_<thời gian>
 Sau đó đăng xuất và chọn session **"Hyprland"** ở màn hình đăng nhập
 (không chọn "Hyprland (uwsm)").
 
-### Màn hình đăng nhập Cupertino (tuỳ chọn)
+### Màn hình đăng nhập MacLand (tuỳ chọn)
 
 Thay GDM bằng màn hình đăng nhập kiểu macOS, cùng bố cục với màn hình khoá: hình nền của bạn
 làm mờ, ngày + giờ lớn, ảnh đại diện + tên + ô mật khẩu (gõ sai thì ô rung), nút Ngủ / Khởi động

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-#  uninstall.sh — gỡ phần Hyprland của Cupertino Plasma
+#  uninstall.sh — gỡ phần Hyprland của MacLand
 #
 #  Xoá các liên kết/file mà hyprland/install.sh tạo trong thư mục nhà, khôi phục bản sao lưu
 #  gần nhất (~/.config_backup_*) nếu có. KHÔNG gỡ gói hệ thống, theme, app đã cài và không
@@ -40,7 +40,7 @@ restore() {
   done
   return 1
 }
-# xoá symlink chỉ khi nó trỏ vào bản Hyprland của Cupertino Plasma
+# xoá symlink chỉ khi nó trỏ vào bản Hyprland của MacLand
 unlink_ours() {
   local dst="$1" t
   [[ -L "$dst" ]] || return 0
@@ -73,7 +73,7 @@ say "Xoá file sinh ra"
 for f in "$CONFIG/qt6ct/qt6ct.conf" "$CONFIG/qt5ct/qt5ct.conf" \
          "$HOME/.local/share/applications/org.gnome.Settings.desktop" \
          "$HOME/.local/share/applications/cupertino-appimage.desktop"; do
-  if [[ -f "$f" ]] && grep -qs -e "cupertino" -e "Cupertino" -e "macOS-" -e "Hyprland" "$f"; then
+  if [[ -f "$f" ]] && grep -qs -e "cupertino" -e "Cupertino" -e "MacLand" -e "macOS-" -e "Hyprland" "$f"; then
     run rm -f "$f" && ok "xoá ${f/#$HOME/\~}"; restore "$f" || true
   fi
 done
@@ -111,7 +111,7 @@ if ((PURGE)); then
          "$CONFIG/cupertino-plasma/appearance.applied" "$CONFIG/cupertino-plasma/hyprland.env"
 fi
 
-# Màn hình đăng nhập Cupertino (greetd) chạy mã trong /usr/share/cupertino-plasma → trả lại
+# Màn hình đăng nhập MacLand (greetd) chạy mã trong /usr/share/cupertino-plasma → trả lại
 # màn hình đăng nhập cũ (GDM/SDDM…), không thì gỡ xong vẫn đăng nhập bằng giao diện của bản này
 if grep -q cupertino-plasma /etc/greetd/config.toml 2>/dev/null; then
   say "Trả lại màn hình đăng nhập cũ (cần sudo)"
@@ -122,12 +122,12 @@ fi
 if [[ -L "$STABLE" ]]; then
   run rm -f "$STABLE" && ok "xoá ${STABLE/#$HOME/\~}"
 fi
-run rm -f "$CONFIG/cupertino-plasma/edition" "$HOME/.local/share/applications/cupertino-setup.desktop"
+run rm -f "$CONFIG/cupertino-plasma/edition" "$HOME/.local/share/applications/cupertino-setup.desktop" "$HOME/.local/share/applications/macland.desktop"
 ((DRY)) || systemctl --user daemon-reload 2>/dev/null || true
 
 echo
 echo "Đã gỡ bản Hyprland. Gói, theme và app đã cài được giữ lại; AppImage của bạn vẫn ở ~/Applications."
 echo "Đăng xuất và chọn phiên khác ở màn hình đăng nhập."
-if grep -q "Cupertino Plasma" /usr/bin/libreoffice 2>/dev/null; then
+if grep -qE "Cupertino Plasma|MacLand" /usr/bin/libreoffice 2>/dev/null; then
   echo "Quick Look cho tài liệu Office (/usr/bin/libreoffice, dùng ONLYOFFICE) vẫn còn — gỡ bằng: sudo rm /usr/bin/libreoffice"
 fi

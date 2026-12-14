@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
-// Màn hình đăng nhập Cupertino — greeter cho greetd:
+// Màn hình đăng nhập MacLand — greeter cho greetd:
 //   greetd → greeter/run.sh → start-hyprland -- -c greeter/hyprland.lua → quickshell -p greeter/
 // Mỗi màn hình một lớp phủ toàn màn hình (đúng scale HiDPI); ô đăng nhập ở màn hình đang có con trỏ
 // lúc khởi động, màn hình khác chỉ có hình nền như macOS. Cài / gỡ / chạy thử: scripts/greeter.sh
@@ -24,7 +24,7 @@ ShellRoot {
     LazyLoader {
         active: shell.windowed
         FloatingWindow {
-            title: "Cupertino Login (test)"
+            title: "MacLand Login (test)"
             color: "#101014"
             implicitWidth: 1440
             implicitHeight: 900

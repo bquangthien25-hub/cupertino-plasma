@@ -14,7 +14,7 @@ rule({ -- sửa lỗi kéo-thả XWayland
     no_focus = true,
 })
 rule({ name = "dialogs-float", match = { modal = true }, float = true, center = true })
--- Hộp thoại zenity/kdialog (trình cài Cupertino Plasma setup.sh…): giữ đúng cỡ app yêu cầu,
+-- Hộp thoại zenity/kdialog (trình cài MacLand setup.sh…): giữ đúng cỡ app yêu cầu,
 -- không phóng lên 75% màn hình như cửa sổ thường.
 -- Quick Look (Sushi, bấm Space trong Finder/Nautilus): cỡ theo nội dung, giữa màn hình, nổi trên cùng
 rule({ name = "quick-look", match = { class = "^org\\.gnome\\.NautilusPreviewer$" },

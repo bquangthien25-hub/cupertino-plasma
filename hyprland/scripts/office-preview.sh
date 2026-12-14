@@ -23,7 +23,7 @@ while (($#)); do
 done
 
 if [[ -z $fmt ]]; then
-    echo "Đây là trình xem nhanh tài liệu của Cupertino Plasma (dùng ONLYOFFICE), không phải LibreOffice." >&2
+    echo "Đây là trình xem nhanh tài liệu của MacLand (dùng ONLYOFFICE), không phải LibreOffice." >&2
     command -v flatpak >/dev/null && exec flatpak run "$APP" "${files[@]}"
     exit 1
 fi
