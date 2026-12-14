@@ -86,6 +86,10 @@ riêng. Bạn vẫn là chủ hoàn toàn chiếc máy Linux của mình.
 - Quay màn hình: `Super Alt R` chọn màn hình rồi quay, bấm lần nữa để dừng. Menu Bar hiện nút đỏ
   đếm giờ, bấm vào cũng dừng. Video lưu vào Video/Screen Recordings.
 - Lịch sử clipboard (`Super V`): tìm lại mọi thứ đã copy, cả ảnh, Enter là dán thẳng vào app.
+- Liquid Glass như macOS Tahoe: Dock, menu, Control Center, Spotlight… trong hơn, mép kính bắt sáng.
+  Thích kiểu cũ thì chọn "Mờ" trong Cài đặt → Giao diện.
+- Widget Đang phát: ảnh bìa, điều khiển nhạc và lời bài hát chạy theo nhạc (Spotify, YouTube, mọi
+  trình phát hỗ trợ MPRIS).
 - Tệp trong thư mục Desktop hiện ngay trên màn hình nền, xếp từ góc phải như Mac: nhấp đúp để mở,
   chuột phải để hiện trong Finder hoặc bỏ vào Thùng rác.
 - Emoji (`Super .`): gõ "tim", "cuoi", "heart"… là ra, Enter để chèn.
@@ -207,6 +211,8 @@ It goes beyond a theme pack:
 - a magnifying Dock with one icon per app and a dot for each window;
 - Launchpad, Control Center and a notification center;
 - Spotlight that finds files by name and content and converts units and currencies;
+- Liquid Glass panels with light-catching edges, like macOS Tahoe (or the classic frosted look);
+- a Now Playing widget with time-synced lyrics;
 - files from your Desktop folder shown on the desktop, macOS-style;
 - clipboard history with image previews (`Super V`) and an emoji picker (`Super .`);
 - drag files onto Dock icons, plus a Downloads stack;

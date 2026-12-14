@@ -164,6 +164,7 @@ PanelWindow {
                                     y: bg.height - 30; height: 38
                                     radius: Theme.radiusPanel
                                     color: Theme.glass
+                                    LiquidGlass { radius: parent.radius }
                                     border.width: 1; border.color: Theme.border
                                     opacity: 0.7
                                 }
@@ -173,6 +174,7 @@ PanelWindow {
                                     height: Math.max(62, content.implicitHeight + 22)
                                     radius: Theme.radiusPanel
                                     color: Theme.glass
+                                    LiquidGlass { radius: parent.radius }
                                     border.width: 1; border.color: Theme.border
                                     HoverHandler { id: hov }
 

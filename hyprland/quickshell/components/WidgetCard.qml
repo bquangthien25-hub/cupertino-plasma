@@ -13,6 +13,7 @@ Rectangle {
     height: unit
     radius: 22
     color: Theme.glass
+    LiquidGlass { radius: parent.radius }
     border.width: 1
     border.color: Theme.fg(0.10)
     clip: true

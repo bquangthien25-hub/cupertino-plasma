@@ -318,6 +318,7 @@ PanelWindow {
             Behavior on y { NumberAnimation { duration: Theme.animNormal + 60; easing.type: Easing.OutCubic } }
             radius: Theme.radiusPanel
             color: Theme.glass
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
         }
@@ -446,6 +447,7 @@ PanelWindow {
             anchors.fill: parent
             radius: Theme.radiusMenu
             color: Theme.glassStrong
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
             Column {
@@ -554,6 +556,7 @@ PanelWindow {
             anchors.fill: parent
             radius: Theme.radiusPanel
             color: Theme.glassStrong
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
 
@@ -708,6 +711,7 @@ PanelWindow {
             anchors.fill: parent
             radius: Theme.radiusPanel
             color: Theme.glassStrong
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
 
@@ -851,6 +855,7 @@ PanelWindow {
             anchors.fill: parent
             radius: Theme.radiusPanel
             color: Theme.glassStrong
+            LiquidGlass { radius: parent.radius }
             border.width: 1
             border.color: Theme.border
             Text {
