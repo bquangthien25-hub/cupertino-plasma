@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Io
 import qs
 import qs.components
 import qs.services
@@ -32,8 +33,8 @@ Column {
     }
     SGroup {
         title: Tr.t("Menu Bar", "Thanh menu")
-        footer: Tr.t("Live: the notch grows while music plays; point at it for playback controls.",
-                     "Động: tai thỏ mở rộng khi đang phát nhạc; rê chuột vào để điều khiển nhạc.")
+        footer: Tr.t("Live: the notch grows while music plays. Logo: click Custom… again to pick another picture (a square PNG or SVG works best).",
+                     "Động: tai thỏ mở rộng khi đang phát nhạc. Logo: bấm Tự chọn… lần nữa để đổi ảnh khác (nên dùng PNG/SVG vuông).")
         SRow {
             title: Tr.t("Automatically hide and show the menu bar", "Tự động ẩn và hiện thanh menu")
             subtitle: Tr.t("Point at the top edge of the screen to show it", "Đưa chuột chạm mép trên màn hình để hiện")
@@ -52,6 +53,87 @@ Column {
                 options: [{ value: "off", label: Tr.t("Off", "Tắt") }, { value: "static", label: Tr.t("Static", "Tĩnh") },
                           { value: "live", label: Tr.t("Live", "Động") }]
                 onPicked: v => Prefs.set("notch", v)
+            }
+        }
+        // Logo góc trái: Apple · distro · MacLand · ảnh tự chọn
+        Item {
+            width: parent.width
+            height: 132
+            Rectangle { x: 12; width: parent.width - 24; height: 1; color: Theme.fg(0.07) }
+            Text {
+                x: 12; y: 12
+                textFormat: Text.PlainText
+                text: Tr.t("Menu bar logo", "Logo trên thanh menu")
+                color: Theme.text; font.family: Theme.font; font.pixelSize: 13
+            }
+            Row {
+                x: 12; y: 40
+                spacing: 12
+                Repeater {
+                    model: [{ kind: "apple", en: "Apple", vi: "Apple" },
+                            { kind: "distro", en: Distro.name || "Distro", vi: Distro.name || "Distro" },
+                            { kind: "macland", en: "MacLand", vi: "MacLand" },
+                            { kind: "custom", en: "Custom…", vi: "Tự chọn…" }]
+                    delegate: Column {
+                        id: lt
+                        required property var modelData
+                        readonly property bool on: Prefs.menuLogo === modelData.kind
+                        spacing: 5
+                        Rectangle {
+                            width: 86; height: 56; radius: 8
+                            color: ltMa.containsMouse && !lt.on ? Theme.fg(0.10) : Theme.fg(0.06)
+                            border.width: lt.on ? 2 : 1
+                            border.color: lt.on ? Theme.accent : Theme.fg(0.12)
+                            Rectangle {   // thanh menu thu nhỏ
+                                x: 6; y: 6; width: parent.width - 12; height: 20; radius: 4
+                                color: Theme.dark ? "#2c2c2e" : "#e5e5ea"
+                                MenuLogo {
+                                    x: 4; anchors.verticalCenter: parent.verticalCenter
+                                    kind: lt.modelData.kind; size: 13
+                                    visible: lt.modelData.kind !== "custom" || Prefs.menuLogoPath !== ""
+                                }
+                                Glyph {
+                                    x: 5; anchors.verticalCenter: parent.verticalCenter
+                                    visible: lt.modelData.kind === "custom" && Prefs.menuLogoPath === ""
+                                    code: 0xF0415; size: 12; color: Theme.textDim
+                                }
+                                Row {
+                                    x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+                                    Repeater { model: 3; Rectangle { width: 12; height: 3; radius: 1.5; color: Theme.fg(0.3) } }
+                                }
+                            }
+                            MouseArea {
+                                id: ltMa
+                                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (lt.modelData.kind === "custom" && (Prefs.menuLogoPath === "" || lt.on)) logoPicker.running = true;
+                                    else Prefs.set("menuLogo", lt.modelData.kind);
+                                }
+                            }
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 86; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                            text: Tr.t(lt.modelData.en, lt.modelData.vi)
+                            color: lt.on ? Theme.text : Theme.textDim
+                            font.family: Theme.font; font.pixelSize: 11; font.weight: lt.on ? Font.DemiBold : Font.Normal
+                        }
+                    }
+                }
+            }
+            Process {
+                id: logoPicker
+                command: ["zenity", "--file-selection", "--title=" + Tr.t("Choose a Logo", "Chọn logo"),
+                          "--file-filter=" + Tr.t("Images", "Ảnh") + " | *.png *.svg *.jpg *.jpeg *.webp *.PNG *.SVG"]
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        const v = text.trim();
+                        if (v === "") return;
+                        Prefs.set("menuLogoPath", v);
+                        Prefs.set("menuLogo", "custom");
+                    }
+                }
             }
         }
     }
