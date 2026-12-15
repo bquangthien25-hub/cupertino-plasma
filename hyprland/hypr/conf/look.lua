@@ -89,23 +89,10 @@ hl.config({ render = { direct_scanout = 2 } })
 -- màn hình hỗ trợ HDR (OLED laptop) → đổi chế độ màn hình = modeset → đen 1–3 s lúc vào và lúc ra.
 hl.config({ render = { cm_auto_hdr = 0, use_fp16 = 0 } })
 
--- App X11 qua XWayland (VMware, VirtualBox…): mặc định Hyprland vẽ chúng ở độ phân giải 1x rồi phóng
--- theo scale màn hình → mờ, và VMware toàn màn hình chỉ đưa cho máy ảo 1280x800 trên màn 2560x1600@2x.
--- force_zero_scaling: app X11 vẽ đúng số điểm ảnh thật (nét, máy ảo nhận đủ độ phân giải); để UI
--- không bé tí, báo scale cho chúng: GDK_SCALE (GTK3 X11, vd. VMware) và Xft.dpi (Qt6 X11, vd.
--- VirtualBox). App GTK/Qt chạy Wayland native bỏ qua cả hai (đã thử: GTK3 & GTK4 không đổi).
-hl.config({ xwayland = { force_zero_scaling = true } })
-local function apply_xwayland_scale()
-    local s = 1
-    for _, m in ipairs(hl.get_monitors() or {}) do
-        if (m.scale or 1) > s then s = m.scale end
-    end
-    hl.env("GDK_SCALE", tostring(math.max(1, math.floor(s + 0.01))))   -- GTK chỉ nhận số nguyên
-    hl.exec_cmd("sh -c 'echo \"Xft.dpi: " .. math.floor(96 * s + 0.5) .. "\" | xrdb -merge'")
-end
-apply_xwayland_scale()
-hl.on("hyprland.start", apply_xwayland_scale)
-hl.on("monitor.added", apply_xwayland_scale)
+-- App X11 qua XWayland (VMware, VirtualBox…) để Hyprland phóng theo scale màn hình (hơi mờ trên màn HiDPI).
+-- ĐÃ THỬ xwayland.force_zero_scaling + GDK_SCALE / Xft.dpi cho nét hơn (1.0.3) rồi bỏ: VMware Workstation
+-- vỡ giao diện — bấm vào màn hình máy ảo thì cửa sổ co về góc, chữ phóng to gấp đôi, máy ảo tràn khỏi màn hình.
+-- Mờ nhưng dùng được tốt hơn nét mà hỏng.
 
 -- NVIDIA (conf/env.lua): con trỏ phần cứng hay nhấp nháy / biến mất → vẽ con trỏ bằng phần mềm
 if CUPERTINO_NVIDIA_ONLY then
