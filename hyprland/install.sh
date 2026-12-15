@@ -238,7 +238,7 @@ for b in Hyprland hyprlock hypridle hyprpaper quickshell kitty fuzzel fcitx5 gri
   command -v "$b" >/dev/null || { err "thiếu lệnh: $b (chạy ./install.sh --packages)"; fail=1; }
 done
 if command -v Hyprland >/dev/null; then
-  if Hyprland --verify-config -c "$DOTFILES/hypr/hyprland.lua" 2>&1 | grep -q 'config ok'; then
+  if env -u HYPRLAND_INSTANCE_SIGNATURE Hyprland --verify-config -c "$DOTFILES/hypr/hyprland.lua" 2>&1 | grep -q 'config ok'; then
     ok "hyprland.lua hợp lệ"
   else
     err "hyprland.lua lỗi: Hyprland --verify-config -c $DOTFILES/hypr/hyprland.lua"; fail=1

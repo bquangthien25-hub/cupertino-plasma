@@ -520,7 +520,8 @@ hl.on("window.open", function(w)
     hl.timer(function()
         local cur = hl.get_window("address:" .. addr)
         if cur == nil or not animatable(cur) or cur.pinned then return end
-        if cur.xwayland and (cur.title or "") == "" then return end
+        -- popup X11 (menu, tooltip): tiêu đề rỗng hoặc trùng class (menu Qt của VirtualBox: "VirtualBoxVM")
+        if cur.xwayland and ((cur.title or "") == "" or cur.title == cur.class) then return end
         local left, top, right, bottom = work_area(cur)
         if left == nil then return end
         -- Chỉ dời, không thu: cửa sổ to hơn vùng làm việc là do app không cho nhỏ hơn ("float-all" đã
