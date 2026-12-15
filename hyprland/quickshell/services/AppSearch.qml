@@ -1,9 +1,11 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Tìm ứng dụng (.desktop) có chấm điểm: khớp đầu tên > khớp đầu từ > chứa > khớp mờ (subsequence).
 Singleton {
+    id: root
     // ── App của phiên KDE Plasma (máy cài cả hai bản) ──
     // Thành phần hệ thống của Plasma không chạy đúng ngoài Plasma và trùng với thứ phiên
     // Hyprland đã có (System Settings, App Store, Dock…) → luôn ẩn. App KDE trùng với app
@@ -34,9 +36,68 @@ Singleton {
         return !Prefs.showKdeApps && id.startsWith("org.kde.") && !kdeKeep.includes(id);
     }
 
-    readonly property var all: DesktopEntries.applications.values
-        .filter(e => !e.noDisplay && !isKdeHidden(e))
-        .slice().sort((a, b) => a.name.localeCompare(b.name))
+    // App không dành cho desktop này (OnlyShowIn / NotShowIn) — Quickshell không tự lọc
+    // (scripts/desktop-filter.py; chạy lại khi danh sách app đổi)
+    property var notHere: ({})
+    function refreshFilter() { if (!filterProc.running) filterProc.running = true; else filterPending = true }
+    property bool filterPending: false
+    Process {
+        id: filterProc
+        command: [Quickshell.env("HOME") + "/.local/share/cupertino-plasma/hyprland/scripts/desktop-filter.py"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = {};
+                for (const l of text.split("\n")) if (l.trim() !== "") m[l.trim()] = true;
+                root.notHere = m;
+            }
+        }
+        onExited: if (root.filterPending) { root.filterPending = false; running = true }
+    }
+    Connections { target: DesktopEntries.applications; function onValuesChanged() { root.refreshFilter() } }
+    Component.onCompleted: refreshFilter()
+
+    function entryId(e) { return (e && e.id ? e.id : "").replace(/\.desktop$/, "") }
+
+    readonly property var all: {
+        const out = [], names = {};
+        const list = DesktopEntries.applications.values
+            .filter(e => e && !e.noDisplay && !isKdeHidden(e) && !notHere[entryId(e)])
+            .slice().sort((a, b) => a.name.localeCompare(b.name));
+        for (const e of list) {
+            // cùng tên + cùng icon = cùng một app cài hai kiểu (RPM + Flatpak…) → chỉ hiện một
+            const k = (e.name || "").toLowerCase() + "\n" + (e.icon || "");
+            if (names[k]) continue;
+            names[k] = true;
+            out.push(e);
+        }
+        return out;
+    }
+
+    // ── Thư mục "Khác" của Launchpad (như macOS): công cụ hệ thống, cài đặt phụ, terminal… ──
+    // Nhận theo Categories của .desktop, không cần danh sách app. App chính dù có Category
+    // System vẫn ở ngoài (Cài đặt, App Store, Finder, máy ảo).
+    readonly property var otherCategories: [
+        "System", "Settings", "DesktopSettings", "HardwareSettings", "Monitor", "Filesystem",
+        "TerminalEmulator", "Archiving", "Compression", "PackageManager", "ConsoleOnly",
+        "Documentation", "X-GNOME-Utilities", "Accessibility"
+    ]
+    readonly property var otherIds: [
+        "org.gnome.Characters", "org.gnome.font-viewer", "org.gnome.SimpleScan", "org.gnome.Logs"
+    ]
+    readonly property var keepOutside: [
+        "org.gnome.Settings", "org.gnome.Software", "org.gnome.Nautilus", "macland",
+        "virtualbox", "vmware-workstation", "org.gnome.Boxes", "virt-manager", "org.gnome.Calculator"
+    ]
+    function isOther(e) {
+        const id = entryId(e);
+        if (keepOutside.includes(id)) return false;
+        if (otherIds.includes(id)) return true;
+        const cats = e.categories || [];
+        for (const c of cats) if (otherCategories.includes(c)) return true;
+        return false;
+    }
+    readonly property var otherApps: all.filter(e => isOther(e))
+    readonly property var mainApps: all.filter(e => !isOther(e))
 
     // Tên kiểu macOS mà Dock / menu dùng (Finder, App Store…) → tìm bằng tên đó cũng ra app
     readonly property var aliases: ({

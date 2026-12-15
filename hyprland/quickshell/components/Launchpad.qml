@@ -18,7 +18,17 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    readonly property var apps: search.text.trim() === "" ? AppSearch.all : AppSearch.query(search.text, 200)
+    // Trang chính: app chính + thư mục "Khác" (công cụ hệ thống — AppSearch.isOther), đặt ở ô cuối
+    // của trang đầu như macOS. Đang tìm: danh sách phẳng gồm mọi app (cả app trong thư mục).
+    readonly property var otherFolder: ({ isFolder: true, id: "folder:other", name: Tr.t("Other", "Khác") })
+    readonly property var apps: {
+        if (search.text.trim() !== "") return AppSearch.query(search.text, 200);
+        const main = AppSearch.mainApps.slice();
+        if (AppSearch.otherApps.length > 0) main.splice(Math.min(perPage - 1, main.length), 0, otherFolder);
+        return main;
+    }
+    property bool folderOpen: false
+    function openItem(e) { if (e && e.isFolder) folderOpen = true; else launch(e) }
     // Lưới tự co theo không gian thật (màn nhỏ / scale lớn vẫn không chồng chữ):
     // mỗi ô cần tối thiểu ~96×92 px (icon + tên), tối đa 7×5 như macOS.
     readonly property int cols: Math.max(2, Math.min(7, Math.floor(viewport.width / 96)))
@@ -54,8 +64,8 @@ PanelWindow {
     NumberAnimation { id: snapAnim; target: strip; property: "x"; duration: 260; easing.type: Easing.OutQuint }
 
     onVisibleChanged: {
-        if (visible) { search.text = ""; setPage(0, true); search.forceActiveFocus(); Installer.refresh(); }
-        else { ShellState.launchpadEdit = false; confirm = null; ctx = null; keepAlive.restart(); }
+        if (visible) { search.text = ""; folderOpen = false; setPage(0, true); search.forceActiveFocus(); Installer.refresh(); }
+        else { ShellState.launchpadEdit = false; confirm = null; ctx = null; folderOpen = false; keepAlive.restart(); }
     }
     // Lưới icon chỉ dựng khi đang mở (trang đang xem ± 1), giữ thêm 1 phút sau khi đóng để mở lại tức
     // thì, rồi giải phóng: dựng sẵn mọi trang lúc đóng tốn ~90 MB RAM thường trực.
@@ -81,6 +91,7 @@ PanelWindow {
     function back() {   // Esc / bấm nền: thoát hộp thoại → thoát chế độ sửa → đóng
         if (ctx) ctx = null
         else if (confirm) { if (Installer.removing === "") confirm = null }
+        else if (folderOpen) folderOpen = false
         else if (editing) ShellState.launchpadEdit = false
         else close()
     }
@@ -123,7 +134,7 @@ PanelWindow {
             clip: true
             Text { textFormat: Text.PlainText; visible: search.text === ""; text: "Search"; color: Theme.textFaint; font: search.font }
             Keys.onEscapePressed: win.back()
-            Keys.onReturnPressed: if (win.apps.length > 0) win.launch(win.apps[0])
+            Keys.onReturnPressed: if (win.apps.length > 0) win.openItem(win.apps[0])
             Keys.onRightPressed: win.setPage(win.page + 1)
             Keys.onLeftPressed: win.setPage(win.page - 1)
         }
@@ -138,6 +149,9 @@ PanelWindow {
         anchors.leftMargin: parent.width * 0.1
         anchors.rightMargin: parent.width * 0.1
         clip: true
+        // thư mục đang mở: lưới phía sau lùi xuống mờ hẳn (macOS làm nhoè), khung thư mục nổi lên
+        opacity: win.folderOpen ? 0.12 : 1
+        Behavior on opacity { NumberAnimation { duration: 180 } }
         onWidthChanged: if (!win.moving) strip.x = -win.page * width
 
         Row {
@@ -165,7 +179,8 @@ PanelWindow {
                             id: cell
                             required property var modelData
                             required property int index
-                            readonly property bool canRemove: Installer.removable(modelData)
+                            readonly property bool isFolder: !!modelData.isFolder
+                            readonly property bool canRemove: !isFolder && Installer.removable(modelData)
                             width: viewport.width / win.cols
                             height: viewport.height / win.rows
                             // rung lắc: mỗi icon lệch pha một chút như macOS
@@ -192,11 +207,36 @@ PanelWindow {
                                 width: s; height: s
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: 4
-                                source: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                                visible: !cell.isFolder
+                                source: cell.isFolder ? "" : Quickshell.iconPath(modelData.icon, "application-x-executable")
                                 asynchronous: true
                                 mipmap: true
                                 scale: am.pressed ? 0.9 : 1
                                 Behavior on scale { NumberAnimation { duration: 80 } }
+                            }
+                            // ô thư mục: khung kính mờ + 9 icon nhỏ bên trong, như macOS
+                            Rectangle {
+                                visible: cell.isFolder
+                                x: appIcon.x; y: appIcon.y
+                                width: appIcon.width; height: appIcon.height
+                                radius: width * 0.22
+                                color: Qt.rgba(1, 1, 1, 0.2)
+                                border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                                scale: am.pressed ? 0.9 : 1
+                                Behavior on scale { NumberAnimation { duration: 80 } }
+                                Grid {
+                                    anchors.centerIn: parent
+                                    columns: 3; spacing: parent.width * 0.06
+                                    Repeater {
+                                        model: cell.isFolder ? AppSearch.otherApps.slice(0, 9) : []
+                                        delegate: IconImage {
+                                            required property var modelData
+                                            width: appIcon.width * 0.22; height: width
+                                            source: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                                            asynchronous: true; mipmap: true
+                                        }
+                                    }
+                                }
                             }
                             Text {
                                 id: appName
@@ -212,7 +252,8 @@ PanelWindow {
                                 style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.4)
                             }
                             Rectangle {   // app mới cài: chấm xanh trước tên, như macOS
-                                visible: NewApps.isNew(cell.modelData.id)
+                                visible: cell.isFolder ? AppSearch.otherApps.some(a => NewApps.isNew(a.id))
+                                                       : NewApps.isNew(cell.modelData.id)
                                 width: 7; height: 7; radius: 3.5
                                 color: "#0a84ff"
                                 x: appName.x + (appName.width - Math.min(appName.contentWidth, appName.width)) / 2 - 11
@@ -225,6 +266,7 @@ PanelWindow {
                                 pressAndHoldInterval: 650
                                 onPressAndHold: ShellState.launchpadEdit = true
                                 onClicked: mouse => {
+                                    if (cell.isFolder) { if (mouse.button === Qt.LeftButton) win.folderOpen = true; return; }
                                     if (mouse.button === Qt.RightButton) {
                                         const p = am.mapToItem(ctxLayer, mouse.x, mouse.y);
                                         win.showCtx(modelData, p.x, p.y);
@@ -256,7 +298,7 @@ PanelWindow {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.min(110, parent.height * 0.18) - 22
         spacing: 9
-        visible: win.pages > 1
+        visible: win.pages > 1 && !win.folderOpen
         Repeater {
             model: win.pages
             delegate: Rectangle {
@@ -268,9 +310,120 @@ PanelWindow {
         }
     }
 
+    // ── Thư mục "Khác" đang mở: khung kính mờ giữa màn hình, bấm ra ngoài / Esc để đóng ──
+    Item {
+        id: folderLayer
+        anchors.fill: parent
+        z: 50
+        visible: opacity > 0
+        opacity: win.folderOpen ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onClicked: win.folderOpen = false
+            onWheel: wheel => wheel.accepted = true    // không lật trang Launchpad phía sau
+        }
+        readonly property var items: win.alive ? AppSearch.otherApps : []
+        readonly property int fcols: Math.max(3, Math.min(6, Math.floor((width * 0.8 - 40) / 112)))
+        readonly property int frows: Math.ceil(items.length / fcols)
+        Rectangle {
+            id: folderPanel
+            anchors.centerIn: parent
+            width: folderLayer.fcols * 112 + 40
+            height: Math.min(folderLayer.height * 0.75, folderLayer.frows * 106 + 86)
+            radius: 28
+            color: Qt.rgba(0.15, 0.15, 0.17, 0.88)
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12)
+            scale: win.folderOpen ? 1 : 0.88
+            Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            MouseArea {   // bấm trong khung không đóng thư mục
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onWheel: wheel => wheel.accepted = true
+            }
+            Text {
+                textFormat: Text.PlainText
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 18
+                text: win.otherFolder.name
+                color: "white"
+                font.family: Theme.font; font.pixelSize: 22; font.weight: Font.DemiBold
+            }
+            GridView {
+                id: folderGrid
+                x: 20; y: 66
+                width: parent.width - 40; height: parent.height - 80
+                cellWidth: 112; cellHeight: 106
+                clip: true
+                interactive: contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
+                model: folderLayer.items
+                delegate: Item {
+                    id: fcell
+                    required property var modelData
+                    readonly property bool canRemove: Installer.removable(modelData)
+                    width: 112; height: 106
+                    IconImage {
+                        id: ficon
+                        width: 64; height: 64
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 6
+                        source: Quickshell.iconPath(fcell.modelData.icon, "application-x-executable")
+                        asynchronous: true; mipmap: true
+                        scale: fm.pressed ? 0.9 : 1
+                        Behavior on scale { NumberAnimation { duration: 80 } }
+                    }
+                    Text {
+                        id: fname
+                        textFormat: Text.PlainText
+                        anchors.top: ficon.bottom; anchors.topMargin: 6
+                        width: parent.width - 8
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        text: fcell.modelData.name
+                        elide: Text.ElideRight
+                        color: "white"
+                        font.family: Theme.font; font.pixelSize: 12
+                    }
+                    Rectangle {   // app mới cài: chấm xanh
+                        visible: NewApps.isNew(fcell.modelData.id)
+                        width: 7; height: 7; radius: 3.5
+                        color: "#0a84ff"
+                        x: fname.x + (fname.width - Math.min(fname.contentWidth, fname.width)) / 2 - 11
+                        anchors.verticalCenter: fname.verticalCenter
+                    }
+                    MouseArea {
+                        id: fm
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        pressAndHoldInterval: 650
+                        onPressAndHold: ShellState.launchpadEdit = true
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                const p = fm.mapToItem(ctxLayer, mouse.x, mouse.y);
+                                win.showCtx(fcell.modelData, p.x, p.y);
+                            } else if (!win.editing) win.launch(fcell.modelData);
+                        }
+                    }
+                    Rectangle {   // ✕ ở chế độ sửa
+                        visible: win.editing && fcell.canRemove
+                        x: ficon.x - 6; y: ficon.y - 6
+                        width: 22; height: 22; radius: 11
+                        color: fxm.pressed ? "#5a5a5e" : "#8e8e93"
+                        border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
+                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "×"; color: "white"; font.pixelSize: 17; font.weight: Font.Bold }
+                        MouseArea { id: fxm; anchors.fill: parent; anchors.margins: -4; onClicked: { win.failed = ""; win.failCode = 0; win.confirm = fcell.modelData } }
+                    }
+                }
+            }
+        }
+    }
+
     // Hộp thoại xác nhận gỡ, kiểu macOS: "Xoá “Tên”?"
     Item {
         anchors.fill: parent
+        z: 60
         visible: win.confirm !== null
         MouseArea { anchors.fill: parent; onClicked: win.back() }
         Rectangle {
