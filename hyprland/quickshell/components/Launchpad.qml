@@ -55,8 +55,12 @@ PanelWindow {
 
     onVisibleChanged: {
         if (visible) { search.text = ""; setPage(0, true); search.forceActiveFocus(); Installer.refresh(); }
-        else { ShellState.launchpadEdit = false; confirm = null; ctx = null; }
+        else { ShellState.launchpadEdit = false; confirm = null; ctx = null; keepAlive.restart(); }
     }
+    // Lưới icon chỉ dựng khi đang mở (trang đang xem ± 1), giữ thêm 1 phút sau khi đóng để mở lại tức
+    // thì, rồi giải phóng: dựng sẵn mọi trang lúc đóng tốn ~90 MB RAM thường trực.
+    readonly property bool alive: visible || keepAlive.running
+    Timer { id: keepAlive; interval: 60000 }
     onPagesChanged: if (page > pages - 1) setPage(pages - 1, true)
 
     // Chế độ sửa (giữ chuột trên icon): icon rung, app gỡ được có ✕ — như macOS
@@ -155,7 +159,8 @@ PanelWindow {
                     // sẽ làm Row xếp lại các trang)
                     opacity: Math.abs(pageIndex - win.page) <= 1 || win.moving ? 1 : 0
                     Repeater {
-                        model: win.apps.slice(pageIndex * win.perPage, (pageIndex + 1) * win.perPage)
+                        model: win.alive && Math.abs(pageIndex - win.page) <= 1
+                               ? win.apps.slice(pageIndex * win.perPage, (pageIndex + 1) * win.perPage) : []
                         delegate: Item {
                             id: cell
                             required property var modelData
