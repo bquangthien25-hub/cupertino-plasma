@@ -54,6 +54,18 @@ Column {
         }
     }
     SGroup {
+        title: Tr.t("Battery Saver", "Tiết kiệm điện")
+        footer: Tr.t("On battery, the built-in display drops from a high refresh rate to 60 Hz and effects get lighter. Plug in to get them back. A refresh rate you set to 60 Hz yourself never changes.",
+                     "Khi dùng pin, màn hình tích hợp tạm về 60 Hz nếu đang để tần số cao, hiệu ứng làm mờ nhẹ hơn. Cắm sạc là trở lại như cũ. Nếu bạn tự chọn 60 Hz thì không bao giờ bị đổi.")
+        SRow {
+            title: Tr.t("Save power on battery", "Tiết kiệm điện khi dùng pin")
+            MacSwitch {
+                checked: SystemConf.get("power.battery_saver", "1") !== "0"
+                onToggled: v => SystemConf.set("power.battery_saver", v ? "1" : "0")
+            }
+        }
+    }
+    SGroup {
         visible: SysInfo.conservation >= 0
         title: Tr.t("Battery Health", "Tình trạng pin")
         footer: Tr.t("Stops charging at about 80% to make the battery last longer. Requires your password.",

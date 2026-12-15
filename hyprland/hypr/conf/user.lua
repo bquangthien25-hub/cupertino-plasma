@@ -122,17 +122,31 @@ local function apply_monitors(c)
     -- màn hình vừa bị bỏ cài đặt riêng → về mặc định (như conf/monitors.lua)
     for name in pairs(CUPERTINO_MONS or {}) do
         if not (mons[name] and (mons[name].mode or mons[name].scale)) then
-            pcall(hl.monitor, { output = name, mode = "preferred", position = "auto", scale = "auto" })
+            pcall(hl.monitor, { output = name, mode = cupertino_power_mode(name, "preferred"), position = "auto", scale = "auto" })
         end
     end
     CUPERTINO_MONS = {}
     for name, m in pairs(mons) do
         if m.mode or m.scale then
-            pcall(hl.monitor, { output = name, mode = m.mode or "preferred", position = "auto", scale = m.scale or "auto" })
+            pcall(hl.monitor, { output = name, mode = cupertino_power_mode(name, m.mode or "preferred"), position = "auto", scale = m.scale or "auto" })
             CUPERTINO_MONS[name] = true
         end
     end
+    -- màn hình tích hợp chưa có cài đặt riêng: vẫn hạ / trả tần số theo pin (conf/power.lua)
+    for _, mon in ipairs(hl.get_monitors() or {}) do
+        if not CUPERTINO_MONS[mon.name] then
+            local want = cupertino_power_mode(mon.name, "preferred")
+            if want ~= "preferred" or CUPERTINO_POWER_LOWERED[mon.name] then
+                pcall(hl.monitor, { output = mon.name, mode = want, position = "auto", scale = "auto" })
+            end
+            CUPERTINO_POWER_LOWERED[mon.name] = want ~= "preferred" or nil
+        end
+    end
 end
+CUPERTINO_POWER_LOWERED = {}
+
+-- conf/power.lua: cắm / rút sạc → áp lại tần số quét (đọc lại system.conf)
+function cupertino_apply_monitors() apply_monitors(read_conf()) end
 
 local function apply_night(c)
     local on = bool(c["night.enabled"])
@@ -152,6 +166,8 @@ end
 
 function cupertino_user_apply()
     local c = read_conf()
+    CUPERTINO_CONF = c
+    cupertino_power_refresh()   -- conf/power.lua: Cài đặt → Pin → Tiết kiệm điện khi dùng pin
     apply_fx(c)
     apply_input(c)
     apply_monitors(c)

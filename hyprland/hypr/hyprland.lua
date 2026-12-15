@@ -24,5 +24,6 @@ require("conf.keybinds")   -- phím tắt kiểu Linux
 require("conf.mackeys")    -- lệnh cho Menu Bar (gửi phím tắt tới app)
 require("conf.rules")      -- window/layer rules (fcitx5, VirtualBox, lab bảo mật)
 require("conf.plugins")    -- hyprbars: 3 nút Traffic Lights bên trái
+require("conf.power")      -- rút sạc: hạ tần số quét màn hình tích hợp, blur nhẹ hơn
 require("conf.user")       -- cài đặt từ app Cài đặt (system.conf): chuột, bàn phím, màn hình, phím tắt
 require("conf.autostart")  -- fcitx5, polkit, cliphist, quickshell

@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 
 // Trạng thái hệ thống không có sẵn API trong Quickshell (GPU, VPN, tuned, conservation,
-// độ sáng, Wi-Fi) — lấy từ scripts/qs-status.sh (5s/lần) + fcitx5 (1s/lần).
+// độ sáng, Wi-Fi) — lấy từ scripts/qs-status.sh (5s/lần, 15s khi chạy pin) + fcitx5 (1s/lần).
 Singleton {
     id: root
 
@@ -87,7 +87,8 @@ Singleton {
     }
 
     Timer { id: soon; interval: 1500; onTriggered: root.refresh() }
-    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    // chạy pin: 15 giây/lần cho CPU ngủ lâu hơn (đổi độ sáng, Wi-Fi… trong Control Center vẫn cập nhật ngay)
+    Timer { interval: root.onAC ? 5000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 
     Process {
         id: statusProc

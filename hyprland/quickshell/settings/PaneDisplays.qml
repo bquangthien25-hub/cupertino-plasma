@@ -71,7 +71,14 @@ Column {
         return out;
     }
     readonly property var rates: modes.filter(m => m.w === pw && m.h === ph)
+    // chạy pin: màn hình tích hợp tạm ~60 Hz (hypr/conf/power.lua) — ô chọn vẫn hiện tần số NGƯỜI DÙNG đã chọn
+    readonly property bool batteryLimited: mon ? DisplayChange.batteryLimited(mon.name) && rates.length > 1 : false
     readonly property string currentMode: {
+        if (batteryLimited) {
+            const saved = SystemConf.get(key + ".mode", "");
+            if (rates.some(x => x.value === saved)) return saved;
+            if (saved === "" || saved === "preferred" || saved === "highrr") return rates[0].value;
+        }
         const m = rates.find(x => Math.abs(x.r - rate) < 0.6);
         return m ? m.value : "";
     }
@@ -346,7 +353,9 @@ Column {
         SRow {
             visible: root.rates.length > 1
             title: Tr.t("Refresh rate", "Tần số quét")
-            subtitle: root.rates.length > 0 && root.currentMode === root.rates[0].value ? Tr.t("Smoothest motion", "Chuyển động mượt nhất")
+            subtitle: root.batteryLimited && root.rate > 0 && root.rate < (root.rates.find(x => x.value === root.currentMode) || { r: 0 }).r - 1
+                      ? Tr.t("On battery: ", "Đang dùng pin: ") + Math.round(root.rate) + Tr.t(" Hz to save power", " Hz để tiết kiệm điện")
+                      : root.rates.length > 0 && root.currentMode === root.rates[0].value ? Tr.t("Smoothest motion", "Chuyển động mượt nhất")
                                                                                          : Tr.t("Lower rates save battery", "Tần số thấp hơn đỡ tốn pin")
             SSelect {
                 implicitWidth: 160
