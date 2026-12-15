@@ -23,8 +23,10 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "quickshell:desktopwidgets"
     WlrLayershell.layer: WlrLayer.Bottom
-    // Ghi chú / Lời nhắc cần bàn phím: OnDemand = bấm vào widget mới lấy focus
-    WlrLayershell.keyboardFocus: editing || hasTextWidget ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // Ghi chú / Lời nhắc cần bàn phím: OnDemand = bấm vào widget mới lấy focus. Chỉ khi chuột còn ở trên
+    // widget: rời sang cửa sổ thì nhả, không thì bấm lại cửa sổ cũ vẫn không gõ được (xem DesktopIcons.qml).
+    WlrLayershell.keyboardFocus: editing || (hasTextWidget && hover.hovered) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    HoverHandler { id: hover }
 
     readonly property bool editing: ShellState.widgetEdit && visible
     // Chuột chỉ bắt ở widget (bấm chỗ trống xuyên xuống icon / hình nền); khi sửa thì bắt cả màn hình

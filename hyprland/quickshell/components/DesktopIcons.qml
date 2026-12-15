@@ -33,8 +33,12 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "quickshell:desktopicons"
     WlrLayershell.layer: WlrLayer.Bottom
-    // bấm vào màn hình nền thì nhận phím (Space, Enter, đổi tên…)
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    // bấm vào màn hình nền thì nhận phím (Space, Enter, đổi tên…) — nhưng CHỈ khi chuột còn ở trên
+    // màn hình nền (hoặc đang đổi tên). Bấm desktop không đổi cửa sổ active của Hyprland, nên bấm lại
+    // đúng cửa sổ cũ (vd. VS Code) Hyprland không trả bàn phím: con trỏ vẫn nháy mà gõ không ăn.
+    // Chuột rời sang cửa sổ → về None → Hyprland tự trả bàn phím cho cửa sổ đó.
+    WlrLayershell.keyboardFocus: hover.hovered || renaming !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    HoverHandler { id: hover }
 
     property string dirUrl: ""
     Component.onCompleted: Qt.callLater(() => dirUrl = "file://" + SysInfo.desktopDir)
