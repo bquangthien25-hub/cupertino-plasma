@@ -6,7 +6,13 @@ local function rule(spec) return hl.window_rule(spec) end
 -- Kiểu macOS: MỌI cửa sổ mở ra đều nổi tự do (không chia ô), 75% màn hình, ở giữa.
 -- Đặt đầu tiên để các rule riêng bên dưới (size/center…) được ghi đè.
 -- Muốn một cửa sổ xếp lát lại: Cmd+Shift+F.
-rule({ name = "float-all", match = { class = ".*" }, float = true, size = "monitor_w*0.75 monitor_h*0.75", center = true })
+-- Chỉ cửa sổ Wayland: popup/menu/tooltip của Wayland không phải "cửa sổ" nên không bao giờ dính rule.
+-- App X11 (XWayland) thì khác: menu, tooltip, combo… của chúng là cửa sổ X11 riêng, và Hyprland không
+-- cho rule biết loại cửa sổ X11 → nếu ép 75% thì mọi popup X11 thành khung trống khổng lồ (lỗi menu
+-- VirtualBox). Vì vậy app X11 chỉ nổi, giữ cỡ & chỗ app tự chọn; cửa sổ chính mở ở góc màn hình được
+-- đưa ra giữa trong conf/windowfx.lua.
+rule({ name = "float-all", match = { class = ".*", xwayland = false }, float = true, size = "monitor_w*0.75 monitor_h*0.75", center = true })
+rule({ name = "float-all-x11", match = { xwayland = true }, float = true })
 -- Yêu cầu maximize của app (nút 🟢 / nhấp đúp thanh tiêu đề tự vẽ) → Zoom kiểu macOS: conf/windowfx.lua
 rule({ -- sửa lỗi kéo-thả XWayland
     name  = "fix-xwayland-drags",
