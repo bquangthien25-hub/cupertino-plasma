@@ -59,6 +59,13 @@ rule({ name = "fcitx5-config", match = { class = "^(org.fcitx.fcitx5-config-qt|f
 rule({ name = "vbox-popups", match = { class = "^(VirtualBox)$", xwayland = true },
     size = "window_w window_h", center = false, no_focus = true, no_initial_focus = true,
     no_shadow = true, no_blur = true, border_size = 0, rounding = 0 })  -- không thanh hyprbars: conf/plugins.lua
+-- Menu / popup của cửa sổ MÁY ẢO (Input, Devices, View…): class "VirtualBoxVM", tiêu đề cũng là
+-- "VirtualBoxVM" (không rỗng) nên lọt qua "xwayland-untitled" → bị phóng thành 75% màn hình, một khung
+-- trắng to đè lên máy ảo. Chỉ bắt tiêu đề rỗng/"VirtualBoxVM" để không đụng cửa sổ máy ảo thật
+-- (VirtualBox bản cũ đặt class "VirtualBoxVM" cho cả cửa sổ chính, nhưng tiêu đề là tên máy ảo).
+rule({ name = "vbox-vm-popups", match = { class = "^(VirtualBoxVM)$", title = "^(VirtualBoxVM)?$", xwayland = true },
+    float = true, size = "window_w window_h", center = false, no_focus = true, no_initial_focus = true,
+    no_shadow = true, no_blur = true, border_size = 0, rounding = 0 })
 -- Cửa sổ máy ảo: giữ đúng tỷ lệ khung hình, không bo/viền để không cắt màn hình guest.
 rule({ name = "vbox-vm", match = { class = "^(VirtualBox Machine|VirtualBoxVM)$" },
     keep_aspect_ratio = true, rounding = 0, border_size = 0 })

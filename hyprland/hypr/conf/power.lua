@@ -94,6 +94,8 @@ end
 
 -- Chỉ trong phiên thật: `Hyprland --verify-config` (install.sh dùng để kiểm tra) không có vòng lặp sự kiện,
 -- tạo timer lặp ở đó làm Hyprland crash (segfault) → trình cài báo nhầm "hyprland.lua lỗi".
+-- (install.sh / safe-update.sh chạy verify với `env -u HYPRLAND_INSTANCE_SIGNATURE` để điều kiện này
+--  đúng cả khi chạy từ bên trong phiên MacLand.)
 if #BATTERIES > 0 and os.getenv("HYPRLAND_INSTANCE_SIGNATURE") then
     hl.timer(check, { timeout = 4000, type = "repeat" })
     -- lần đọc cấu hình đầu tiên lúc đăng nhập chưa có danh sách màn hình → áp lại khi đã có

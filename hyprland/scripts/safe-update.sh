@@ -32,7 +32,7 @@ have_snapper()    { command -v snapper >/dev/null && sudo snapper -c root list >
 
 verify_config() {
     local out
-    out=$(timeout 30 Hyprland --verify-config -c "$HYPR_CONF" 2>&1 || true)
+    out=$(timeout 30 env -u HYPRLAND_INSTANCE_SIGNATURE Hyprland --verify-config -c "$HYPR_CONF" 2>&1 || true)
     if grep -q "config ok" <<<"$out"; then ok "Cấu hình Hyprland hợp lệ"; return 0; fi
     warn "Cấu hình Hyprland báo lỗi:"; grep -v "^\s*$" <<<"$out" | tail -15 >&2; return 1
 }
