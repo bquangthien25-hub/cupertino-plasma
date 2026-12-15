@@ -62,6 +62,7 @@ PanelWindow {
     FileView {
         path: Quickshell.env("HOME") + "/.config/cupertino-plasma/wallpaper.conf"
         watchChanges: true
+        printErrors: false   // chưa có tệp (mới cài): không đọc được là bình thường
         onFileChanged: reload()
         onLoaded: {
             const m = text().match(/^\$wallpaper\s*=\s*(.+)$/m);
