@@ -20,6 +20,8 @@ Singleton {
         if (!cls) return null;
         const a = classAlias[cls.toLowerCase()];
         if (a) { const e = DesktopEntries.byId(a); if (e) return e; }
+        const id = idForClass(cls);
+        if (id) { const e = DesktopEntries.byId(id); if (e) return e; }
         return DesktopEntries.heuristicLookup(cls);
     }
     function iconFor(cls, fallbackIcon) {
@@ -45,6 +47,7 @@ Singleton {
         const k = [entry.id, entry.id.split(".").pop()];
         if (entry.startupClass) k.push(entry.startupClass);
         for (const c in classAlias) if (classAlias[c] === entry.id) k.push(c);
+        for (const c in flatpakByClass) if (flatpakByClass[c] === entry.id) k.push(c);
         return k.map(s => s.toLowerCase());
     }
     // class (chữ thường) → id .desktop; ưu tiên: trùng id > StartupWMClass > phần cuối id
@@ -64,10 +67,38 @@ Singleton {
         for (const c in classAlias) if (DesktopEntries.byId(classAlias[c])) idx[c] = classAlias[c];
         return idx;
     }
+    // Dự phòng 1 — bỏ hoa/thường, dấu cách, gạch nối, dấu chấm: cửa sổ "Minecraft Launcher" ↔
+    // StartupWMClass=minecraft-launcher. Chỉ so cả chuỗi (không phải "chứa") nên không gộp nhầm app.
+    function norm(s) { return (s || "").toLowerCase().replace(/[^a-z0-9]/g, "") }
+    readonly property var normIndex: {
+        const idx = {}, rank = {};
+        for (const e of DesktopEntries.applications.values) {
+            if (!e || !e.id || e.noDisplay) continue;
+            const put = (k, r) => {
+                k = norm(k);
+                if (k.length < 3) return;
+                if (rank[k] === undefined || r < rank[k]) { idx[k] = e.id; rank[k] = r; }
+            };
+            put(e.id, 0);
+            put(e.startupClass, 1);
+            put(e.id.split(".").pop(), 2);
+            put(e.name, 3);
+        }
+        return idx;
+    }
+    // Dự phòng 2 — app Flatpak: systemd đặt mỗi app Flatpak trong scope riêng
+    // "app-flatpak-<id>-<số>.scope" → biết chắc cửa sổ thuộc app nào dù class đặt tuỳ ý.
+    // (Chỉ dùng scope Flatpak: app thường mở từ Terminal thừa hưởng scope của Terminal.)
+    property var flatpakByClass: ({})      // class (chữ thường) → id .desktop
+    function idForClass(cls) {
+        if (!cls) return "";
+        const lc = cls.toLowerCase();
+        return classIndex[lc] || normIndex[norm(cls)] || flatpakByClass[lc] || "";
+    }
     // Khoá nhóm của một cửa sổ: id .desktop nếu có, không thì "class:<class>"
     function appKeyFor(c) {
         const cls = (c.class || c.initialClass || "");
-        const id = classIndex[cls.toLowerCase()] || classIndex[(c.initialClass || "").toLowerCase()];
+        const id = idForClass(c.class) || idForClass(c.initialClass);
         return id ? id : "class:" + cls;
     }
     // Cửa sổ thuộc Dock: ở Space thường hoặc đã thu nhỏ (special:minimized)
@@ -77,10 +108,8 @@ Singleton {
     function isMinimized(c) { return c.workspace && c.workspace.name === "special:minimized" }
     // Mọi cửa sổ của một .desktop (khớp chính xác theo classKeys)
     function windowsForEntry(entry) {
-        const keys = classKeys(entry);
-        if (keys.length === 0) return [];
-        return clients.filter(c => dockWindow(c)
-            && (keys.includes((c.class || "").toLowerCase()) || keys.includes((c.initialClass || "").toLowerCase())));
+        if (!entry || !entry.id) return [];
+        return clients.filter(c => dockWindow(c) && appKeyFor(c) === entry.id);
     }
     function activeWsId() { return Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1 }
     function activeAddress() {
@@ -168,10 +197,30 @@ Singleton {
 
     Process {
         id: proc
-        command: ["hyprctl", "clients", "-j"]
+        // danh sách cửa sổ, rồi (sau dấu \x1e) "pid cgroup" của từng tiến trình — xem flatpakByClass
+        command: ["sh", "-c", "j=$(hyprctl clients -j) || exit 1; printf '%s\\n\\036\\n' \"$j\"; " +
+                  "for p in $(printf '%s' \"$j\" | sed -n 's/.*\"pid\": *\\([0-9][0-9]*\\).*/\\1/p' | sort -u); do " +
+                  "printf '%s %s\\n' \"$p\" \"$(cut -d: -f3- /proc/$p/cgroup 2>/dev/null | head -n1)\"; done"]
         stdout: StdioCollector {
             onStreamFinished: {
-                try { root.clients = JSON.parse(text); } catch (e) { console.warn("hyprctl clients:", e); }
+                const parts = text.split("\x1e");
+                let list = null;
+                try { list = JSON.parse(parts[0]); } catch (e) { console.warn("hyprctl clients:", e); }
+                if (list) {
+                    const unit = {};
+                    for (const l of (parts[1] || "").split("\n")) {
+                        const m = l.match(/^(\d+) .*\/app-flatpak-(.+)-\d+\.scope$/);
+                        if (m) unit[m[1]] = m[2];
+                    }
+                    const fp = {};
+                    for (const c of list) {
+                        const id = unit[String(c.pid)];
+                        if (!id || !DesktopEntries.byId(id)) continue;
+                        for (const k of [c.class, c.initialClass]) if (k) fp[k.toLowerCase()] = id;
+                    }
+                    root.flatpakByClass = fp;
+                    root.clients = list;
+                }
                 if (root.pending) { root.pending = false; debounce.restart(); }
             }
         }
