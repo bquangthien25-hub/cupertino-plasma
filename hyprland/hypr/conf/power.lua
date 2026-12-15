@@ -92,7 +92,9 @@ local function check()
     if cupertino_apply_monitors then cupertino_apply_monitors() end
 end
 
-if #BATTERIES > 0 then
+-- Chỉ trong phiên thật: `Hyprland --verify-config` (install.sh dùng để kiểm tra) không có vòng lặp sự kiện,
+-- tạo timer lặp ở đó làm Hyprland crash (segfault) → trình cài báo nhầm "hyprland.lua lỗi".
+if #BATTERIES > 0 and os.getenv("HYPRLAND_INSTANCE_SIGNATURE") then
     hl.timer(check, { timeout = 4000, type = "repeat" })
     -- lần đọc cấu hình đầu tiên lúc đăng nhập chưa có danh sách màn hình → áp lại khi đã có
     local function reapply() if cupertino_apply_monitors then cupertino_apply_monitors() end end
