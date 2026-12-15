@@ -2,8 +2,12 @@
 # Phần nền của app MacLand (quickshell/components/MaclandApp.qml): xem phiên bản, kiểm tra và cài bản mới.
 #   macland-update.sh info      JSON: phiên bản, nhánh, có thay đổi riêng không, số bản mới, danh sách thay đổi
 #   macland-update.sh update    lên bản phát hành mới nhất (tag vX.Y.Z) rồi cài lại (install.sh update), in tiến trình
+#   macland-update.sh notify    có bản mới → thông báo kèm nút "Cập nhật…" (mở app MacLand); mỗi bản chỉ báo 1 lần
+#   macland-update.sh watch     chạy suốt phiên (autostart): kiểm tra 1 phút sau khi đăng nhập, rồi 6 giờ một lần
 set -uo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+. "$ROOT/hyprland/scripts/lib-lang.sh"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/cupertino-plasma"
 git_() { git -C "$ROOT" "$@"; }
 
 # Nhánh chính đổi tên main → master (2026-12): clone cũ đang theo origin/main thì chuyển sang origin/master
@@ -74,5 +78,34 @@ PY
     git_ merge --ff-only "$tag" || { echo "Không cập nhật được (repo có thay đổi riêng?) — dừng." >&2; exit 1; }
     MACLAND_NO_PULL=1 exec bash "$ROOT/install.sh" update
     ;;
-  *) echo "Cách dùng: $0 info|update" >&2; exit 2 ;;
+  notify)
+    # bản mới nhất + dòng đầu của "Có gì mới"; không có bản mới / không kết nối được → im lặng
+    read -r tag ver first < <("$0" info | python3 -c '
+import json, sys
+try: d = json.load(sys.stdin)
+except Exception: sys.exit()
+if d.get("error") or not d.get("behind"): sys.exit()
+ch = [c["subject"] for c in d.get("changes", []) if not c.get("head")]
+print(d.get("latestTag", ""), d.get("latest", ""), ch[0] if ch else "")') || exit 0
+    [[ -n ${tag:-} ]] || exit 0
+    mkdir -p "$STATE"
+    [[ $(cat "$STATE/update-notified" 2>/dev/null) == "$tag" ]] && exit 0   # đã báo bản này rồi
+    echo "$tag" > "$STATE/update-notified"
+    act=$(timeout 3600 notify-send -a MacLand -i "$ROOT/hyprland/quickshell/assets/macland.png" \
+          -A open="$(t "Update…" "Cập nhật…")" \
+          "$(t "MacLand $ver is available" "Đã có MacLand $ver")" "${first:-$(t "Open MacLand to see what's new." "Mở MacLand để xem có gì mới.")}" 2>/dev/null)
+    [[ $act == open ]] && quickshell ipc call macland open >/dev/null 2>&1
+    exit 0
+    ;;
+  watch)
+    mkdir -p "$STATE"
+    exec 9>"${XDG_RUNTIME_DIR:-/tmp}/macland-update-watch.lock"
+    flock -n 9 || exit 0                    # mỗi phiên chỉ một vòng kiểm tra
+    sleep 60
+    while hyprctl version >/dev/null 2>&1; do
+      "$0" notify 9>&- &                   # thông báo chờ bấm tới 1 giờ: không chặn vòng lặp
+      sleep 21600
+    done
+    ;;
+  *) echo "Cách dùng: $0 info|update|notify|watch" >&2; exit 2 ;;
 esac

@@ -49,6 +49,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(DOTFILES .. "/scripts/quickshell-session.sh")
     -- Fedora nâng Qt mà chưa build lại quickshell → báo, có nút "Build lại" (chờ Quickshell nhận thông báo)
     hl.exec_cmd("sh -c 'sleep 20; exec " .. DOTFILES .. "/scripts/quickshell-rebuild.sh notify'")
+    -- có bản phát hành MacLand mới → thông báo, nút "Cập nhật…" mở app MacLand (1 phút sau khi đăng nhập, rồi 6 giờ/lần)
+    hl.exec_cmd(DOTFILES .. "/scripts/macland-update.sh watch")
     -- Hình nền (hyprpaper, ảnh ở ~/.config/cupertino-plasma/wallpaper.conf) + idle/khoá màn hình (Giai đoạn 4).
     -- ensure-wallpaper.sh: tạo/sửa ~/.config/cupertino-plasma/wallpaper.conf nếu thiếu hoặc
     -- ảnh không còn, vì hyprpaper/hyprlock dừng hẳn khi file nguồn lỗi.
