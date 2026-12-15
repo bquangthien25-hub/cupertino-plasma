@@ -85,6 +85,7 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
         "eog", "loupe", "baobab", "seahorse", "transmission-gtk", "virt-manager", "satty",
         "com\\.usebottles\\..*", "it\\.mijorus\\..*", "org\\.fedoraproject\\..*",
         "org\\.quickshell",  -- System Settings của MacLand tự vẽ đèn giao thông
+        "ONLYOFFICE", "DesktopEditors", -- ONLYOFFICE (X11) tự vẽ thanh tiêu đề + nút
         "VirtualBox",        -- tooltip / popup của VirtualBox (conf/rules.lua: vbox-popups), không phải cửa sổ thật
     }, "|")
     hl.window_rule({ name = "hyprbars-skip-csd", match = { class = "^(" .. CSD_APPS .. ")$" }, ["hyprbars:no_bar"] = true })

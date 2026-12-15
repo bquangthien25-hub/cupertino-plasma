@@ -43,6 +43,10 @@ rule({
 rule({ name = "system-utilities",
     match = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol|blueman-manager|\\.?blueman-manager-wrapped|nm-connection-editor)$" },
     float = true, center = true, size = "monitor_w*0.6 monitor_h*0.7" })
+-- ONLYOFFICE (X11) tự vẽ viền + bóng trong suốt quanh cửa sổ: blur/bóng/viền của Hyprland phủ lên vùng đó
+-- thành một khung mờ tối to hơn cửa sổ thật.
+rule({ name = "onlyoffice", match = { class = "^(ONLYOFFICE|DesktopEditors)$" },
+    no_blur = true, no_shadow = true, border_size = 0, rounding = 0 })
 rule({ name = "polkit", match = { class = "^(hyprpolkitagent|org.hyprland.hyprpolkitagent|polkit-gnome-authentication-agent-1|polkit-mate-authentication-agent-1)$" },
     float = true, center = true, stay_focused = true })
 rule({ name = "pip", match = { title = "^(Picture-in-Picture|Picture in picture)$" },

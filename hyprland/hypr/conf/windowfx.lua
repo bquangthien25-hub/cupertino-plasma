@@ -514,31 +514,48 @@ end
 -- Cửa sổ mới mở phải nằm trong vùng làm việc. App có cỡ tối thiểu lớn hơn 75% màn hình (Calculator,
 -- Settings… trên màn nhỏ hoặc phóng to nhiều) được "center" đặt mép trên lên trên Menu Bar, có khi ra
 -- ngoài màn hình → không kéo được thanh tiêu đề. Như macOS: dời vào trong, mép trên luôn ngay dưới Menu Bar. Bỏ qua popup X11 không tiêu đề, PiP, toàn màn hình.
+local function fit_new_window(addr)
+    local cur = hl.get_window("address:" .. addr)
+    if cur == nil or not animatable(cur) or cur.pinned then return end
+    local left, top, right, bottom = work_area(cur)
+    if left == nil then return end
+    local g = geom(cur)
+    -- popup X11 (menu, tooltip, combo): tiêu đề rỗng, hoặc trùng class mà nhỏ (menu Qt của VirtualBox:
+    -- "VirtualBoxVM"). Cửa sổ chính cũng có thể có tiêu đề = class (Minecraft Launcher) nhưng to.
+    if cur.xwayland then
+        local title = cur.title or ""
+        if title == "" then return end
+        if title == cur.class and g.w < (right - left) * 0.6 and g.h < (bottom - top) * 0.6 then return end
+    end
+    -- Chỉ dời, không thu: cửa sổ to hơn vùng làm việc là do app không cho nhỏ hơn ("float-all" đã
+    -- đặt 75% màn hình); ép thu thì app nở lại quanh tâm và mép trên lại bật lên trên Menu Bar.
+    -- To hơn vùng làm việc → mép trên/trái nằm sát mép vùng làm việc, phần thừa ở dưới/phải.
+    local nx = math.max(left, math.min(g.x, right - g.w))
+    local ny = math.max(top, math.min(g.y, bottom - g.h))
+    -- App X11 không bị "float-all" đặt giữa (conf/rules.lua); app không nhớ vị trí thì mở ở góc
+    -- trên-trái màn hình → đưa ra giữa vùng làm việc như cửa sổ Wayland.
+    local m = cur.monitor
+    if cur.xwayland and m ~= nil and g.x <= m.x + 1 and g.y <= m.y + 1 then
+        nx = math.max(left, left + (right - left - g.w) / 2)
+        ny = math.max(top, top + (bottom - top - g.h) / 2)
+    end
+    -- App X11 to hơn cả màn hình (Minecraft Launcher 1280x720 trên màn nhỏ): thu cho vừa; app X11
+    -- thường nhận cỡ compositor đặt. App không chịu thì lần chạy thứ 2 chỉ dời như trên.
+    local W, H = right - left, bottom - top
+    if cur.xwayland and (g.w > W + 1 or g.h > H + 1) then
+        local nw, nh = math.min(g.w, W), math.min(g.h, H)
+        hl.dispatch(hl.dsp.window.resize({ x = math.floor(nw), y = math.floor(nh), window = sel(cur) }))
+        nx = math.max(left, left + (W - nw) / 2)
+        ny = math.max(top, top + (H - nh) / 2)
+    end
+    if math.abs(nx - g.x) > 1 or math.abs(ny - g.y) > 1 then
+        hl.dispatch(hl.dsp.window.move({ x = math.floor(nx + 0.5), y = math.floor(ny + 0.5), window = sel(cur) }))
+    end
+end
 hl.on("window.open", function(w)
     if w == nil then return end
     local addr = w.address
-    hl.timer(function()
-        local cur = hl.get_window("address:" .. addr)
-        if cur == nil or not animatable(cur) or cur.pinned then return end
-        -- popup X11 (menu, tooltip): tiêu đề rỗng hoặc trùng class (menu Qt của VirtualBox: "VirtualBoxVM")
-        if cur.xwayland and ((cur.title or "") == "" or cur.title == cur.class) then return end
-        local left, top, right, bottom = work_area(cur)
-        if left == nil then return end
-        -- Chỉ dời, không thu: cửa sổ to hơn vùng làm việc là do app không cho nhỏ hơn ("float-all" đã
-        -- đặt 75% màn hình); ép thu thì app nở lại quanh tâm và mép trên lại bật lên trên Menu Bar.
-        -- To hơn vùng làm việc → mép trên/trái nằm sát mép vùng làm việc, phần thừa ở dưới/phải.
-        local g = geom(cur)
-        local nx = math.max(left, math.min(g.x, right - g.w))
-        local ny = math.max(top, math.min(g.y, bottom - g.h))
-        -- App X11 không bị "float-all" đặt giữa (conf/rules.lua); app không nhớ vị trí thì mở ở góc
-        -- trên-trái màn hình → đưa ra giữa vùng làm việc như cửa sổ Wayland.
-        local m = cur.monitor
-        if cur.xwayland and m ~= nil and g.x <= m.x + 1 and g.y <= m.y + 1 then
-            nx = math.max(left, left + (right - left - g.w) / 2)
-            ny = math.max(top, top + (bottom - top - g.h) / 2)
-        end
-        if math.abs(nx - g.x) > 1 or math.abs(ny - g.y) > 1 then
-            hl.dispatch(hl.dsp.window.move({ x = math.floor(nx + 0.5), y = math.floor(ny + 0.5), window = sel(cur) }))
-        end
-    end, { timeout = 120, type = "oneshot" })
+    hl.timer(function() fit_new_window(addr) end, { timeout = 120, type = "oneshot" })
+    -- lần 2: nhiều app (Electron, Java, GIMP…) tự đổi cỡ/chỗ ngay sau khi hiện
+    hl.timer(function() fit_new_window(addr) end, { timeout = 900, type = "oneshot" })
 end)
