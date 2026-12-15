@@ -24,6 +24,10 @@ log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/cupertino-quickshell.lock"
 flock -n 9 || exit 0
 
+# daemon thông báo khác (dunst, mako, swaync) giành tên org.freedesktop.Notifications của Quickshell
+# → banner và Trung tâm thông báo của MacLand trống. Chỉ tắt tiến trình của người dùng này.
+for d in dunst mako swaync; do pkill -u "$(id -u)" -x "$d" 2>/dev/null && log "đã tắt $d (giành thông báo)"; done
+
 fast=0
 while :; do
   start=$(date +%s)

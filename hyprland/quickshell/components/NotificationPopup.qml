@@ -102,12 +102,12 @@ Scope {
                             topPadding: 4
                             spacing: 6
                             Repeater {
-                                model: card.n.actions
+                                model: card.n.actions.slice(0, 3)   // tối đa 3 nút, mỗi nút tối đa 120 px
                                 delegate: Rectangle {
                                     required property var modelData
-                                    width: at.implicitWidth + 18; height: 24; radius: 7
+                                    width: Math.min(at.implicitWidth, 102) + 18; height: 24; radius: 7
                                     color: am.containsMouse ? Theme.tileHover : Theme.tile
-                                    Text { textFormat: Text.PlainText; id: at; anchors.centerIn: parent; text: modelData.text; color: Theme.text; font.family: Theme.font; font.pixelSize: 12 }
+                                    Text { textFormat: Text.PlainText; id: at; anchors.centerIn: parent; width: Math.min(implicitWidth, 102); elide: Text.ElideRight; text: modelData.text; color: Theme.text; font.family: Theme.font; font.pixelSize: 12 }
                                     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.invoke() }
                                 }
                             }
