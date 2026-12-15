@@ -89,6 +89,10 @@ hl.config({ render = { direct_scanout = 2 } })
 -- màn hình hỗ trợ HDR (OLED laptop) → đổi chế độ màn hình = modeset → đen 1–3 s lúc vào và lúc ra.
 hl.config({ render = { cm_auto_hdr = 0, use_fp16 = 0 } })
 
+-- Cửa sổ "Hyprland Updated" / xin ủng hộ của Hyprland bật lên sau mỗi lần nâng cấp, rộng ~1000 px,
+-- không thuộc giao diện macOS (MacLand tự báo bản mới). Tắt cả hai.
+pcall(hl.config, { ecosystem = { no_update_news = true, no_donation_nag = true } })
+
 -- App X11 qua XWayland (VMware, VirtualBox…) để Hyprland phóng theo scale màn hình (hơi mờ trên màn HiDPI).
 -- ĐÃ THỬ xwayland.force_zero_scaling + GDK_SCALE / Xft.dpi cho nét hơn (1.0.3) rồi bỏ: VMware Workstation
 -- vỡ giao diện — bấm vào màn hình máy ảo thì cửa sổ co về góc, chữ phóng to gấp đôi, máy ảo tràn khỏi màn hình.

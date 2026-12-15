@@ -510,3 +510,27 @@ function cupertino_fx_cube_go(to)
     hl.dispatch(hl.dsp.focus({ workspace = to }))
     pcall(hl.config, { animations = { enabled = true } })
 end
+
+-- Cửa sổ mới mở phải nằm trong vùng làm việc. App có cỡ tối thiểu lớn hơn 75% màn hình (Calculator,
+-- Settings… trên màn nhỏ hoặc phóng to nhiều) được "center" đặt mép trên lên trên Menu Bar, có khi ra
+-- ngoài màn hình → không kéo được thanh tiêu đề. Như macOS: dời vào trong, mép trên luôn ngay dưới Menu Bar. Bỏ qua popup X11 không tiêu đề, PiP, toàn màn hình.
+hl.on("window.open", function(w)
+    if w == nil then return end
+    local addr = w.address
+    hl.timer(function()
+        local cur = hl.get_window("address:" .. addr)
+        if cur == nil or not animatable(cur) or cur.pinned then return end
+        if cur.xwayland and (cur.title or "") == "" then return end
+        local left, top, right, bottom = work_area(cur)
+        if left == nil then return end
+        -- Chỉ dời, không thu: cửa sổ to hơn vùng làm việc là do app không cho nhỏ hơn ("float-all" đã
+        -- đặt 75% màn hình); ép thu thì app nở lại quanh tâm và mép trên lại bật lên trên Menu Bar.
+        -- To hơn vùng làm việc → mép trên/trái nằm sát mép vùng làm việc, phần thừa ở dưới/phải.
+        local g = geom(cur)
+        local nx = math.max(left, math.min(g.x, right - g.w))
+        local ny = math.max(top, math.min(g.y, bottom - g.h))
+        if math.abs(nx - g.x) > 1 or math.abs(ny - g.y) > 1 then
+            hl.dispatch(hl.dsp.window.move({ x = math.floor(nx + 0.5), y = math.floor(ny + 0.5), window = sel(cur) }))
+        end
+    end, { timeout = 120, type = "oneshot" })
+end)

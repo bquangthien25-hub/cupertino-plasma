@@ -31,12 +31,12 @@ rule({ name = "script-dialogs", match = { class = "^(zenity|org\\.kde\\.kdialog.
 rule({
     name  = "common-dialogs",
     match = { title = "^(Open File|Open Folder|Save As|Save File|File Upload|Choose Files?|Select a File|Properties|Preferences)(.*)$" },
-    float = true, center = true, size = "900 600",
+    float = true, center = true, size = "monitor_w*0.6 monitor_h*0.7",
 })
 -- Tiện ích hệ thống nhỏ (âm thanh, Bluetooth, mạng): cửa sổ vừa phải, không 75% màn hình
 rule({ name = "system-utilities",
     match = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol|blueman-manager|\\.?blueman-manager-wrapped|nm-connection-editor)$" },
-    float = true, center = true, size = "900 600" })
+    float = true, center = true, size = "monitor_w*0.6 monitor_h*0.7" })
 rule({ name = "polkit", match = { class = "^(hyprpolkitagent|org.hyprland.hyprpolkitagent|polkit-gnome-authentication-agent-1|polkit-mate-authentication-agent-1)$" },
     float = true, center = true, stay_focused = true })
 rule({ name = "pip", match = { title = "^(Picture-in-Picture|Picture in picture)$" },
