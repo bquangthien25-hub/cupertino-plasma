@@ -10,6 +10,8 @@
 #
 # Chạy lại sau mỗi lần nâng cấp Hyprland:  ~/.local/share/cupertino-plasma/hyprland/scripts/build-hyprbars.sh
 set -euo pipefail
+# đường dẫn tuyệt đối NGAY từ đầu: script còn cd sang thư mục build (gọi bằng đường dẫn tương đối thì hỏng)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 WORK="${XDG_CACHE_HOME:-$HOME/.cache}/hyprbars-build"
 OUT="$HOME/.local/lib/hyprland/libhyprbars.so"
@@ -79,7 +81,7 @@ g++ -shared -fPIC -O2 -std=c++23 -Wno-narrowing $(pkg-config --cflags $DEPS) -I"
 install -Dm755 "$WORK/libhyprbars.so" "$OUT"
 
 # Plugin riêng của MacLand: bật nút 🟡 thu nhỏ cho app GTK4/libadwaita (cùng cây header)
-MIN_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/plugins/cupertino-minimize/main.cpp"
+MIN_SRC="$SCRIPT_DIR/../plugins/cupertino-minimize/main.cpp"
 MIN_OUT="$(dirname "$OUT")/libcupertino-minimize.so"
 if [[ -f "$MIN_SRC" ]]; then
   log "Biên dịch cupertino-minimize"

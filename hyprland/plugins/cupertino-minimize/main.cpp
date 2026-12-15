@@ -15,7 +15,9 @@
 // Vì vậy plugin nghe stateChanged của từng toplevel và tự phát window.minimize →
 // hypr/conf/rules.lua → cupertino_minimize() (cùng đường với 🟡 hyprbars, Super+H/M/↓).
 //
-// Ngoài ra: gắn tag "cupertino_csd" cho cửa sổ tự vẽ thanh tiêu đề (xem wantsServerSide).
+// Ngoài ra: gắn tag "cupertino_csd" cho cửa sổ tự vẽ thanh tiêu đề (xem wantsServerSide), và
+// phân loại cửa sổ X11 theo đúng thông tin app khai báo (xem classifyX11): "cupertino_popup"
+// (menu, tooltip, combo…), "cupertino_dialog" (hộp thoại / cửa sổ phụ) → không cần danh sách app.
 //
 // Build: hyprland/scripts/build-hyprbars.sh (dùng chung cây header khớp phiên bản).
 
@@ -34,6 +36,9 @@
 #include <hyprland/src/protocols/XDGShell.hpp>
 #include <hyprland/src/protocols/XDGDecoration.hpp>
 #include <hyprland/src/protocols/ServerDecorationKDE.hpp>
+#include <hyprland/src/desktop/view/window/X11Backend.hpp>
+#include <hyprland/src/xwayland/XSurface.hpp>
+#include <hyprland/src/xwayland/XWayland.hpp>
 #undef private
 
 inline HANDLE PHANDLE = nullptr;
@@ -121,26 +126,111 @@ static void dispatchTag(PHLWINDOW w, const char* tag) {
     HyprlandAPI::invokeHyprctlCommand("dispatch", buf);
 }
 
-// Cửa sổ đã gắn cupertino_csd. Mỗi lần đọc lại config (hyprctl reload…) Hyprland XOÁ tag động →
-// app tự vẽ nút (không có trong danh sách CSD_APPS) bị hyprbars vẽ thêm thanh = 2 bộ nút.
+// Cửa sổ đã gắn tag. Mỗi lần đọc lại config (hyprctl reload…) Hyprland XOÁ tag động →
+// app tự vẽ nút bị hyprbars vẽ thêm thanh = 2 bộ nút, popup X11 lại có viền/bóng…
 // Sau reload: gắn lại tag cho các cửa sổ này.
-static std::vector<PHLWINDOWREF> g_csdWindows;
+struct STagged {
+    PHLWINDOWREF window;
+    std::string  tag;
+};
+static std::vector<STagged> g_tagged;
 
+static void addTag(PHLWINDOW w, const std::string& tag) {
+    std::erase_if(g_tagged, [](const auto& t) { return !t.window; });
+    if (std::ranges::none_of(g_tagged, [&](const auto& t) { return t.window.lock() == w && t.tag == tag; }))
+        g_tagged.push_back({w, tag});
+    dispatchTag(w, ("+" + tag).c_str());
+}
 static void tagCSD(PHLWINDOW w) {
-    std::erase_if(g_csdWindows, [](const auto& r) { return !r; });
-    if (std::ranges::none_of(g_csdWindows, [&](const auto& r) { return r.lock() == w; }))
-        g_csdWindows.emplace_back(w);
-    dispatchTag(w, "+cupertino_csd");
+    addTag(w, "cupertino_csd");
 }
 
 static void onConfigReloaded() {
-    std::erase_if(g_csdWindows, [](const auto& r) { return !r; });
-    for (auto& r : g_csdWindows)
-        if (auto w = r.lock())
-            dispatchTag(w, "+cupertino_csd");
+    std::erase_if(g_tagged, [](const auto& t) { return !t.window; });
+    for (auto& t : g_tagged)
+        if (auto w = t.window.lock())
+            dispatchTag(w, ("+" + t.tag).c_str());
+}
+
+// ── Cửa sổ X11 (XWayland) ───────────────────────────────────────────────────
+// Trên X11, menu / tooltip / combo / gợi ý… của app là CỬA SỔ riêng (Wayland thì là popup, không bao
+// giờ dính window rule). Rule của Hyprland không xem được loại cửa sổ X11, nên trước đây phải đoán theo
+// tên app (VirtualBox, Java…). Ở đây đọc thẳng điều app khai báo: override-redirect, _NET_WM_WINDOW_TYPE,
+// cửa sổ phụ (transient), modal, _MOTIF_WM_HINTS không viền.
+static bool hasType(const CXWaylandSurface& x, std::initializer_list<const char*> names) {
+    for (auto n : names) {
+        auto it = HYPRATOMS.find(n);
+        if (it != HYPRATOMS.end() && it->second != 0 && std::ranges::find(x.m_atoms, it->second) != x.m_atoms.end())
+            return true;
+    }
+    return false;
+}
+// _MOTIF_WM_HINTS { flags, functions, decorations, … }: bit 2 của flags = có trường decorations;
+// decorations = 0 → app không cần khung, tự vẽ thanh tiêu đề. Hyprland không lưu giá trị này nên
+// đọc thẳng bằng kết nối X riêng (không chen vào kết nối của bộ quản lý cửa sổ).
+static bool x11NoDecorations(uint32_t xid) {
+    static xcb_connection_t* c    = nullptr;
+    static xcb_atom_t        atom = XCB_ATOM_NONE;
+    if (!c) {
+        const char* disp = getenv("DISPLAY");
+        if (!disp || !*disp)
+            return false;
+        c = xcb_connect(disp, nullptr);
+        if (xcb_connection_has_error(c)) {
+            xcb_disconnect(c);
+            c = nullptr;
+            return false;
+        }
+        auto r = xcb_intern_atom_reply(c, xcb_intern_atom(c, 1, 15, "_MOTIF_WM_HINTS"), nullptr);
+        if (r) {
+            atom = r->atom;
+            free(r);
+        }
+    }
+    if (atom == XCB_ATOM_NONE || xcb_connection_has_error(c))
+        return false;
+    bool ret = false;
+    auto r   = xcb_get_property_reply(c, xcb_get_property(c, 0, xid, atom, XCB_GET_PROPERTY_TYPE_ANY, 0, 5), nullptr);
+    if (r) {
+        if (r->format == 32 && xcb_get_property_value_length(r) >= 12) {
+            auto v = (const uint32_t*)xcb_get_property_value(r);
+            ret    = (v[0] & 2) && v[2] == 0;
+        }
+        free(r);
+    }
+    return ret;
+}
+
+static void classifyX11(PHLWINDOW w) {
+    auto& be = w->backend();
+    if (be.type() != Desktop::View::eBackendType::WINDOW_BACKEND_X11)
+        return;
+    const auto TR   = be.traits();
+    auto       xs   = static_cast<Desktop::View::CX11Backend&>(be).m_xwaylandSurface.lock();
+    const bool menu = xs &&
+        hasType(*xs,
+                {"_NET_WM_WINDOW_TYPE_MENU", "_NET_WM_WINDOW_TYPE_DROPDOWN_MENU", "_NET_WM_WINDOW_TYPE_POPUP_MENU", "_NET_WM_WINDOW_TYPE_TOOLTIP",
+                 "_NET_WM_WINDOW_TYPE_COMBO", "_NET_WM_WINDOW_TYPE_DND", "_NET_WM_WINDOW_TYPE_NOTIFICATION"});
+    const bool popup  = TR.overrideRedirect || menu;
+    const bool dialog = !popup &&
+        (TR.modal || TR.transient || (xs && hasType(*xs, {"_NET_WM_WINDOW_TYPE_DIALOG", "_NET_WM_WINDOW_TYPE_UTILITY", "_NET_WM_WINDOW_TYPE_SPLASH"})));
+    if (getenv("CUPERTINO_MINIMIZE_DEBUG"))
+        fprintf(stderr, "[cupertino-minimize] x11 %p OR=%d menu=%d modal=%d transient=%d noborder=%d nofocus=%d float=%d\n", (void*)w.get(),
+                TR.overrideRedirect, menu, TR.modal, TR.transient, xs ? x11NoDecorations(xs->m_xID) : -1, TR.suggestsNoInitialFocus, TR.suggestsFloat);
+    if (popup)
+        addTag(w, "cupertino_popup");
+    else {
+        if (dialog)
+            addTag(w, "cupertino_dialog");
+        // _MOTIF_WM_HINTS không viền: app tự vẽ thanh tiêu đề + nút (ONLYOFFICE, Steam, Spotify…)
+        if (xs && x11NoDecorations(xs->m_xID))
+            tagCSD(w);
+    }
 }
 
 static void onWindowOpen(PHLWINDOW w) {
+    if (w)
+        classifyX11(w);
     if (!PROTO::xdgShell)
         return;
     // window.open chỉ phát một lần cho mỗi cửa sổ → không cần đánh dấu đã gửi
@@ -184,9 +274,10 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
                 tagCSD(w);
         }
 
-    return {"cupertino-minimize", "Yellow minimize button for every Wayland app (GTK4, Chrome, Firefox…); tags client-decorated windows (cupertino_csd)", "Cupertino Plasma", "1.0"};
+    return {"cupertino-minimize", "Yellow minimize button for every Wayland app (GTK4, Chrome, Firefox…); tags client-decorated windows (cupertino_csd) and X11 popups/dialogs", "Cupertino Plasma", "1.0"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
     g_minHooks.clear();
+    g_tagged.clear();
 }

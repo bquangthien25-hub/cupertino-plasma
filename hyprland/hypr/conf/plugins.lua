@@ -95,6 +95,7 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
     -- KHÔNG xin compositor vẽ viền (tức app tự vẽ nút). Danh sách trên chỉ còn là dự phòng
     -- cho app X11 và khi plugin chưa được build.
     hl.window_rule({ name = "hyprbars-skip-tagged-csd", match = { tag = "cupertino_csd" }, ["hyprbars:no_bar"] = true })
+    hl.window_rule({ name = "hyprbars-skip-popups", match = { tag = "cupertino_popup" }, ["hyprbars:no_bar"] = true })
 
     -- Thứ tự thêm nút: Đỏ → Vàng → Xanh (từ trái sang phải với alignment = left).
     hl.plugin.hyprbars.add_button({ -- Đỏ: đóng
