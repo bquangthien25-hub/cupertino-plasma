@@ -59,6 +59,15 @@ FloatingWindow {
                                  + "*) exec $t bash -c \"$0; read -p '⏎'\" ;; esac", cmd]);
     }
 
+    // Quickshell build cho bản Qt khác bản đang cài (scripts/quickshell-rebuild.sh) → thẻ cảnh báo + nút Build lại
+    property var qs: ({})
+    Process {
+        id: qsProc
+        running: true
+        command: [SysInfo.scripts + "/quickshell-rebuild.sh", "check"]
+        stdout: StdioCollector { onStreamFinished: { try { win.qs = JSON.parse(text) } catch (e) {} } }
+    }
+
     readonly property int behind: info.behind || 0
     readonly property bool upToDate: info.git && !info.error && behind === 0
 
@@ -176,7 +185,7 @@ FloatingWindow {
             id: box
             x: 24; width: parent.width - 48
             anchors.top: listTitle.bottom; anchors.topMargin: 8
-            anchors.bottom: footer.top; anchors.bottomMargin: 14
+            anchors.bottom: qsCard.visible ? qsCard.top : footer.top; anchors.bottomMargin: 14
             radius: 10
             color: Theme.groupBg
             border.width: 1; border.color: Theme.groupBorder
@@ -222,6 +231,46 @@ FloatingWindow {
                         }
                     }
                 }
+            }
+        }
+
+        // ── Quickshell lệch bản Qt ──
+        Rectangle {
+            id: qsCard
+            visible: win.qs.mismatch === true
+            x: 24; width: parent.width - 48
+            anchors.bottom: footer.top; anchors.bottomMargin: 14
+            height: visible ? 64 : 0; radius: 10
+            color: Theme.groupBg
+            border.width: 1; border.color: Theme.groupBorder
+            Row {
+                x: 14; anchors.verticalCenter: parent.verticalCenter
+                spacing: 12
+                Glyph { anchors.verticalCenter: parent.verticalCenter; code: 0xF0026; size: 24; color: Theme.orange }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: qsCard.width - 190
+                    Text {
+                        width: parent.width; elide: Text.ElideRight
+                        textFormat: Text.PlainText
+                        text: Tr.t("Quickshell needs a rebuild", "Quickshell cần build lại")
+                        color: Theme.text; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold
+                    }
+                    Text {
+                        width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                        textFormat: Text.PlainText
+                        text: Tr.t("Built for Qt " + win.qs.built + ", the system has Qt " + win.qs.system + ". The menu bar and Dock may crash.",
+                                   "Build cho Qt " + win.qs.built + ", máy đang có Qt " + win.qs.system + ". Menu Bar và Dock có thể bị crash.")
+                        color: Theme.textDim; font.family: Theme.font; font.pixelSize: 11
+                    }
+                }
+            }
+            Btn {
+                anchors.right: parent.right; anchors.rightMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                primary: true
+                text: Tr.t("Rebuild…", "Build lại…")
+                onClicked: Quickshell.execDetached([SysInfo.scripts + "/quickshell-rebuild.sh", "open"])
             }
         }
 

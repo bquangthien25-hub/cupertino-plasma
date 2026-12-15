@@ -47,6 +47,8 @@ hl.on("hyprland.start", function()
     -- Giao diện macOS (Quickshell, Giai đoạn 3) — chỉ chạy khi đã có cấu hình.
     -- Menu Bar, Dock…: quickshell-session.sh tự chạy lại Quickshell nếu nó crash
     hl.exec_cmd(DOTFILES .. "/scripts/quickshell-session.sh")
+    -- Fedora nâng Qt mà chưa build lại quickshell → báo, có nút "Build lại" (chờ Quickshell nhận thông báo)
+    hl.exec_cmd("sh -c 'sleep 20; exec " .. DOTFILES .. "/scripts/quickshell-rebuild.sh notify'")
     -- Hình nền (hyprpaper, ảnh ở ~/.config/cupertino-plasma/wallpaper.conf) + idle/khoá màn hình (Giai đoạn 4).
     -- ensure-wallpaper.sh: tạo/sửa ~/.config/cupertino-plasma/wallpaper.conf nếu thiếu hoặc
     -- ảnh không còn, vì hyprpaper/hyprlock dừng hẳn khi file nguồn lỗi.
