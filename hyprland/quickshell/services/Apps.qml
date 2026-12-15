@@ -159,6 +159,7 @@ Singleton {
     // (đã thu nhỏ thì khôi phục) thay vì mở thêm cửa sổ mới; chưa chạy → khởi động
     function open(entry) {
         if (!entry) return;
+        NewApps.seen(entry.id);
         if (!activate(windowsForEntry(entry))) entry.execute();
     }
 
