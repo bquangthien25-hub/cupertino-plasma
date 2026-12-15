@@ -567,3 +567,24 @@ hl.on("window.open", function(w)
     -- lần 2: nhiều app (Electron, Java, GIMP…) tự đổi cỡ/chỗ ngay sau khi hiện
     hl.timer(function() fit_new_window(addr) end, { timeout = 900, type = "oneshot" })
 end)
+
+-- ── Máy ảo VirtualBox: mở ra vừa khít màn hình đang dùng ──
+-- Cửa sổ máy ảo (tiêu đề "<tên> [Running] - Oracle VirtualBox") phủ vùng làm việc của màn hình nó mở
+-- trên đó (màn laptop, màn ngoài… mỗi màn một cỡ). Máy ảo có Guest Additions thì độ phân giải bên trong
+-- đổi theo: scripts/vbox-fit.sh đợi Guest Additions sẵn sàng rồi nhắc VirtualBox gửi cỡ cửa sổ.
+-- Bấm 🟢 vẫn thu về cỡ vừa phải như mọi cửa sổ (cupertino_zoom).
+hl.on("window.open", function(w)
+    if w == nil or not w.xwayland then return end
+    if not string.match(w.class or "", "^VirtualBox Machine$") and not string.match(w.class or "", "^VirtualBoxVM$") then return end
+    local vm = string.match(w.title or "", "^(.-) %[[^%]]*%] %- Oracle VirtualBox")
+    if vm == nil or vm == "" then return end
+    local addr = w.address
+    hl.timer(function()
+        local cur = hl.get_window("address:" .. addr)
+        if cur == nil or not cur.floating then return end
+        local left, top, right, bottom = work_area(cur)
+        if left == nil then return end
+        place(cur, left, top, right - left, bottom - top)
+        hl.exec_cmd(string.format("%s/scripts/vbox-fit.sh %s '%s'", DOTFILES, addr, (vm:gsub("'", "'\\''"))))
+    end, { timeout = 1200, type = "oneshot" })
+end)
