@@ -514,6 +514,13 @@ end
 -- Cửa sổ mới mở phải nằm trong vùng làm việc. App có cỡ tối thiểu lớn hơn 75% màn hình (Calculator,
 -- Settings… trên màn nhỏ hoặc phóng to nhiều) được "center" đặt mép trên lên trên Menu Bar, có khi ra
 -- ngoài màn hình → không kéo được thanh tiêu đề. Như macOS: dời vào trong, mép trên luôn ngay dưới Menu Bar. Bỏ qua popup X11 không tiêu đề, PiP, toàn màn hình.
+-- tag do plugin cupertino-minimize gắn (tag động hiện kèm dấu "*")
+local function has_tag(w, name)
+    for _, t in ipairs(w.tags or {}) do
+        if t == name or t == name .. "*" then return true end
+    end
+    return false
+end
 local function fit_new_window(addr)
     local cur = hl.get_window("address:" .. addr)
     if cur == nil or not animatable(cur) or cur.pinned then return end
@@ -522,6 +529,7 @@ local function fit_new_window(addr)
     local g = geom(cur)
     -- popup X11 (menu, tooltip, combo): tiêu đề rỗng, hoặc trùng class mà nhỏ (menu Qt của VirtualBox:
     -- "VirtualBoxVM"). Cửa sổ chính cũng có thể có tiêu đề = class (Minecraft Launcher) nhưng to.
+    if has_tag(cur, "cupertino_popup") then return end   -- menu/tooltip X11: để đúng chỗ app đặt
     if cur.xwayland then
         local title = cur.title or ""
         if title == "" then return end

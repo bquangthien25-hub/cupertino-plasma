@@ -13,6 +13,15 @@ local function rule(spec) return hl.window_rule(spec) end
 -- đưa ra giữa trong conf/windowfx.lua.
 rule({ name = "float-all", match = { class = ".*", xwayland = false }, float = true, size = "monitor_w*0.75 monitor_h*0.75", center = true })
 rule({ name = "float-all-x11", match = { xwayland = true }, float = true })
+-- Plugin cupertino-minimize đọc loại cửa sổ X11 app khai báo và gắn tag (không cần danh sách app):
+--   cupertino_popup  : menu, tooltip, combo, gợi ý… → không viền/bóng/blur/bo góc, không cướp focus
+--   cupertino_csd    : app X11 tự vẽ thanh tiêu đề (_MOTIF_WM_HINTS) → không thêm viền/bóng/blur của
+--                      MacLand (app hay chừa lề bóng trong suốt quanh cửa sổ → khung mờ to, như ONLYOFFICE)
+-- Các rule theo tên app bên dưới (VirtualBox, Java…) vẫn giữ để dùng khi plugin chưa được build.
+rule({ name = "x11-popups", match = { tag = "cupertino_popup" },
+    no_focus = true, no_initial_focus = true, no_blur = true, no_shadow = true, border_size = 0, rounding = 0 })
+rule({ name = "x11-csd", match = { tag = "cupertino_csd", xwayland = true },
+    no_blur = true, no_shadow = true, border_size = 0, rounding = 0 })
 -- Yêu cầu maximize của app (nút 🟢 / nhấp đúp thanh tiêu đề tự vẽ) → Zoom kiểu macOS: conf/windowfx.lua
 rule({ -- sửa lỗi kéo-thả XWayland
     name  = "fix-xwayland-drags",
