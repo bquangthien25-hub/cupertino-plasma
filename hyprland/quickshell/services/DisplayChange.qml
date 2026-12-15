@@ -38,6 +38,10 @@ Singleton {
         tick.restart();
         verify.restart();
     }
+    // màn hình tích hợp đang bị hạ tần số vì chạy pin (Cài đặt → Pin → Tiết kiệm điện khi dùng pin)
+    function batteryLimited(name) {
+        return /^(eDP|LVDS|DSI)/.test(name || "") && !SysInfo.onAC && SystemConf.get("power.battery_saver", "1") !== "0";
+    }
     function keep() { pending = false; tick.stop(); verify.stop() }
     function revert() {
         if (!monName) return;
@@ -64,7 +68,9 @@ Singleton {
             const o = m ? (m.lastIpcObject || {}) : {};
             const g = /^(\d+)x(\d+)@([\d.]+)$/.exec(root.want.mode || "");
             if (!root.pending || !g || !o.width) return;
-            if (o.width !== +g[1] || o.height !== +g[2] || Math.abs((o.refreshRate || 0) - +g[3]) > 1.5) {
+            // chạy pin + Tiết kiệm điện: màn hình tích hợp cố ý chạy ~60 Hz (hypr/conf/power.lua) → chỉ so độ phân giải
+            const rateOk = Math.abs((o.refreshRate || 0) - +g[3]) <= 1.5 || root.batteryLimited(root.monName);
+            if (o.width !== +g[1] || o.height !== +g[2] || !rateOk) {
                 root.revert();
                 root.failed = Tr.t("This display can't use ", "Màn hình này không dùng được ") + g[1] + " × " + g[2] + " @ " + Math.round(+g[3]) + " Hz";
                 clearFail.restart();
