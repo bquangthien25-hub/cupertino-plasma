@@ -194,6 +194,7 @@ PanelWindow {
                                 Behavior on scale { NumberAnimation { duration: 80 } }
                             }
                             Text {
+                                id: appName
                                 textFormat: Text.PlainText
                                 anchors.top: appIcon.bottom; anchors.topMargin: 6
                                 width: parent.width - 10
@@ -204,6 +205,13 @@ PanelWindow {
                                 color: "white"
                                 font.family: Theme.font; font.pixelSize: 12
                                 style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.4)
+                            }
+                            Rectangle {   // app mới cài: chấm xanh trước tên, như macOS
+                                visible: NewApps.isNew(cell.modelData.id)
+                                width: 7; height: 7; radius: 3.5
+                                color: "#0a84ff"
+                                x: appName.x + (appName.width - Math.min(appName.contentWidth, appName.width)) / 2 - 11
+                                anchors.verticalCenter: appName.verticalCenter
                             }
                             MouseArea {
                                 id: am

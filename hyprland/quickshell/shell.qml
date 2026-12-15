@@ -58,6 +58,7 @@ ShellRoot {
     // kiểu lượn, chuyển Space bằng khối lập phương
     FxCube {}
     InstallDialog {}
+    readonly property bool newAppsWatch: NewApps.ready   // theo dõi app mới cài ngay từ đầu (services/NewApps.qml)
     // System Settings: chỉ tạo cửa sổ khi mở (đóng = huỷ, không tốn bộ nhớ)
     LazyLoader {
         active: ShellState.settingsOpen
