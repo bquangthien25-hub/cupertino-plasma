@@ -530,6 +530,13 @@ hl.on("window.open", function(w)
         local g = geom(cur)
         local nx = math.max(left, math.min(g.x, right - g.w))
         local ny = math.max(top, math.min(g.y, bottom - g.h))
+        -- App X11 không bị "float-all" đặt giữa (conf/rules.lua); app không nhớ vị trí thì mở ở góc
+        -- trên-trái màn hình → đưa ra giữa vùng làm việc như cửa sổ Wayland.
+        local m = cur.monitor
+        if cur.xwayland and m ~= nil and g.x <= m.x + 1 and g.y <= m.y + 1 then
+            nx = math.max(left, left + (right - left - g.w) / 2)
+            ny = math.max(top, top + (bottom - top - g.h) / 2)
+        end
         if math.abs(nx - g.x) > 1 or math.abs(ny - g.y) > 1 then
             hl.dispatch(hl.dsp.window.move({ x = math.floor(nx + 0.5), y = math.floor(ny + 0.5), window = sel(cur) }))
         end
