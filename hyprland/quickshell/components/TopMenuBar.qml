@@ -124,9 +124,12 @@ PanelWindow {
         anchors.leftMargin: 10
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        readonly property real limit: ShellState.notchWidth > 0 ? (bar.width - ShellState.notchWidth) / 2 - 10 - 12 : Infinity
+        // Giới hạn bên phải: tai thỏ (nếu có) và cụm icon trạng thái — màn hẹp / phóng to nhiều / tên app
+        // dài thì menu không vừa bị ẩn bớt (AppMenus.maxRight), không đè lên Wi-Fi, pin, đồng hồ.
+        readonly property real limit: Math.min(ShellState.notchWidth > 0 ? (bar.width - ShellState.notchWidth) / 2 - 10 - 12 : Infinity,
+                                               right.x - 10 - 16)
         width: Math.min(leftRow.implicitWidth, limit)
-        clip: ShellState.notchWidth > 0
+        clip: leftRow.implicitWidth > limit
     Row {
         id: leftRow
         anchors.verticalCenter: parent.verticalCenter

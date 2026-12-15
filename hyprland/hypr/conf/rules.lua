@@ -13,7 +13,14 @@ rule({ -- sửa lỗi kéo-thả XWayland
     match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
     no_focus = true,
 })
-rule({ name = "dialogs-float", match = { modal = true }, float = true, center = true })
+-- Cửa sổ phụ XWayland KHÔNG tiêu đề (tooltip, menu, popup của app Qt/Java/Electron chạy X11) bị
+-- "float-all" ở trên phóng thành 75% màn hình → khung trống khổng lồ, nháy, cướp focus. Giữ đúng cỡ
+-- và chỗ app yêu cầu, không focus khi mở, không blur/bóng (cùng cách đã làm cho VirtualBox bên dưới).
+rule({ name = "xwayland-untitled", match = { xwayland = true, title = "^$" },
+    float = true, size = "window_w window_h", center = false,
+    no_initial_focus = true, no_blur = true, no_shadow = true })
+-- Hộp thoại (modal): giữ cỡ app yêu cầu thay vì 75% màn hình của "float-all"
+rule({ name = "dialogs-float", match = { modal = true }, float = true, center = true, size = "window_w window_h" })
 -- Hộp thoại zenity/kdialog (trình cài MacLand setup.sh…): giữ đúng cỡ app yêu cầu,
 -- không phóng lên 75% màn hình như cửa sổ thường.
 -- Quick Look (Sushi, bấm Space trong Finder/Nautilus): cỡ theo nội dung, giữa màn hình, nổi trên cùng
@@ -24,8 +31,12 @@ rule({ name = "script-dialogs", match = { class = "^(zenity|org\\.kde\\.kdialog.
 rule({
     name  = "common-dialogs",
     match = { title = "^(Open File|Open Folder|Save As|Save File|File Upload|Choose Files?|Select a File|Properties|Preferences)(.*)$" },
-    float = true, center = true,
+    float = true, center = true, size = "monitor_w*0.6 monitor_h*0.7",
 })
+-- Tiện ích hệ thống nhỏ (âm thanh, Bluetooth, mạng): cửa sổ vừa phải, không 75% màn hình
+rule({ name = "system-utilities",
+    match = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol|blueman-manager|\\.?blueman-manager-wrapped|nm-connection-editor)$" },
+    float = true, center = true, size = "monitor_w*0.6 monitor_h*0.7" })
 rule({ name = "polkit", match = { class = "^(hyprpolkitagent|org.hyprland.hyprpolkitagent|polkit-gnome-authentication-agent-1|polkit-mate-authentication-agent-1)$" },
     float = true, center = true, stay_focused = true })
 rule({ name = "pip", match = { title = "^(Picture-in-Picture|Picture in picture)$" },
