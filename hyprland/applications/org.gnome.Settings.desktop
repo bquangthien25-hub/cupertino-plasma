@@ -11,7 +11,8 @@ Comment=Wi-Fi, Bluetooth, sound, displays, keyboard, trackpad and more
 Comment[vi]=Wi-Fi, Bluetooth, âm thanh, màn hình, bàn phím, bàn di chuột và hơn nữa
 Keywords=Settings;Preferences;Control;Center;Wi-Fi;Bluetooth;Network;Sound;Display;Keyboard;Mouse;Trackpad;Printer;Cài đặt;Thiết lập;
 Icon=preferences-system
-Exec=quickshell ipc call settings open ""
+# Không có Quickshell (phiên GNOME) → GNOME Settings: scripts/open-settings.sh
+Exec=@HOME@/.local/share/cupertino-plasma/hyprland/scripts/open-settings.sh
 Terminal=false
 StartupNotify=false
 Categories=Settings;
