@@ -85,9 +85,11 @@ rule({ name = "vbox-popups", match = { class = "^(VirtualBox)$", xwayland = true
 rule({ name = "vbox-vm-popups", match = { class = "^(VirtualBoxVM)$", title = "^(VirtualBoxVM)?$", xwayland = true },
     float = true, size = "window_w window_h", center = false, no_focus = true, no_initial_focus = true,
     no_shadow = true, no_blur = true, border_size = 0, rounding = 0 })
--- Cửa sổ máy ảo: giữ đúng tỷ lệ khung hình, không bo/viền để không cắt màn hình guest.
+-- Cửa sổ máy ảo: không bo/viền để không cắt màn hình guest. KHÔNG khoá tỉ lệ khung hình: VirtualBox
+-- (có Guest Additions) tự đổi độ phân giải guest theo cỡ cửa sổ; khoá tỉ lệ thì nút 🟢 / kéo giãn chỉ
+-- phóng theo tỉ lệ cũ (cửa sổ 800×742 hẹp giữa màn hình) và guest không bao giờ được đổi cỡ.
 rule({ name = "vbox-vm", match = { class = "^(VirtualBox Machine|VirtualBoxVM)$" },
-    keep_aspect_ratio = true, rounding = 0, border_size = 0 })
+    rounding = 0, border_size = 0 })
 -- Hộp thoại con: Settings, Preferences, Media Manager, wizard…
 rule({ name = "vbox-dialogs",
     match = { class = "^([Vv]irtual[Bb]ox.*)$", title = "^(.*(Settings|Preferences|Media Manager|Network Manager|Cloud Profile|Export|Import|Clone|Create Virtual|New Virtual|Session Information|Log Viewer|Global Tools).*)$" },
